@@ -62,7 +62,7 @@ export function ExpedienteToolBanner({
             guardarán en ningún expediente. Selecciona o crea un cliente en la barra superior para
             {esModalidad40
               ? ' archivar esta proyección y consultar la integridad del registro (no es certificación del IMSS).'
-              : ' archivar este papel de trabajo con sello SHA-256.'}
+              : ' archivar este papel de trabajo con Folio de Integridad (hash SHA-256 determinista calculado al archivar en D1; no constituye sellado fiscal).'}
           </span>
         </div>
         <button
@@ -159,7 +159,7 @@ export function ExpedienteToolBanner({
               <button
                 type="button"
                 onClick={handleCopyHash}
-                title={esModalidad40 ? 'Copiar folio del expediente' : 'Copiar sello SHA-256'}
+                title={esModalidad40 ? 'Copiar folio del expediente' : 'Copiar hash'}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 font-mono text-[10px] text-muted hover:border-navy hover:text-ink"
               >
                 <Copy size={11} />

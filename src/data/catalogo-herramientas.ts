@@ -151,14 +151,14 @@ export const CATALOGO_HERRAMIENTAS: HerramientaSuite[] = [
     nombre: 'Motor de Conciliación Anexo 24',
     categoria: 'SAT y Auditoría CFDI 4.0 (100% Local en Navegador)',
     descripcion:
-      'Generador automático de pólizas contables mediante cruce de CFDI vs Catálogo y Balanza del Anexo 24. Descarte obligatorio de facturas canceladas con Metadata del SAT, validación de cuadre Debe = Haber, exportación CSV con BOM UTF-8, layout Contpaqi/COI y Papel de Trabajo con Sello SHA-256 + QR.',
+      'Generador automático de pólizas contables mediante cruce de CFDI vs Catálogo y Balanza del Anexo 24. Descarte obligatorio de facturas canceladas con Metadata del SAT, validación de cuadre Debe = Haber, exportación CSV con BOM UTF-8, layout Contpaqi/COI y Papel de Trabajo con Folio de Integridad (hash determinista) + QR de verificación de referencia.',
   },
   {
     id: 'monitor-lfpiorpi',
     nombre: 'Monitor de Actividades Vulnerables LFPIORPI',
     categoria: 'Compliance y Defensa Jurídica',
     descripcion:
-      'Motor determinista antilavado. Ingesta local de sábanas de cobranza y evaluación continua contra umbrales oficiales en UMA 2026 con regla de acumulación de 6 meses (Art. 17 LFPIORPI). Semáforo de riesgo por cliente (Identificación y Aviso SAT/UIF) y Papel de Trabajo con Sello SHA-256.',
+      'Motor determinista antilavado. Ingesta local de sábanas de cobranza y evaluación continua contra umbrales oficiales en UMA 2026 con regla de acumulación de 6 meses (Art. 17 LFPIORPI). Semáforo de riesgo por cliente (Identificación y Aviso SAT/UIF) y Papel de Trabajo con Folio de Integridad (hash determinista).',
   },
   {
     id: 'recargos',

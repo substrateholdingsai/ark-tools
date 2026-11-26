@@ -18,7 +18,7 @@ Al acceder, registrarse o utilizar cualquiera de las herramientas de cálculo, a
 ## 2. Naturaleza técnica de las herramientas (Deslinde fiscal y legal)
 
 1. **Papeles de trabajo y apoyo analítico:** Todas las herramientas de **ARK LEDGER** (calculadoras fiscales y laborales, simuladores, validadores CFDI, conciliadores, monitores y generadores de layouts) emiten **papeles de trabajo internos y pre-validaciones técnicas** orientadas a facilitar el análisis contable, fiscal y administrativo.
-2. **No sustituyen asesoría profesional:** Los resultados, cálculos, alertas (incluyendo las emitidas por el asistente AI **Noah**) o cédulas PDF/QR con sello SHA-256 **no constituyen asesoría legal, fiscal o contable colegiada**, ni dictamen oficial ante autoridad alguna.
+2. **No sustituyen asesoría profesional:** Los resultados, cálculos, alertas (incluyendo las emitidas por el asistente AI **Noah**) o cédulas PDF/QR con Folio de Integridad (hash SHA-256 determinista; no constituye sellado fiscal) **no constituyen asesoría legal, fiscal o contable colegiada**, ni dictamen oficial ante autoridad alguna.
 3. **Verificación obligatoria por el usuario:** El usuario y el contador responsable del Tenant deben verificar todos los importes, tasas, fundamentos legales, XMLs y archivos exportados (incluyendo layouts **IDSE/DISPMAG** de 175 caracteres y cédulas CSV **AAFY**) antes de presentarlos ante el **SAT**, **IMSS**, **AAFY Yucatán**, **UIF** o cualquier otra autoridad.
 
 ---

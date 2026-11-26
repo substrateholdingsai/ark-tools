@@ -50,7 +50,7 @@ El **Validador CFDI**, el **Auditor de CFDI Atípico** y **Conciliación Anexo 2
 ### Finalidades primarias (necesarias para el servicio)
 
 1. Crear, autenticar y administrar cuentas de usuario, roles e invitaciones dentro de cada tenant en **Cloudflare D1**.
-2. Proveer las herramientas de cálculo fiscal, laboral, financiero y de auditoría de la suite, así como la generación de papeles de trabajo con sello SHA-256 y código QR.
+2. Proveer las herramientas de cálculo fiscal, laboral, financiero y de auditoría de la suite, así como la generación de papeles de trabajo con Folio de Integridad (hash SHA-256 determinista; no constituye sellado fiscal) y código QR.
 3. Resguardar los expedientes únicos por cliente/RFC dentro del aislamiento lógico de cada tenant.
 4. Generar archivos de exportación solicitados por el usuario (por ejemplo: layouts **IDSE/DISPMAG** de 175 caracteres, cédulas CSV **AAFY** para ISN, reportes para **SAT** o **UIF/LFPIORPI**, y registros para ventanilla **CANACO SIEM**). _(Nota: las funciones de cédula AAFY, layout IDSE y ventanilla tripartita AAFY–SAT–IMSS se encuentran integradas en el código base de la suite —commit `009634b`— y su disponibilidad en producción depende del despliegue verificado correspondiente)._
 5. Atender solicitudes de pre-validación y timbrado CFDI 4.0 a través de **Facturapi v2** (`https://www.facturapi.io/v2`), operando actualmente en modo **`preview_only` / Sandbox SAT** (CSD de prueba `EKU9003173C9`). El timbrado en producción permanece deshabilitado hasta formalizar por escrito los acuerdos de distribución aplicables.

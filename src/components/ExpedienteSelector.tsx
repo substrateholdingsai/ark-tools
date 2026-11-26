@@ -697,7 +697,8 @@ function ExpedienteHistoryModal({
                 Expediente: {client.nombre}
               </h3>
               <p className="font-inter text-xs text-muted">
-                Historial sellado con SHA-256 y versión oficial DOF ({expedientes.length} cálculos)
+                Historial de expedientes archivados con Folio de Integridad (SHA-256) y versión
+                oficial DOF ({expedientes.length} cálculos)
               </p>
             </div>
           </div>

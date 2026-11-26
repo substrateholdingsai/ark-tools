@@ -303,7 +303,7 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
                 <div className="mt-2 font-orbitron text-2xl font-bold text-navy">
                   {overview?.counts.totalExpedientes ?? '—'}
                 </div>
-                <p className="mt-1 text-[11px] text-muted">Sellados SHA-256</p>
+                <p className="mt-1 text-[11px] text-muted">Archivados (Folio de Integridad)</p>
               </div>
 
               <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">

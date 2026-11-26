@@ -198,7 +198,8 @@ export function generarPapelDeTrabajoHtml(params: BovedaOfflineParams): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const integrityLabel = params.presentation?.integrityLabel || 'SELLO DIGITAL INMUTABLE (SHA-256)';
+  const integrityLabel =
+    params.presentation?.integrityLabel || 'Hash SHA-256 (integridad de archivos)';
   const integrityDescription =
     params.presentation?.integrityDescription ||
     'La integridad del cálculo está sellada criptográficamente en el origen.';

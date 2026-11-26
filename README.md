@@ -16,7 +16,7 @@ Suite integral de **22 herramientas fiscales, laborales, forenses y de complianc
 Garantiza la continuidad operativa del despacho sin depender de conexión a internet:
 
 - Almacenamiento local persistente en IndexedDB cifrado con **AES-GCM de 256 bits**.
-- Sellado digital inmutable mediante **hashes SHA-256 deterministas** por cada cálculo y expediente contable.
+- Folio de Integridad mediante hashes SHA-256 deterministas calculados en el navegador (no constituye sellado fiscal) por cada cálculo y expediente contable.
 - Generación instantánea de Cédulas Oficiales Tamaño Carta en PDF con Código QR de validación pública.
 
 ### 2. Consultor Inteligente Noah AI (Workers AI)

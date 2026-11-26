@@ -185,7 +185,7 @@ class ArkForge:
         desc = [
             "Suite pericial de cálculo financiero y fiscal",
             "para contadores en México. Papel de trabajo",
-            "con Sello Criptográfico SHA-256 verificable.",
+            "con Folio de Integridad (hash SHA-256 determinista en navegador; no sellado fiscal) y QR de referencia.",
         ]
         desc_xml = "".join(
             f'<text x="100" y="{300 + i*38}" font-family={FONT_SANS} font-size="24" '

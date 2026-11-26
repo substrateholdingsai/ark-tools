@@ -681,8 +681,8 @@
               </p>
               <ul style="font-size: 0.8rem; line-height: 1.6; color: var(--ink)">
                 <li>
-                  <strong>Art. 30 CFF:</strong> Bóveda Offline garantizada a 10 años con SHA-256
-                  client-side.
+                  <strong>Art. 30 CFF:</strong> Bóveda Offline: integridad de archivos verificable
+                  con manifest.sha256 (Art. 30 CFF, 5–10 años). client-side.
                 </li>
                 <li>
                   <strong>Art. 17-A y 21 CFF:</strong> Recargos e INPC oficial con factor a 4
@@ -870,7 +870,10 @@
                   <td><strong>09</strong></td>
                   <td><strong>Bóveda Offline Art. 30</strong></td>
                   <td><span class="law-code">Art. 30 CFF</span></td>
-                  <td>Expediente ZIP sellado con SHA-256 que abre sin internet a 10 años.</td>
+                  <td>
+                    Expediente ZIP con manifest.sha256 de integridad de archivos, abrible sin
+                    internet.
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -886,7 +889,7 @@
       <div
         class="slide"
         data-slide="5"
-        data-notes="Hablar de Lupita y Marisol. Ellas son las verdaderas decisoras. Si el software les exige 3 clics más, lo van a boicotear y volver a Excel. Pero si les quita las 50 llamadas diarias y las protege con la Bóveda SHA-256, se vuelven sus mayores promotoras."
+        data-notes="Hablar de Lupita y Marisol. Ellas son las verdaderas decisoras. Si el software les exige 3 clics más, lo van a boicotear y volver a Excel. Pero si les quita las 50 llamadas diarias y las protege con la Bóveda Offline (integridad de archivos)., se vuelven sus mayores promotoras."
       >
         <div class="slide-header">
           <div class="slide-title-area">
@@ -1019,7 +1022,10 @@
               </div>
               <ul style="font-size: 0.8rem; line-height: 1.6; color: var(--ink-muted)">
                 <li>Comprimido client-side con <strong>JSZip DEFLATE nivel 9</strong>.</li>
-                <li>Sello criptográfico en vivo con <strong>Web Crypto API SHA-256</strong>.</li>
+                <li>
+                  Hash SHA-256 calculado en vivo con <strong>Web Crypto API</strong> (integridad de
+                  archivos, no sellado fiscal).
+                </li>
                 <li>Cumple estrictamente con el plazo legal de conservación de 10 años.</li>
               </ul>
             </div>

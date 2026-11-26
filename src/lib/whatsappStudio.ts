@@ -77,12 +77,13 @@ export const WS_TEMPLATES: WhatsAppTemplate[] = [
     tenant: 'ark',
     name: 'Plan Corporate Firm (Marca Blanca + IA)',
     category: 'Infraestructura',
-    description: 'Despliegue dedicado con las 22 herramientas fiscales, Papeles SHA-256 y Noah IA.',
+    description:
+      'Despliegue dedicado con las 22 herramientas fiscales, Papeles con Folio de Integridad (hash SHA-256) y Noah IA.',
     body: `Hola *{NOMBRE}*, ¿qué tal? Te saluda *{REMITENTE}* de *Ark Financial Technologies*.
 
 Vimos la trayectoria de *{DESPACHO}* en *{CIUDAD}* ({ESPECIALIDAD}) y quería compartirte cómo estamos instalando infraestructura fiscal propia para firmas líderes.
 
-En lugar de licencias genéricas, desplegamos nuestro motor con *22 herramientas fiscales/laborales*, *Cédulas PDF con Sello SHA-256 + QR* y *Noah (Agente IA fiscal privado)* directamente bajo el dominio y logotipo de tu despacho (100% deducible).
+En lugar de licencias genéricas, desplegamos nuestro motor con *22 herramientas fiscales/laborales*, *Cédulas PDF con Folio de Integridad (hash SHA-256) + QR* y *Noah (Agente IA fiscal privado)* directamente bajo el dominio y logotipo de tu despacho (100% deducible).
 
 ¿Tienes 10 minutos esta semana para mostrarte una demo en vivo de cómo se vería con la marca de *{DESPACHO}*?
 
@@ -99,7 +100,7 @@ Quedo atento en este chat ({TEL_REMITENTE}). ¡Saludos!`,
 
 Sabemos que en *{DESPACHO}* la revisión preventiva de CFDI 4.0 y cierres mensuales demanda horas críticas de equipo.
 
-Desarrollamos para despachos en *{CIUDAD}* el *Detector Forense de Atípicos CFDI* y conciliador *Anexo 24 Cero-Captura*: procesa miles de XML en segundos directo en el navegador (Ley de Benford, Z-Score mensual, fraccionamiento de efectivo Art. 27 LISR y cruce EFOS 69-B) emitiendo Dictamen Pericial con Sello SHA-256 (Folio ref: *{FOLIO}*).
+Desarrollamos para despachos en *{CIUDAD}* el *Detector Forense de Atípicos CFDI* y conciliador *Anexo 24 Cero-Captura*: procesa miles de XML en segundos directo en el navegador (Ley de Benford, Z-Score mensual, fraccionamiento de efectivo Art. 27 LISR y cruce EFOS 69-B) emitiendo Dictamen Pericial con Folio de Integridad (hash SHA-256) (Folio ref: *{FOLIO}*).
 
 ¿Te gustaría probarlo sin costo con un lote de XML de tu firma?`,
   },
@@ -128,7 +129,7 @@ Construimos un motor determinista de cumplimiento *Art. 17 LFPIORPI (Antilavado)
 
 Te escribo rápido por aquí para confirmar si tuviste oportunidad de revisar la propuesta de *Infraestructura Fiscal Marca Blanca + IA* que enviamos al correo de *{DESPACHO}*.
 
-Si te parece bien, podemos agendar una breve sesión de 15 minutos para mostrarte en vivo las 22 herramientas y el sellado criptográfico SHA-256 operando con tu marca.
+Si te parece bien, podemos agendar una breve sesión de 15 minutos para mostrarte en vivo las 22 herramientas y el Folio de Integridad (hash SHA-256 determinista) operando con tu marca.
 
 ¿Qué día te queda mejor esta semana?`,
   },
@@ -152,7 +153,7 @@ Le informamos que ya se encuentra disponible nuestra plataforma institucional co
     description: 'Seguimiento de refrendo anual con entrega de Cédula Oficial verificable con QR.',
     body: `Hola *{NOMBRE}*, le contactamos de *{REMITENTE}* (*CANACO SERVYTUR Mérida*) con fecha *{FECHA}*.
 
-En seguimiento al expediente comercial de *{DESPACHO}* en *{CIUDAD}*, queremos apoyarle con la emisión inmediata de su *Cédula Oficial de Afiliación con Sello SHA-256 y QR de Verificación Pública* (Folio *{FOLIO}*).
+En seguimiento al expediente comercial de *{DESPACHO}* en *{CIUDAD}*, queremos apoyarle con la emisión inmediata de su *Cédula Oficial de Afiliación con Folio de Integridad (hash SHA-256) y QR de verificación de referencia* (Folio *{FOLIO}*).
 
 Puede responder a este mensaje o comunicarse al {TEL_REMITENTE} para concluir su trámite en un clic.`,
   },

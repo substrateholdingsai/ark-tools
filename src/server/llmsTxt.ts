@@ -258,7 +258,7 @@ Factor = 1 + (Días_Aguinaldo / 365) + (Días_Vacaciones * Prima_Vacacional_Pct 
 ### Fundamento y Deslinde de Competencias
 - **STPS (Ámbito Laboral):** El Artículo 132 Fracción VIII Bis de la Ley Federal del Trabajo obliga al patrón a contar con un sistema fehaciente de registro de jornada (reloj checador electrónico). La STPS sanciona el incumplimiento de jornada y la falta de pago de tiempo extraordinario (Arts. 66 a 68 LFT: primeras 9 horas semanales dobles al 200%, excedente triples al 300%).
 - **SAT e IMSS (Ámbito Tributario y de Seguridad Social):** Conforme al Art. 27 Fracción V de la LISR y Art. 28 del CFF, las deducciones de nómina requieren estricta materialidad. Si el patrón timbra horas extras no amparadas en el reloj checador, o timbra recibos a colaboradores sin registro de asistencia, el SAT presume simulación de nómina o trabajadores inexistentes, desconociendo la deducibilidad del gasto y el acreditamiento.
-- **Cruce en ARK LEDGER:** Auditoría automatizada dentro de Cierre de Nómina (#12) que coteja los XMLs de CFDI Nómina 1.2 contra el archivo de asistencia del checador, determinando horas extras no pagadas, horas extras sin respaldo, colaboradores sin checador y excesos legales de jornada, emitiendo Cédula con Folio de Integridad + QR de verificación pública.
+- **Cruce en ARK LEDGER:** Auditoría automatizada dentro de Cierre de Nómina (#12) que coteja los XMLs de CFDI Nómina 1.2 contra el archivo de asistencia del checador, determinando horas extras no pagadas, horas extras sin respaldo, colaboradores sin checador y excesos legales de jornada, emitiendo Cédula con Folio de Integridad + QR de verificación de referencia para expedientes archivados (el cruce no se sella en D1 por defecto).
 
 ---
 
@@ -292,8 +292,7 @@ La API pública \`/api/expedientes/verify?hash={hash}\` responde:
   "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tool_id": "cierre-nomina",
   "catalog_version": "${CURRENT_CATALOG_VERSION}",
-  "created_at": "2026-10-16T20:00:00.000Z",
-  "despacho": "Despacho Fiscal S.C."
+  "created_at": "2026-10-16T20:00:00.000Z"
 }
 \`\`\`
 `;

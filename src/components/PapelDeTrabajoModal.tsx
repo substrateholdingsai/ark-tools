@@ -559,7 +559,7 @@ export function PapelDeTrabajoModal({ isOpen, onClose, despachoName, client, exp
               <span>
                 {esModalidad40
                   ? 'Folio del expediente archivado (SHA-256):'
-                  : 'SELLO DIGITAL INMUTABLE (SHA-256):'}
+                  : 'FOLIO DE INTEGRIDAD (SHA-256):'}
               </span>
               <button
                 type="button"
@@ -575,7 +575,7 @@ export function PapelDeTrabajoModal({ isOpen, onClose, despachoName, client, exp
             <p className="text-[9px] text-muted">
               {esModalidad40
                 ? 'Este hash permite consultar la integridad del expediente archivado; no acredita derechos pensionarios ni constituye certificación del IMSS.'
-                : 'Para validar la autenticidad e inalterabilidad legal de este dictamen, escanee el código QR o consulte en https://ledger.arksystems.site con el hash digital.'}
+                : 'Para consultar el expediente archivado y su Folio de Integridad, escanee el código QR o consulte ... con el hash.'}
             </p>
           </div>
 
@@ -586,12 +586,12 @@ export function PapelDeTrabajoModal({ isOpen, onClose, despachoName, client, exp
                 alt={
                   esModalidad40
                     ? 'Código QR de referencia al expediente'
-                    : 'Código QR de Verificación'
+                    : 'Código QR de Consulta de Expediente'
                 }
                 className="mx-auto h-20 w-20 rounded-lg border border-navy/20 bg-white p-1"
               />
               <span className="mt-1 block text-[8px] font-bold uppercase text-navy">
-                {esModalidad40 ? 'Consultar expediente' : 'Escanear para Validar'}
+                {esModalidad40 ? 'Consultar expediente' : 'Escanear para Consultar'}
               </span>
             </div>
           )}

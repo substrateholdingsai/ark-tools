@@ -173,7 +173,10 @@ export function ResultadoRecargosCard({
       {/* Sello de certeza legal */}
       <div className="flex items-center justify-center gap-2 border-t border-line/60 pt-3 text-[11px] text-muted">
         <ShieldCheck size={14} className="text-navy" />
-        <span>Cálculo determinista certificado · Sin redondeo en factor · Sellado en D1</span>
+        <span>
+          Cálculo determinista certificado · Sin redondeo en factor · Folio de Integridad (token
+          determinista; no sellado fiscal)
+        </span>
       </div>
     </div>
   );

@@ -137,7 +137,10 @@ export function OnboardingCelebrationModal({
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
-              <span>Cédula verificable públicamente por clientes o auditores.</span>
+              <span>
+                Cédula con Folio de Integridad y QR de verificación de referencia para expedientes
+                archivados.
+              </span>
             </div>
           </div>
 

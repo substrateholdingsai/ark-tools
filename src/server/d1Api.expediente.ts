@@ -494,7 +494,7 @@ export async function handleExpedienteApiRequest(
         return Response.json(
           {
             verified: false,
-            message: 'No se encontró ningún cálculo con este sello criptográfico en ARK LEDGER',
+            message: 'No se encontró ningún expediente con este Folio de Integridad en ARK LEDGER.',
           },
           { status: 404, headers: corsHeaders }
         );

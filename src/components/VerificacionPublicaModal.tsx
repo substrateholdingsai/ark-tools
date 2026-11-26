@@ -44,9 +44,7 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
         if (res.verified && res.certificado) {
           setCertificado(res.certificado);
         } else {
-          setErrorMsg(
-            res.message || 'El sello digital no coincide con ningún expediente registrado.'
-          );
+          setErrorMsg(res.message || 'No se encontró ningún expediente con este hash.');
         }
       })
       .catch((err) => {
@@ -80,10 +78,10 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
             </div>
             <div>
               <h3 className="font-playfair text-lg font-black text-ink">
-                Verificación de Autenticidad Legal
+                Consulta de Expediente Archivado
               </h3>
               <p className="text-[11px] text-muted">
-                Auditoría Criptográfica de Papel de Trabajo · ARK SYSTEMS
+                Consulta de Folio de Integridad · ARK SYSTEMS
               </p>
             </div>
           </div>
@@ -130,7 +128,7 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
               </div>
               <div>
                 <span className="block font-orbitron text-xs font-bold uppercase tracking-wide text-emerald-900">
-                  Dictamen Auténtico e Inalterado
+                  Expediente Encontrado en D1
                 </span>
                 <p className="mt-0.5 text-xs text-emerald-800">
                   Este cálculo fue archivado y su Folio de Integridad coincide con el hash
@@ -141,8 +139,8 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
 
             {/* Metadatos del Certificado */}
             <p className="text-xs text-muted">
-              La verificación pública confirma el sello sin exponer datos personales ni resultados
-              del expediente.
+              La consulta pública confirma que existe un expediente con ese Folio de Integridad, sin
+              exponer datos personales ni resultados. del expediente.
             </p>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -158,7 +156,7 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
 
               <div className="space-y-1 rounded-xl border border-line bg-surface-2 p-3">
                 <span className="font-orbitron text-[10px] font-bold uppercase tracking-wider text-muted">
-                  Fecha de Sellado
+                  Fecha de Archivado
                 </span>
                 <div className="flex items-center gap-1.5 font-semibold text-ink">
                   <Calendar size={13} className="shrink-0 text-navy" />
@@ -205,7 +203,7 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-line pt-3">
           <span className="font-mono text-[10px] text-muted">
-            ARK SOVEREIGN VERIFICATION · FOLIO D1
+            ARK LEDGER · CONSULTA DE FOLIO D1
           </span>
           <div className="flex items-center gap-2">
             {certificado && (

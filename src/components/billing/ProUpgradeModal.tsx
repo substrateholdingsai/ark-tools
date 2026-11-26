@@ -78,7 +78,8 @@ export function ProUpgradeModal({
                 Cédulas Oficiales Ilimitadas (Carta PDF):{' '}
               </span>
               <span className="text-muted">
-                Sellado digital inmutable SHA-256 y Código QR de verificación pública.
+                Folio de Integridad (hash SHA-256 determinista calculado en el navegador) y código
+                QR de verificación de referencia para expedientes archivados.
               </span>
             </div>
           </div>

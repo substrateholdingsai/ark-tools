@@ -442,7 +442,7 @@ export const AI_TOOLS_CATALOG: AiToolFunction[] = [
   {
     name: 'consultar_auditoria_ledger',
     description:
-      'Consulta los registros inmutables del Ledger de auditoría y cobranza para el tenant actual, con verificación criptográfica SHA-256.',
+      'Consulta los registros inmutables del Ledger de auditoría y cobranza para el tenant actual, con verificación criptográfica SHA-256 del encadenamiento (no es sello fiscal de documentos).',
     parameters: {
       type: 'object',
       properties: {

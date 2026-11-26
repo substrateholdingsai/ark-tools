@@ -131,7 +131,7 @@ export function ConciliadorAnexo24({ onBack }: ConciliadorAnexo24Props) {
         )}
       </div>
 
-      {/* Banner de Sincronización con Expediente Único (Cloudflare D1 + SHA-256) */}
+      {/* Banner de Sincronización con Expediente Único (Cloudflare D1 + Folio de Integridad) */}
       <ExpedienteToolBanner
         toolId="anexo24"
         titulo={`Conciliación Anexo 24 (${facturas.length} CFDIs procesados)`}

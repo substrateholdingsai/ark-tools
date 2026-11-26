@@ -371,7 +371,7 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
             <div className="space-y-1">
               <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-navy">
                 <ShieldCheck size={16} className="text-gold-dark" />
-                <span>SELLO DIGITAL DE AUDITORÍA SHA-256:</span>
+                <span>FOLIO DE INTEGRIDAD (SHA-256):</span>
               </div>
               <div className="break-all font-mono text-[10px] text-muted">
                 {evaluacion.resumen.hashAuditoria}

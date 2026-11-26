@@ -32,7 +32,7 @@
 
 - **En tránsito:** Todas las comunicaciones entre el navegador del usuario, el edge de **Cloudflare Workers** y las APIs integradas (**Facturapi v2**, **Workers AI**) utilizan cifrado **HTTPS / TLS**.
 - **En reposo:** Los datos persistidos en **Cloudflare D1** están protegidos bajo los controles de cifrado en reposo y seguridad física/lógica de la infraestructura de Cloudflare.
-- **Integridad de papeles de trabajo:** Las cédulas oficiales generadas por la plataforma incorporan huella criptográfica **SHA-256** y código **QR** de verificación pública controlada para detectar alteraciones posteriores en los documentos impresos o compartidos.
+- **Integridad de papeles de trabajo:** Las cédulas oficiales generadas por la plataforma incorporan huella criptográfica **SHA-256** (Folio de Integridad calculado en el navegador; no constituye sellado fiscal) y código **QR** de verificación de referencia para expedientes archivados para detectar alteraciones posteriores en los documentos impresos o compartidos.
 
 ---
 

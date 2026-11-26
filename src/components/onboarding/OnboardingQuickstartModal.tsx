@@ -114,8 +114,8 @@ export function OnboardingQuickstartModal({
             <p className="font-inter text-xs leading-relaxed text-muted sm:text-sm">
               ARK LEDGER conecta todas tus herramientas fiscales y de nómina a través del{' '}
               <strong className="text-ink">Expediente Único</strong>. Cada cálculo genera un Papel
-              de Trabajo oficial sellado con <strong className="text-navy">hash SHA-256</strong> y
-              código QR para auditorías del SAT e IMSS.
+              de Trabajo oficial con Folio de Integridad (hash SHA-256 determinista calculado al
+              archivar; no constituye sellado fiscal) y código QR para auditorías del SAT e IMSS.
             </p>
           </div>
 
@@ -150,7 +150,10 @@ export function OnboardingQuickstartModal({
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
-                    <span>Generación de Papel de Trabajo SHA-256</span>
+                    <span>
+                      Generación de Papel de Trabajo con Folio de Integridad (hash SHA-256 al
+                      archivar)
+                    </span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />

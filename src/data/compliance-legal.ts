@@ -87,7 +87,7 @@ export function getComplianceDocuments(
         {
           title: '4. Finalidades y Proveedores Tecnológicos',
           paragraphs: [
-            `${brand.brandName} no vende ni comercializa datos personales. Los datos se utilizan exclusivamente para autenticación multi-tenant, operación de calculadoras y cédulas PDF/QR con sello SHA-256, resguardo de expedientes y generación de exportaciones solicitadas por el usuario (layouts IMSS IDSE/DISPMAG de 175 caracteres, cédulas CSV AAFY Yucatán, reportes UIF/LFPIORPI y registros de ventanilla SIEM).`,
+            `${brand.brandName} no vende ni comercializa datos personales. Los datos se utilizan exclusivamente para autenticación multi-tenant, operación de calculadoras y cédulas PDF/QR con Folio de Integridad (hash SHA-256 determinista calculado en el navegador; no constituye sellado fiscal), resguardo de expedientes y generación de exportaciones solicitadas por el usuario (layouts IMSS IDSE/DISPMAG de 175 caracteres, cédulas CSV AAFY Yucatán, reportes UIF/LFPIORPI y registros de ventanilla SIEM).`,
             'Las funciones de cédula AAFY, layout IDSE y ventanilla tripartita AAFY–SAT–IMSS forman parte de las capacidades de la suite sujetas a su despliegue verificado en producción.',
           ],
           bullets: [
@@ -122,7 +122,7 @@ export function getComplianceDocuments(
           title: '2. Naturaleza Técnica de las Herramientas (Deslinde)',
           paragraphs: [
             'Las calculadoras fiscales y laborales, simuladores, validadores CFDI, auditores y generadores de layouts emiten papeles de trabajo internos y pre-validaciones técnicas.',
-            'Los resultados obtenidos —incluyendo respuestas del asistente AI Noah y cédulas con sello SHA-256— no sustituyen la asesoría contable, fiscal o jurídica colegiada. El usuario debe verificar todos los cálculos y archivos (IDSE/DISPMAG, CSV AAFY, XML, declaraciones) antes de presentarlos ante autoridad.',
+            'Los resultados obtenidos —incluyendo respuestas del asistente AI Noah y cédulas con Folio de Integridad (hash SHA-256 determinista; no constituye sellado fiscal)— no sustituyen la asesoría contable, fiscal o jurídica colegiada. El usuario debe verificar todos los cálculos y archivos (IDSE/DISPMAG, CSV AAFY, XML, declaraciones) antes de presentarlos ante autoridad.',
           ],
         },
         {
@@ -171,7 +171,7 @@ export function getComplianceDocuments(
           paragraphs: [
             'Cada Tenant cuenta con aislamiento lógico estricto por identificador de organización en Cloudflare Workers y D1.',
             'Todas las comunicaciones viajan cifradas mediante HTTPS/TLS. Las Secret Keys de Facturapi v2 (sk_test_ / sk_live_) se cifran en reposo con AES-GCM de 256 bits en el Worker y nunca se exponen al navegador.',
-            'Las cédulas oficiales emitidas integran huella criptográfica SHA-256 y código QR para verificar su integridad.',
+            'Las cédulas oficiales emitidas integran huella criptográfica SHA-256 (Folio de Integridad calculado en el navegador; no constituye sellado fiscal) y código QR para verificar su integridad.',
           ],
         },
         {

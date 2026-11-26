@@ -575,7 +575,8 @@ export function BuzonDocumentalModal({
                   {expediente.completo ? 'Cerrar buzón' : 'Guardar y terminar después'}
                 </button>
                 <div className="text-right text-[10px] text-henequen-piedra">
-                  Cada documento queda sellado con huella SHA-256 al momento del depósito.
+                  Cada documento queda registrado con huella SHA-256 (integridad de archivo) al
+                  momento del depósito.
                 </div>
               </div>
             </>

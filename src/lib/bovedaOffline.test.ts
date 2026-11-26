@@ -308,7 +308,7 @@ describe('Bóveda Offline Criptográfica (Art. 30 CFF)', () => {
       const viewer = await zip.file('offline-viewer.html')!.async('string');
       const paper = await zip.file('papel_de_trabajo.html')!.async('string');
       expect(viewer).toContain('Hash determinista (inputs canónicos)');
-      expect(paper).toContain('SELLO DIGITAL INMUTABLE (SHA-256)');
+      expect(paper).toContain('Hash SHA-256 (integridad de archivos)');
 
       const mismatchingHash = '0'.repeat(64);
       const badParams: BovedaOfflineParams = {

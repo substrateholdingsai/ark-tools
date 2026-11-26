@@ -1344,7 +1344,7 @@ export default function LeadsApp() {
                     <ul className="mt-1 list-disc space-y-0.5 pl-4">
                       <li>Branding Total en su propio subdominio</li>
                       <li>Aislamiento Estricto en D1 dedicado</li>
-                      <li>Cédulas PDF con Sello SHA-256 + QR oficial</li>
+                      <li>Cédulas PDF con Folio de Integridad (hash SHA-256) + QR oficial</li>
                       <li>Noah (AI Privado)</li>
                     </ul>
                   </div>

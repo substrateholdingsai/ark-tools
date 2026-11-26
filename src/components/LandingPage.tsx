@@ -89,7 +89,7 @@ const TOOLS_PREVIEW: ToolPreview[] = [
     category: 'Fiscal',
     title: 'Cierre de Nómina Masivo',
     description:
-      'Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal, Cédula con Sello QR y archivo de dispersión bancaria.',
+      'Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal, Cédula con código QR de verificación de referencia (solo expedientes archivados) y archivo de dispersión bancaria.',
     tag: 'BATCH DOF',
     isPremium: true,
   },
@@ -115,7 +115,7 @@ const TOOLS_PREVIEW: ToolPreview[] = [
     category: 'SAT & CFDI',
     title: 'Validador de XMLs',
     description:
-      'Verificación profunda de sellos digitales, estructura XML y cotejo preventivo contra listados oficiales del Art. 69-B del CFF (EFOS/EDOS).',
+      'Verificación de presencia de sellos digitales (sin validación criptográfica de firma), estructura XML y cotejo preventivo contra listados Art. 69-B.',
     tag: 'Art. 69-B CFF',
   },
   // Cobros & Finanzas
