@@ -237,7 +237,7 @@ export default function AuditorCobranza({ onBack }: AuditorCobranzaProps) {
             <div className="animate-fadeIn rounded-[14px] border border-emerald-300 bg-emerald-50 p-3.5 font-mono text-[11px] text-emerald-900 shadow-sm">
               <div className="mb-1.5 flex items-center gap-1.5 font-inter text-[12px] font-bold text-emerald-950">
                 <Check size={14} className="text-emerald-600" />
-                <span>Dictamen Sellado en Ledger ({tenantName})</span>
+                <span>Dictamen Registrado en Ledger ({tenantName})</span>
               </div>
               <div className="break-all rounded border border-emerald-200 bg-white/80 p-2 text-[10px] text-emerald-800">
                 SHA-256: {hashGenerado}

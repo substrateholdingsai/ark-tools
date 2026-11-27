@@ -30,7 +30,7 @@ describe('OnboardingCelebrationModal', () => {
     expect(
       screen.getByRole('heading', { name: /Has generado tu primer Papel de Trabajo oficial/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/¡Cálculo Blindado con Éxito!/i)).toBeInTheDocument();
+    expect(screen.getByText(/¡Cálculo Completado con Éxito!/i)).toBeInTheDocument();
     expect(
       screen.getByText(/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/i)
     ).toBeInTheDocument();

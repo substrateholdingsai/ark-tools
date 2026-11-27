@@ -85,7 +85,7 @@ export function OnboardingCelebrationModal({
             <div className="pt-2">
               <BadgeGold size="sm" className="mx-auto">
                 <Sparkles size={11} className="mr-1 inline text-navy" />
-                ¡Cálculo Blindado con Éxito!
+                ¡Cálculo Completado con Éxito!
               </BadgeGold>
             </div>
 
@@ -98,8 +98,11 @@ export function OnboardingCelebrationModal({
 
             <p className="mx-auto max-w-md font-inter text-xs leading-relaxed text-muted sm:text-sm">
               Este cálculo ya cuenta con un{' '}
-              <strong className="text-navy">Sello SHA-256 inmutable</strong> y código QR para
-              comprobación pericial ante cualquier auditor del SAT o IMSS.
+              <strong className="text-navy">
+                Folio de Integridad (hash SHA-256 determinista calculado en el navegador; no
+                constituye sellado fiscal)
+              </strong>{' '}
+              y código QR para comprobación pericial ante cualquier auditor del SAT o IMSS.
             </p>
           </div>
 
