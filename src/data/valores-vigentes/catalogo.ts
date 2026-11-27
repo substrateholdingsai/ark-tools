@@ -23,9 +23,10 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-02-01', fin: '2027-01-31' },
     fuente: {
       organismo: 'INEGI',
-      publicacion: 'DOF 09/01/2026',
-      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/01/2026',
-      referencia: 'Artículo 26 Apartado B, penúltimo párrafo, CPEUM',
+      publicacion: 'DOF 09/01/2026 (INEGI, UMA 2026)',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5778072&fecha=09/01/2026',
+      referencia:
+        'Artículo 26 Apartado B, penúltimo párrafo, CPEUM; INEGI publicación UMA 2026 codigo 5778072 (diaria $117.31, mensual $3,566.22, anual $42,794.64, vigente 1 Feb 2026)',
     },
     esProyeccion: false,
     verificadoPor: 'Pavel M. — 2026-10-15',
@@ -39,9 +40,10 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-02-01', fin: '2027-01-31' },
     fuente: {
       organismo: 'INEGI',
-      publicacion: 'DOF 09/01/2026',
-      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/01/2026',
-      referencia: 'Artículo 26 Apartado B, penúltimo párrafo, CPEUM',
+      publicacion: 'DOF 09/01/2026 (INEGI, UMA 2026)',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5778072&fecha=09/01/2026',
+      referencia:
+        'Artículo 26 Apartado B, penúltimo párrafo, CPEUM; INEGI publicación UMA 2026 codigo 5778072 (diaria $117.31, mensual $3,566.22, anual $42,794.64, vigente 1 Feb 2026)',
     },
     esProyeccion: false,
     verificadoPor: 'Pavel M. — 2026-10-15',
@@ -87,9 +89,10 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-02-01', fin: '2027-01-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF 09/01/2026',
-      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/01/2026',
-      referencia: 'Artículo 28, Ley del Seguro Social',
+      publicacion: 'DOF 09/01/2026 (INEGI UMA 2026, codigo 5778072)',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5778072&fecha=09/01/2026',
+      referencia:
+        'LSS Art. 28 (límite superior 25× UMA) + INEGI UMA 2026 codigo 5778072 — 25 × $117.31 = $2,932.75',
     },
     esProyeccion: false,
     verificadoPor: 'Pavel M. — 2026-10-15',
@@ -115,8 +118,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'SAT',
-      publicacion: 'DOF 28/12/2025 (Anexo 8 RMF 2026)',
-      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=28/12/2025',
+      publicacion: 'DOF 28/12/2025 (Anexo 8 RMF 2026, codigo 5777219)',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5777219&fecha=28/12/2025',
       referencia: 'Artículos 96 y 152 LISR; Regla 3.12.2 RMF 2026',
     },
     esProyeccion: false,
@@ -147,8 +150,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'SAT',
-      publicacion: 'DOF 07/11/2025 (Ley de Ingresos de la Federación 2026, edición vespertina)',
-      urlDOF: 'https://dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=07/11/2025',
+      publicacion: 'DOF 07/11/2025 (LIF 2026, edición vespertina, codigo 5772357)',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5772357&fecha=07/11/2025',
       referencia:
         'Artículo 11, fracción I, LIF 2026 (tasa de prórroga 1.38%) + Art. 21 CFF (+50% = 2.07% mora)',
     },
@@ -164,12 +167,13 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 106 Fracción I)',
-      urlDOF: 'https://www.dof.gob.mx/',
-      referencia: 'LSS Artículo 106, Fracción I — cuota fija patrón sobre UMA diaria × días',
+      publicacion: 'DOF 21-12-1995 (LSS Art. 106 Fr. I + Transitorio Décimo Noveno)',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
+      referencia:
+        'LSS Art. 106 Fr. I + Transitorio Décimo Noveno — cuota fija patrón 20.40% sobre UMA diaria; base UMA per desindexación DOF 27-01-2016 Transitorio Tercero',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
@@ -180,13 +184,13 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 106 Fracción II)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'DOF 21-12-1995 (LSS Art. 106 Fr. II + Transitorio Décimo Noveno)',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
       referencia:
-        'LSS Artículo 106, Fracción II — cuota adicional patrón sobre (SBC − 3 UMA) × días',
+        'LSS Art. 106 Fr. II + Transitorio Décimo Noveno — cuota adicional patrón 1.10% sobre (SBC − 3 UMA); umbral 3 UMA per desindexación DOF 27-01-2016 Transitorio Tercero',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
@@ -197,12 +201,13 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 25)',
-      urlDOF: 'https://www.dof.gob.mx/',
-      referencia: 'LSS Artículo 25 — cuota patrón gastos médicos pensionados sobre SBC × días',
+      publicacion: 'LSS Art. 25',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
+      referencia:
+        'LSS Art. 25 segundo párrafo — cuota patrón gastos médicos pensionados 1.05% sobre SBC (total 1.5%: patrón 1.05%, trabajador 0.375%, Estado 0.075%)',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
@@ -213,12 +218,12 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 147)',
-      urlDOF: 'https://www.dof.gob.mx/',
-      referencia: 'LSS Artículo 147 — cuota patrón invalidez y vida sobre SBC × días',
+      publicacion: 'LSS Art. 147',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
+      referencia: 'LSS Art. 147 — cuota patrón invalidez y vida 1.75% sobre SBC',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
@@ -229,12 +234,12 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 211)',
-      urlDOF: 'https://www.dof.gob.mx/',
-      referencia: 'LSS Artículo 211 — cuota patrón guarderías sobre SBC × días',
+      publicacion: 'LSS Art. 211',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
+      referencia: 'LSS Art. 211 — cuota patrón guarderías 1% sobre SBC',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
@@ -245,12 +250,12 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 168)',
-      urlDOF: 'https://www.dof.gob.mx/',
-      referencia: 'LSS Artículo 168 — cuota patrón retiro sobre SBC × días',
+      publicacion: 'LSS Art. 168 Fr. I',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
+      referencia: 'LSS Art. 168 Fr. I — cuota patrón retiro 2% sobre SBC',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
@@ -278,13 +283,12 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'INFONAVIT',
-      publicacion: 'DOF / Ley INFONAVIT',
-      urlDOF: 'https://www.dof.gob.mx/',
-      referencia:
-        'INFONAVIT 5% sobre SBC × días — línea separada, NO incluida en totalIMSSPatronal',
+      publicacion: 'Ley INFONAVIT Art. 29 Fr. II',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LIFNVT.pdf',
+      referencia: 'Ley INFONAVIT Art. 29 Fr. II — aportación patrón 5% sobre el salario',
     },
     esProyeccion: false,
-    verificadoPor: 'Pendiente confirmación DOF — Pavel',
+    verificadoPor: 'Marina — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
