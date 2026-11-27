@@ -1430,11 +1430,9 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
 
       expect(askBody.ok).toBe(true);
       expect(askBody.answer).toContain('ISN');
-      // Must use the tool's returned 2026 MIPyME breakdown ($9,375 bruto - $1,875 estímulo = $7,500 neto, 3.0% efectiva), never legacy 2.5% / $6,250
-      expect(askBody.answer).toContain('7,500');
+      // Must use the tool's returned 2026 general breakdown ($9,375 bruto, $0 estímulo = $9,375 neto, 3.75% efectiva), never legacy 2.5% / $6,250
       expect(askBody.answer).toContain('9,375');
-      expect(askBody.answer).toContain('1,875');
-      expect(askBody.answer).toContain('3.0%');
+      expect(askBody.answer).toContain('3.75%');
       expect(askBody.answer).not.toContain('6,250');
       expect(askBody.answer).not.toContain('2.5%');
       expect(askBody.writes).toBe(0);
@@ -1448,7 +1446,7 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
       expect(askBody.toolsCalled[0]?.result).toBeDefined();
       expect(askBody.toolsCalled[0]?.result.baseGravable).toBe(250000);
       expect(askBody.toolsCalled[0]?.result.tasa).toBe(3.75);
-      expect(askBody.toolsCalled[0]?.result.isn).toBe(7500);
+      expect(askBody.toolsCalled[0]?.result.isn).toBe(9375);
       expect(askBody.toolsCalled[0]?.lawCited.length).toBeGreaterThan(0);
       expect(askBody.toolsCalled[0]?.lawCited.join(' ')).toContain('3.75%');
       expect(store.expedienteInserts).toBe(0);
@@ -1684,7 +1682,7 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
       expect(unboundBody.answer).toBeUndefined();
     });
 
-    it('locks in ISN Yucatán 2026 MIPyME ($9,375 bruto - $1,875 estímulo = $7,500 neto on $250,000, 15 emp), per-call neurons (89.69), and 12 vs 20 walkthrough breakdown', async () => {
+    it('locks in ISN Yucatán 2026 general ($9,375 bruto, $0 estímulo = $9,375 neto on $250,000, 15 emp), per-call neurons (89.69), and 12 vs 20 walkthrough breakdown', async () => {
       const { env } = createIsolatedMockEnv(true);
 
       // 1. Direct preview POST /api/internal/tools/isn/preview for YUC $250,000, 15 employees
@@ -1723,10 +1721,10 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
       expect(previewBody.ok).toBe(true);
       expect(previewBody.result.tasaBruta).toBe(3.75);
       expect(previewBody.result.isnBruto).toBe(9375);
-      expect(previewBody.result.estimulo).toBe(1875);
-      expect(previewBody.result.isnNeto).toBe(7500);
-      expect(previewBody.result.isn).toBe(7500);
-      expect(previewBody.result.tasaEfectiva).toBe(3.0);
+      expect(previewBody.result.estimulo).toBe(0);
+      expect(previewBody.result.isnNeto).toBe(9375);
+      expect(previewBody.result.isn).toBe(9375);
+      expect(previewBody.result.tasaEfectiva).toBe(3.75);
       expect(previewBody.result.estado.articulo).toContain('Art. 21 al 27 LGHY');
       expect(previewBody.law_cited.join(' ')).toContain('3.75%');
 
@@ -1794,14 +1792,12 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
       };
       expect(askBody.ok).toBe(true);
       expect(askBody.answer).toContain('9,375');
-      expect(askBody.answer).toContain('1,875');
-      expect(askBody.answer).toContain('7,500');
-      expect(askBody.answer).toContain('3.0%');
+      expect(askBody.answer).toContain('3.75%');
       expect(askBody.answer).not.toContain('6,250');
       expect(askBody.answer).not.toContain('2.5%');
-      expect(askBody.toolsCalled[0]?.result.isn).toBe(7500);
+      expect(askBody.toolsCalled[0]?.result.isn).toBe(9375);
       expect(askBody.toolsCalled[0]?.result.isnBruto).toBe(9375);
-      expect(askBody.toolsCalled[0]?.result.estimulo).toBe(1875);
+      expect(askBody.toolsCalled[0]?.result.estimulo).toBe(0);
       expect(askBody.neuronsAvailable).toBe(true);
       expect(askBody.neuronsUsed).toBe(89.69);
 
@@ -2047,6 +2043,165 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
       expect(parsed.ok).toBe(false);
       expect(parsed.error).not.toContain('undefined');
       expect(parsed.error).toContain('estadoId inválido');
+    });
+
+    it('TC-PREV-ESTIMULO-01: sin flag, 30 empleados → $45,000 net, general, CON aviso Decreto 147', async () => {
+      const res = await previewIsn({
+        estadoId: 'YUC',
+        baseGravable: 1200000,
+        ejercicio: 2026,
+        numEmpleados: 30,
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean;
+        result: {
+          isnBruto: number;
+          estimulo: number;
+          isnNeto: number;
+          isn: number;
+          regimen: string;
+          tasa: number;
+          warnings?: string[];
+        };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.result.isnBruto).toBe(45000);
+      expect(body.result.estimulo).toBe(0);
+      expect(body.result.isnNeto).toBe(45000);
+      expect(body.result.isn).toBe(45000);
+      expect(body.result.regimen).toBe('general');
+      expect(body.result.tasa).toBe(3.75);
+      expect(body.result.warnings).toBeDefined();
+      expect(body.result.warnings).toContain(
+        'La empresa podría aplicar el estímulo del Decreto 147/2025 (0.75% sobre la base, micro/pequeña empresa de 1 a 50 trabajadores, ejercicio 2026). Para aplicarlo, pase esMicroPequena2026: true. La decisión final es del usuario.'
+      );
+    });
+
+    it('TC-PREV-ESTIMULO-02: esMicroPequena2026 true → $45,000 / $9,000 / $36,000; condiciones presentes', async () => {
+      const res = await previewIsn({
+        estadoId: 'YUC',
+        baseGravable: 1200000,
+        ejercicio: 2026,
+        numEmpleados: 30,
+        esMicroPequena2026: true,
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean;
+        result: {
+          isnBruto: number;
+          estimulo: number;
+          isnNeto: number;
+          isn: number;
+          regimen: string;
+          tasa: number;
+          condiciones?: string[];
+        };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.result.isnBruto).toBe(45000);
+      expect(body.result.estimulo).toBe(9000);
+      expect(body.result.isnNeto).toBe(36000);
+      expect(body.result.isn).toBe(36000);
+      expect(body.result.regimen).toBe('micro_pequena');
+      expect(body.result.condiciones).toBeDefined();
+      expect(body.result.condiciones).toContain(
+        'Art. 4: El estímulo se aplica en la declaración definitiva mensual ante la AAFY.'
+      );
+      expect(body.result.condiciones).toContain(
+        'Art. 4: Requiere reportar el número de trabajadores ante la AAFY.'
+      );
+      expect(body.result.condiciones).toContain(
+        'Art. 5: No genera devolución, compensación, crédito ni saldo a favor; no procede para otros ejercicios fiscales.'
+      );
+    });
+
+    it('TC-PREV-ESTIMULO-03: numEmpleados 55, sin flag → $45,000, general, SIN aviso', async () => {
+      const res = await previewIsn({
+        estadoId: 'YUC',
+        baseGravable: 1200000,
+        ejercicio: 2026,
+        numEmpleados: 55,
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean;
+        result: { isnNeto: number; regimen: string; warnings?: string[] };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.result.regimen).toBe('general');
+      expect(body.result.isnNeto).toBe(45000);
+      expect(body.result.warnings).toBeUndefined();
+    });
+
+    it('TC-PREV-ESTIMULO-04: ejercicio 2025, sin flag → sin aviso Decreto 147', async () => {
+      const res = await previewIsn({
+        estadoId: 'YUC',
+        baseGravable: 1200000,
+        ejercicio: 2025,
+        numEmpleados: 30,
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean;
+        result: { isnNeto: number; regimen: string; warnings?: string[] };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.result.isnNeto).toBe(36000);
+      expect(body.result.warnings).toBeUndefined();
+    });
+
+    it('TC-PREV-ESTIMULO-05: esMicroPequena2026 false explícito → $45,000, general, CON aviso', async () => {
+      const res = await previewIsn({
+        estadoId: 'YUC',
+        baseGravable: 1200000,
+        ejercicio: 2026,
+        numEmpleados: 30,
+        esMicroPequena2026: false,
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean;
+        result: { isnNeto: number; regimen: string; warnings?: string[] };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.result.regimen).toBe('general');
+      expect(body.result.isnNeto).toBe(45000);
+      expect(body.result.warnings).toBeDefined();
+      expect(body.result.warnings).toContain(
+        'La empresa podría aplicar el estímulo del Decreto 147/2025 (0.75% sobre la base, micro/pequeña empresa de 1 a 50 trabajadores, ejercicio 2026). Para aplicarlo, pase esMicroPequena2026: true. La decisión final es del usuario.'
+      );
+    });
+
+    it('TC-PREV-ESTIMULO-06: sin numEmpleados, sin flag → $45,000, general, SIN aviso', async () => {
+      const res = await previewIsn({
+        estadoId: 'YUC',
+        baseGravable: 1200000,
+        ejercicio: 2026,
+      });
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as {
+        ok: boolean;
+        result: { isnNeto: number; regimen: string; warnings?: string[] };
+      };
+      expect(body.ok).toBe(true);
+      expect(body.result.regimen).toBe('general');
+      expect(body.result.isnNeto).toBe(45000);
+      expect(body.result.warnings).toBeUndefined();
+    });
+
+    it('TC-PREV-ESTIMULO-A1-REGRESSION: ejercicio 2024 → 400; missing baseGravable → 400', async () => {
+      const res1 = await previewIsn({ estadoId: 'YUC', baseGravable: 250000, ejercicio: 2024 });
+      expect(res1.status).toBe(400);
+      const body1 = (await res1.json()) as { ok: boolean; error: string };
+      expect(body1.ok).toBe(false);
+
+      const res2 = await previewIsn({ estadoId: 'YUC', ejercicio: 2026 });
+      expect(res2.status).toBe(400);
+      const body2 = (await res2.json()) as { ok: boolean; error: string };
+      expect(body2.ok).toBe(false);
+      expect(body2.error).toContain('baseGravable');
     });
   });
 

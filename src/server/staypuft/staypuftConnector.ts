@@ -1604,9 +1604,7 @@ export async function executeToolPreview(
             : undefined;
         const esGobiernoEstatal = parseStrictBoolean(payload.esGobiernoEstatal) ?? false;
         const aplica27A = parseStrictBoolean(payload.aplica27A) ?? false;
-        const esMicroPequena2026 =
-          parseStrictBoolean(payload.esMicroPequena2026) ??
-          (numEmpleados !== undefined && numEmpleados >= 1 && numEmpleados <= 50);
+        const esMicroPequena2026 = parseStrictBoolean(payload.esMicroPequena2026) ?? false;
         const calc = calcularResultadoISN(conceptos, estadoObj, {
           ejercicio,
           numEmpleados,
@@ -1614,9 +1612,25 @@ export async function executeToolPreview(
           esGobiernoEstatal,
           aplica27A,
         });
+        const warnings: string[] = [];
+        // Warn-only: if numEmpleados is 1-50 and ejercicio is 2026 and
+        // esMicroPequena2026 was NOT explicitly set to true, warn that the
+        // Decreto 147/2025 stimulus may apply. Do NOT auto-apply.
+        if (
+          ejercicio === 2026 &&
+          numEmpleados !== undefined &&
+          numEmpleados >= 1 &&
+          numEmpleados <= 50 &&
+          parseStrictBoolean(payload.esMicroPequena2026) !== true
+        ) {
+          warnings.push(
+            'La empresa podría aplicar el estímulo del Decreto 147/2025 (0.75% sobre la base, micro/pequeña empresa de 1 a 50 trabajadores, ejercicio 2026). Para aplicarlo, pase esMicroPequena2026: true. La decisión final es del usuario.'
+          );
+        }
         resultOutput = {
           estado: estadoObj,
           ...calc,
+          ...(warnings.length > 0 ? { warnings } : {}),
         };
         break;
       }
