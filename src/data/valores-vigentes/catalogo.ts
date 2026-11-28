@@ -266,13 +266,13 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'IMSS',
-      publicacion: 'DOF (LSS Art. 168, reforma 2020 — tabla progresiva 2026)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'DOF 16-dic-2020 (Decreto, código 5607729), Transitorio Segundo, columna 2026',
+      urlDOF: 'https://dof.gob.mx/nota_detalle.php?codigo=5607729&fecha=16/12/2020',
       referencia:
-        'LSS Artículo 168 Fracc. II inciso a) + Segundo Transitorio Decreto DOF 16-dic-2020 — cuota PATRÓN Cesantía y Vejez, tabla progresiva 2026 (3.150% a 7.513% según SBC en UMA, truncado a 2 decimales). Tasa mínima 3.150% (≤ 1 SM). Implementación: src/tools/nomina/data/cuotasIMSS.ts (tasaCesantiaVejez2026).',
+        'LSS Art. 168 Fracc. II inciso a) + Segundo Transitorio Decreto DOF 16/12/2020 (código 5607729) — Cuota PATRÓN Cesantía y Vejez, tabla progresiva 3.150% a 7.513% según SBC en UMA; 3.15% es el tramo MÍNIMO (≤ 1 SM), truncado a 2 decimales. Implementación: src/tools/nomina/data/cuotasIMSS.ts (tasaCesantiaVejez2026).',
     },
     esProyeccion: false,
-    verificadoPor: 'DeepSeek 2026-11-13 — tabla progresiva 2026 verificada contra IMSS/DOF',
+    verificadoPor: 'Pavel M. — 2026-11-27',
     criticidad: 'MEDIA',
   },
   {
