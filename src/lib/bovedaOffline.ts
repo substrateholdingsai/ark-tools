@@ -279,7 +279,7 @@ export function generarPapelDeTrabajoHtml(params: BovedaOfflineParams): string {
       <div class="info-label">${params.presentation ? 'Alcance del folio' : 'Certeza Jurídica & Integridad'}</div>
       <div class="info-val">${params.presentation ? 'Referencia del cálculo' : 'Art. 30 CFF (Conservación 5 a 10 Años)'}</div>
       <div style="color: #059669; font-weight: 600; font-size: 11px; margin-top: 2px;">
-        ${params.presentation ? escapeHtml(params.presentation.integrityLabel) : '✓ Sellado con Algoritmo SHA-256 Deterministico'}
+        ${params.presentation ? escapeHtml(params.presentation.integrityLabel) : '✓ Folio de Integridad SHA-256 determinista'}
       </div>
     </div>
   </div>

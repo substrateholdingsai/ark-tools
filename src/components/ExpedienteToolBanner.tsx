@@ -189,7 +189,7 @@ export function ExpedienteToolBanner({
                 {isSaving
                   ? esModalidad40
                     ? 'Guardando...'
-                    : 'Sellando...'
+                    : 'Registrando...'
                   : 'Archivar en Expediente'}
               </span>
             </button>

@@ -378,7 +378,7 @@ export function PapelDeTrabajoModal({ isOpen, onClose, despachoName, client, exp
                 {despachoName.toUpperCase()}
               </span>
               <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[9px] font-bold uppercase text-emerald-800">
-                {esModalidad40 ? 'Archivado · hash de integridad' : 'Auditado y Sellado'}
+                {esModalidad40 ? 'Archivado · hash de integridad' : 'Registrado en Ledger'}
               </span>
             </div>
             <h1 className="mt-1 font-playfair text-2xl font-black tracking-tight text-ink sm:text-3xl">
