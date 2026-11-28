@@ -221,7 +221,7 @@ export default function AuditorCobranza({ onBack }: AuditorCobranzaProps) {
             className="w-full bg-navy text-white hover:bg-navy-dark"
           >
             <ShieldCheck size={14} className="text-gold" />
-            {guardandoLedger ? 'Sellando en D1...' : 'Sellar en Ledger Inmutable (D1)'}
+            {guardandoLedger ? 'Registrando en D1...' : 'Registrar en Ledger (D1)'}
           </GlassButton>
 
           {errorLedger && (

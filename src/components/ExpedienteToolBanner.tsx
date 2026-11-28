@@ -153,7 +153,7 @@ export function ExpedienteToolBanner({
                     ? 'Proyección archivada'
                     : isDeduplicated
                       ? 'Archivado y vigente'
-                      : 'Sellado con éxito'}
+                      : 'Archivado con Folio de Integridad'}
                 </span>
               </span>
               <button
