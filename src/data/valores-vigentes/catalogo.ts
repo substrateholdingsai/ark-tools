@@ -299,8 +299,9 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2025-01-01', fin: '2025-12-31' },
     fuente: {
       organismo: 'CONGRESO_ESTATAL',
-      publicacion: 'DOF 26-dic-2025 (Decreto 138/2025)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'Periódico Oficial del Estado de Yucatán 26-dic-2025 (Decreto 138/2025)',
+      urlDOF:
+        'https://aafy.yucatan.gob.mx/legislaciones/Decreto.1382025.porelquesemodificalaLeyGeneral_deHacienda_delEstadodeYucatan.pdf',
       referencia: 'Art. 24 LGHY (Decreto 138/2025, reforma publicada D.O. 26-dic-2025)',
     },
     esProyeccion: false,
@@ -315,8 +316,9 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'CONGRESO_ESTATAL',
-      publicacion: 'DOF 26-dic-2025 (Decreto 138/2025)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'Periódico Oficial del Estado de Yucatán 26-dic-2025 (Decreto 138/2025)',
+      urlDOF:
+        'https://aafy.yucatan.gob.mx/legislaciones/Decreto.1382025.porelquesemodificalaLeyGeneral_deHacienda_delEstadodeYucatan.pdf',
       referencia: 'Art. 21 al 27 LGHY, Art. 24 (tasa 3.75%), Decreto 138/2025',
     },
     esProyeccion: false,
@@ -331,8 +333,9 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'CONGRESO_ESTATAL',
-      publicacion: 'DOF 31-dic-2025 (Decreto 147/2025)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'Periódico Oficial del Estado de Yucatán 26-dic-2025 (Decreto 138/2025)',
+      urlDOF:
+        'https://aafy.yucatan.gob.mx/legislaciones/Decreto.1382025.porelquesemodificalaLeyGeneral_deHacienda_delEstadodeYucatan.pdf',
       referencia: 'Art. 24 LGHY y Decreto 147/2025 (tasa bruta 3.75%, estímulo 0.75)',
     },
     esProyeccion: false,
@@ -347,8 +350,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'CONGRESO_ESTATAL',
-      publicacion: 'DOF 31-dic-2025 (Decreto 147/2025)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'Periódico Oficial del Estado de Yucatán 31-dic-2025 (Decreto 147/2025)',
+      urlDOF: 'https://aafy.yucatan.gob.mx/legislaciones/Decreto_1472025.pdf',
       referencia: 'Decreto 147/2025, D.O. 31-dic-2025, Ene-Dic 2026, no acumulable con Art. 27-A',
     },
     esProyeccion: false,
@@ -363,8 +366,9 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'CONGRESO_ESTATAL',
-      publicacion: 'DOF 31-dic-2025 (Decreto 147/2025)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'Periódico Oficial del Estado de Yucatán 26-dic-2025 (Decreto 138/2025)',
+      urlDOF:
+        'https://aafy.yucatan.gob.mx/legislaciones/Decreto.1382025.porelquesemodificalaLeyGeneral_deHacienda_delEstadodeYucatan.pdf',
       referencia: 'Decreto 147/2025 (3.75% bruta − 0.75% estímulo = 3.0% neto)',
     },
     esProyeccion: false,
@@ -379,8 +383,9 @@ export const CATALOGO_2026: ValorFiscal[] = [
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
     fuente: {
       organismo: 'CONGRESO_ESTATAL',
-      publicacion: 'DOF (Decreto 147/2025)',
-      urlDOF: 'https://www.dof.gob.mx/',
+      publicacion: 'Periódico Oficial del Estado de Yucatán 26-dic-2025 (Decreto 138/2025)',
+      urlDOF:
+        'https://aafy.yucatan.gob.mx/legislaciones/Decreto.1382025.porelquesemodificalaLeyGeneral_deHacienda_delEstadodeYucatan.pdf',
       referencia: 'Art. 24 párrafo segundo LGHY (3.75% general + 1% adicional gobierno estatal)',
     },
     esProyeccion: false,
