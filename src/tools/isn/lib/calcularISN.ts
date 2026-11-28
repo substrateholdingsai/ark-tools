@@ -166,6 +166,14 @@ export function calcularResultadoISN(
       ]
     : undefined;
 
+  const aplica27A = parseStrictBoolean(opciones?.aplica27A) ?? false;
+  const warnings: string[] = [];
+  if (aplica27A) {
+    warnings.push(
+      'El beneficio del Art. 27-A no se calcula en esta herramienta; confirme con la AAFY.'
+    );
+  }
+
   return {
     baseGravable,
     totalExento,
@@ -183,6 +191,7 @@ export function calcularResultadoISN(
     decretoAplicado: cfg.decretoAplicado,
     articuloAplicado: cfg.articuloAplicado,
     condiciones,
+    warnings,
   };
 }
 

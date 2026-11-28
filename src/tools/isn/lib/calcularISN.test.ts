@@ -220,6 +220,22 @@ describe('calcularResultadoISN', () => {
     });
     expect(r27A.estimulo).toBe(0);
     expect(r27A.isnNeto).toBe(9375);
+    expect(r27A.warnings).toEqual(
+      expect.arrayContaining([
+        'El beneficio del Art. 27-A no se calcula en esta herramienta; confirme con la AAFY.',
+      ])
+    );
+
+    // 5. Sin Art. 27-A (aplica27A=false): la advertencia NO aparece
+    const rSin27A = calcularResultadoISN(nomina250k, yucatan, {
+      ejercicio: 2026,
+      numEmpleados: 15,
+      esMicroPequena2026: true,
+      aplica27A: false,
+    });
+    expect(rSin27A.estimulo).toBe(1875);
+    expect(rSin27A.isnNeto).toBe(7500);
+    expect((rSin27A.warnings ?? []).some((w) => w.includes('Art. 27-A no se calcula'))).toBe(false);
   });
 
   // ─────────────────────────────────────────────────────────────────────

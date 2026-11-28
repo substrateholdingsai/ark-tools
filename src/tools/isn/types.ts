@@ -121,4 +121,6 @@ export interface ResultadoISN {
   articuloAplicado: string;
   /** Condiciones del estímulo aplicado (solo cuando el estímulo se confirma) */
   condiciones?: string[];
+  /** Advertencias sobre el cálculo (p. ej. beneficio Art. 27-A no calculado) */
+  warnings?: string[];
 }

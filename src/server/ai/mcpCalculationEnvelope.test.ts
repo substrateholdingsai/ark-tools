@@ -308,4 +308,23 @@ describe('calc_isn — estímulo Decreto 147/2025 (TC-ISN-ESTIMULO-ADV-01 a 06)'
     expect(envelope.result.details.regimen).toBe('general');
     expect(envelope.warnings).toEqual([]);
   });
+
+  it('TC-ISN-ESTIMULO-ADV-07: aplica27A=true → ISN completo y advertencia Art. 27-A no calculado', async () => {
+    const aviso27ANoCalculado =
+      'El beneficio del Art. 27-A no se calcula en esta herramienta; confirme con la AAFY.';
+    const envelope = await exec(
+      baseInput({ numEmpleados: 15, esMicroPequena2026: true, aplica27A: true })
+    );
+    expect(envelope.result.details.isnBruto).toBe(45000);
+    expect(envelope.result.details.estimulo).toBe(0);
+    expect(envelope.result.details.isnNeto).toBe(45000);
+    expect(envelope.warnings).toEqual(expect.arrayContaining([aviso27ANoCalculado]));
+  });
+
+  it('TC-ISN-ESTIMULO-ADV-08: aplica27A=false → sin advertencia Art. 27-A no calculado', async () => {
+    const envelope = await exec(
+      baseInput({ numEmpleados: 15, esMicroPequena2026: true, aplica27A: false })
+    );
+    expect(envelope.warnings.some((w) => w.includes('Art. 27-A no se calcula'))).toBe(false);
+  });
 });

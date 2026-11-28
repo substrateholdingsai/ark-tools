@@ -233,6 +233,11 @@ export function wrapCalcIsn(
     );
   }
 
+  // Advertencias derivadas del cálculo (p. ej. beneficio Art. 27-A no calculado).
+  if (result.warnings) {
+    warnings.push(...result.warnings);
+  }
+
   return createEnvelope({
     tool: 'calc_isn',
     inputs,

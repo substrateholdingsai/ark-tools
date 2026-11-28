@@ -1627,9 +1627,16 @@ export async function executeToolPreview(
             'La empresa podría aplicar el estímulo del Decreto 147/2025 (0.75% sobre la base, micro/pequeña empresa de 1 a 50 trabajadores, ejercicio 2026). Para aplicarlo, pase esMicroPequena2026: true. La decisión final es del usuario.'
           );
         }
+        // Incorporate warnings derived from the calculation (e.g. Art. 27-A
+        // benefit not calculated). Avoid spreading calc.warnings directly so
+        // the field stays undefined when there are no warnings.
+        if (calc.warnings) {
+          warnings.push(...calc.warnings);
+        }
+        const { warnings: _calcWarnings, ...calcWithoutWarnings } = calc;
         resultOutput = {
           estado: estadoObj,
-          ...calc,
+          ...calcWithoutWarnings,
           ...(warnings.length > 0 ? { warnings } : {}),
         };
         break;
