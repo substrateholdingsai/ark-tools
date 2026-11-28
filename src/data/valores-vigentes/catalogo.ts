@@ -173,7 +173,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
         'LSS Art. 106 Fr. I + Transitorio Décimo Noveno — cuota fija patrón 20.40% sobre UMA diaria; base UMA per desindexación DOF 27-01-2016 Transitorio Tercero',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
@@ -190,7 +191,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
         'LSS Art. 106 Fr. II + Transitorio Décimo Noveno — cuota adicional patrón 1.10% sobre (SBC − 3 UMA); umbral 3 UMA per desindexación DOF 27-01-2016 Transitorio Tercero',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
@@ -207,7 +209,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
         'LSS Art. 25 segundo párrafo — cuota patrón gastos médicos pensionados 1.05% sobre SBC (total 1.5%: patrón 1.05%, trabajador 0.375%, Estado 0.075%)',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
@@ -223,7 +226,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
       referencia: 'LSS Art. 147 — cuota patrón invalidez y vida 1.75% sobre SBC',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
@@ -239,7 +243,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
       referencia: 'LSS Art. 211 — cuota patrón guarderías 1% sobre SBC',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
@@ -255,7 +260,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
       referencia: 'LSS Art. 168 Fr. I — cuota patrón retiro 2% sobre SBC',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
@@ -288,7 +294,8 @@ export const CATALOGO_2026: ValorFiscal[] = [
       referencia: 'Ley INFONAVIT Art. 29 Fr. II — aportación patrón 5% sobre el salario',
     },
     esProyeccion: false,
-    verificadoPor: 'Marina — 2026-11-27',
+    verificadoPor:
+      'Verificado contra el texto vigente por agente de desarrollo; revisión humana pendiente',
     criticidad: 'MEDIA',
   },
   {
