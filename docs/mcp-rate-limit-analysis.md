@@ -37,6 +37,16 @@ Cada llamada autorizada al endpoint `/mcp` genera las siguientes escrituras D1:
 
 4. **Recomendación:** Desplegar MCP en plan Pro o superior. Monitorear `mcp_audit_log` crecimiento y ajustar `MCP_DAILY_LIMIT` y `MCP_PER_MINUTE_LIMIT` según uso real.
 
+## Decisión de Fail-Open (pendiente de aprobación de Claude/Pavel)
+
+**SÍ** — El límite por día en `mcpRateLimit.ts` falla abierto (`fail-open`) ante errores de D1 en la consulta de conteo diario (`COUNT(*)` sobre `mcp_audit_log`). Cuando la consulta falla (D1 saturado, error de red, etc.), el código atrapa el error, registra una advertencia en consola y permite que la petición pase (`allowed: true`).
+
+**Razón:** Priorizar la disponibilidad sobre la consistencia del límite diario. El límite por minuto (en memoria o vía binding `RATE_LIMITER` de Cloudflare) ya se aplicó antes del conteo diario, lo que mitiga ráfagas de tráfico. Ante una incidencia transitoria de D1, se prefiere no bloquear llamadas legítimas.
+
+**Consecuencia real:** Durante el fallo de D1, el límite diario no se aplica. Se registra telemetría técnica en consola sin exponer datos sensibles.
+
+**Estado:** Pendiente de aprobación por Claude y Pavel. Si se requiere fail-closed, cambiar el bloque `catch` en `checkRateLimit` para retornar `{ allowed: false, retryAfterSeconds: 60 }` en lugar de permitir el paso.
+
 ## Variables de entorno configurables
 
 | Variable               | Default          | Descripción                                                   |

@@ -199,7 +199,7 @@ Total: 1 llave(s)
 Cuando un despacho se da de baja, sus llaves deben revocarse. Actualmente no existe una columna `status` en la tabla `tenants` (solo `id, name, slug, created_at`). El operador debe:
 
 1. Revocar todas las llaves activas del tenant usando el comando `revoke` para cada `key_id`.
-2. O solicitar la migración que agregue una columna `status` o `deleted_at` a `tenants` para identificar tenants inactivos de forma programática.
+2. Marcar al tenant como `inactive` en la tabla `tenants` (columna `status`, agregada en la migración `0019_tenant_status.sql`).
 
 ### Qué pasa con las llaves del tenant
 
@@ -209,16 +209,16 @@ Todas las llaves asociadas a un tenant dado de baja deben estar en estado `revok
 
 La bitácora de auditoría (`mcp_audit_log`) sigue una política de **90 días**:
 
-- Cuando un tenant se da de baja, sus llaves se revocan.
+- Cuando un tenant se da de baja (status = 'inactive'), sus llaves se revocan.
 - Los registros de bitácora de ese tenant se conservan durante **90 días** después de la fecha de baja.
-- Pasados los 90 días, un trabajo programado (Cron Trigger del Worker, ejecutado cada hora) borra los registros vencidos:
+- Pasados los 90 días, un trabajo programado (Cron Trigger del Worker, ejecutado cada hora) borra los registros vencidos de tenants inactivos:
 
 ```sql
 DELETE FROM mcp_audit_log
 WHERE tenant_id = ? AND timestamp < ahora - 90 días
 ```
 
-Este trabajo es idempotente: puede ejecutarse repetidamente sin riesgo de borrar datos no vencidos.
+Este trabajo es idempotente: puede ejecutarse repetidamente sin riesgo de borrar datos no vencidos. Solo afecta a tenants con `status = 'inactive'`; los registros de tenants activos se conservan indefinidamente.
 
 ---
 
