@@ -94,9 +94,11 @@ describe('verifyApiKey', () => {
               .mockReturnValue({ run: vi.fn().mockResolvedValue({ meta: { changes: 1 } }) }),
           };
         }
-        if (sql.includes('SELECT id FROM tenants')) {
+        if (sql.includes('FROM tenants')) {
           return {
-            bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue({ id: 'tenant_1' }) }),
+            bind: vi
+              .fn()
+              .mockReturnValue({ first: vi.fn().mockResolvedValue({ status: 'active' }) }),
           };
         }
         return {
@@ -177,9 +179,11 @@ describe('verifyApiKey', () => {
             }),
           };
         }
-        if (sql.includes('SELECT id FROM tenants')) {
+        if (sql.includes('FROM tenants')) {
           return {
-            bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue({ id: 'tenant_1' }) }),
+            bind: vi
+              .fn()
+              .mockReturnValue({ first: vi.fn().mockResolvedValue({ status: 'active' }) }),
           };
         }
         return {
@@ -237,7 +241,7 @@ describe('verifyApiKey', () => {
             }),
           };
         }
-        if (sql.includes('SELECT id FROM tenants')) {
+        if (sql.includes('FROM tenants')) {
           return { bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue(null) }) };
         }
         return {
@@ -299,9 +303,11 @@ describe('verifyApiKey — throttle de last_used_at (10 min)', () => {
             }),
           };
         }
-        if (sql.includes('SELECT id FROM tenants')) {
+        if (sql.includes('FROM tenants')) {
           return {
-            bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue({ id: 'tenant_1' }) }),
+            bind: vi
+              .fn()
+              .mockReturnValue({ first: vi.fn().mockResolvedValue({ status: 'active' }) }),
           };
         }
         return {

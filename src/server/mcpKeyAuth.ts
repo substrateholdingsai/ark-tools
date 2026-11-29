@@ -18,6 +18,7 @@ export interface ApiKeyData {
   keyId: string;
   tenantId: string;
   agentId: string;
+  scopes: string[];
 }
 
 type ParseResult = ParsedApiKey | ApiKeyError;
@@ -96,7 +97,7 @@ export async function verifyApiKey(
   const dbEnvironment = environment === 'production' ? 'production' : 'local';
 
   const row = await env.ARK_TOOLS_DB.prepare(
-    `SELECT key_id, tenant_id, agent_id, secret_hash, scopes, status, last_used_at
+    `SELECT key_id, tenant_id, agent_id, secret_hash, scopes, status, expires_at, last_used_at
      FROM mcp_keys
      WHERE key_id = ? AND environment = ?
      LIMIT 1`
@@ -110,6 +111,14 @@ export async function verifyApiKey(
 
   if (row.status !== 'active') {
     return jsonError('Credenciales inválidas.', 401, corsHeaders);
+  }
+
+  // Expiración de la llave.
+  if (row.expires_at) {
+    const expiresMs = Date.parse(String(row.expires_at));
+    if (Number.isFinite(expiresMs) && Date.now() > expiresMs) {
+      return jsonError('Credenciales inválidas.', 401, corsHeaders);
+    }
   }
 
   const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secreto));
@@ -132,18 +141,35 @@ export async function verifyApiKey(
     return jsonError('No tienes acceso a esta herramienta.', 403, corsHeaders);
   }
 
-  // TAREA 7 — verify tenant is active via authorizeTenant.
-  // authorizeTenant exists in src/server/mcpApi.ts:80 but requires (request, url, env, principal).
-  // The tenants table (0001_initial_schema.sql) has no status column, so here we verify
-  // tenant existence; integrate with authorizeTenant when wiring this into the MCP handler.
-  const tenantRow = await env.ARK_TOOLS_DB.prepare(`SELECT id FROM tenants WHERE id = ? LIMIT 1`)
-    .bind(row.tenant_id)
-    .first<any>();
+  // Verificar que el tenant existe y está activo. Si la columna status no existe
+  // (migración no aplicada) o D1 falla, se rechaza (fail-closed).
+  let tenantRow: any = null;
+  try {
+    tenantRow = await env.ARK_TOOLS_DB.prepare(`SELECT status FROM tenants WHERE id = ? LIMIT 1`)
+      .bind(row.tenant_id)
+      .first<any>();
+  } catch {
+    return jsonError('No tienes acceso a este despacho.', 403, corsHeaders);
+  }
 
   if (!tenantRow) {
     return jsonError('No tienes acceso a este despacho.', 403, corsHeaders);
   }
-  // TODO: Replace with authorizeTenant(request, url, env, principal) integration.
+
+  if (
+    tenantRow.status !== undefined &&
+    tenantRow.status !== null &&
+    tenantRow.status !== 'active'
+  ) {
+    return jsonError('No tienes acceso a este despacho.', 403, corsHeaders);
+  }
+
+  // Si la migración no se aplicó, la columna status puede no existir; la consulta
+  // anterior habría fallado y caído en el catch (fail-closed). Si por alguna razón
+  // status es undefined/null, rechazar también.
+  if (tenantRow.status === undefined || tenantRow.status === null) {
+    return jsonError('No tienes acceso a este despacho.', 403, corsHeaders);
+  }
 
   const now = new Date().toISOString();
   const lastUsed = row.last_used_at ? new Date(String(row.last_used_at)).getTime() : 0;
@@ -163,6 +189,7 @@ export async function verifyApiKey(
     keyId: row.key_id,
     tenantId: row.tenant_id,
     agentId: row.agent_id,
+    scopes,
   };
 }
 
