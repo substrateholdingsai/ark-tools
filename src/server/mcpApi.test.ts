@@ -261,3 +261,86 @@ describe('mcpApi — C1: sesiones y llave de entorno (handleMcpApiRequest)', () 
     expect(res.status).toBe(403);
   });
 });
+
+describe('mcpApi — C2: scopes de llave (handleMcpApiRequest)', () => {
+  beforeEach(() => {
+    mockedVerifyApiKey.mockReset();
+  });
+
+  it('llave con scope [calc_isn] que llama calc_recargos → 403 y no ejecuta la herramienta', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key-calc',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+      scopes: ['calc_isn'],
+    });
+
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      rpcRequest(
+        'https://ark.test/api/mcp?tenantId=tenant_1',
+        {
+          Authorization: 'Bearer ark_live_key-calc_secret',
+        },
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'calc_recargos', arguments: {} },
+        }
+      ),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(403);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe('No tienes acceso a esta herramienta.');
+  });
+
+  it('tools/list con scope [calc_isn] devuelve solo calc_isn', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key-calc',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+      scopes: ['calc_isn'],
+    });
+
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'Bearer ark_live_key-calc_secret',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    const payload = (await res.json()) as any;
+    const names = payload.result.tools.map((t: any) => t.name);
+    expect(names).toEqual(['calc_isn']);
+  });
+
+  it('llave sin scopes → tools/list vacío', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key-empty',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+      scopes: [],
+    });
+
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'Bearer ark_live_key-empty_secret',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    const payload = (await res.json()) as any;
+    expect(Array.isArray(payload.result.tools)).toBe(true);
+    expect(payload.result.tools).toHaveLength(0);
+  });
+});
