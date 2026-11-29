@@ -2,7 +2,8 @@ import type { Env } from '../index';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const RETENTION_DAYS = 90;
+const INACTIVE_RETENTION_DAYS = 90;
+const ACTIVE_RETENTION_DAYS = 365;
 
 export async function cleanupExpiredAuditLogs(env: Env): Promise<number> {
   const db = env.DB ?? env.ARK_TOOLS_DB;
@@ -11,6 +12,9 @@ export async function cleanupExpiredAuditLogs(env: Env): Promise<number> {
   }
 
   try {
+    let totalDeleted = 0;
+
+    // 1. Borrar registros de tenants inactivos después de 90 días.
     const inactiveTenants = await db
       .prepare(`SELECT id, inactive_at FROM tenants WHERE status = 'inactive'`)
       .all<{ id: string; inactive_at: string | null }>();
@@ -20,14 +24,12 @@ export async function cleanupExpiredAuditLogs(env: Env): Promise<number> {
       inactive_at: string | null;
     }>;
 
-    const cutoffMs = Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
-
-    let totalDeleted = 0;
+    const inactiveCutoffMs = Date.now() - INACTIVE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 
     for (const tenant of tenantRows) {
       if (!tenant.inactive_at) continue;
       const inactiveMs = Date.parse(String(tenant.inactive_at));
-      if (!Number.isFinite(inactiveMs) || inactiveMs > cutoffMs) continue;
+      if (!Number.isFinite(inactiveMs) || inactiveMs > inactiveCutoffMs) continue;
 
       const result = await db
         .prepare(`DELETE FROM mcp_audit_log WHERE tenant_id = ?`)
@@ -36,6 +38,21 @@ export async function cleanupExpiredAuditLogs(env: Env): Promise<number> {
 
       totalDeleted += result.meta?.changes ?? 0;
     }
+
+    // 2. Borrar registros de tenants activos después de 1 año (365 días).
+    const activeCutoffMs = Date.now() - ACTIVE_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+    const activeCutoffIso = new Date(activeCutoffMs).toISOString();
+
+    const activeResult = await db
+      .prepare(
+        `DELETE FROM mcp_audit_log
+         WHERE tenant_id IN (SELECT id FROM tenants WHERE status = 'active')
+           AND timestamp < ?`
+      )
+      .bind(activeCutoffIso)
+      .run();
+
+    totalDeleted += activeResult.meta?.changes ?? 0;
 
     return totalDeleted;
   } catch {

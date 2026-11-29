@@ -136,3 +136,43 @@ describe('cleanupExpiredAuditLogs — retención de 90 días para tenants inacti
     expect(deleted).toBe(0);
   });
 });
+
+describe('cleanupExpiredAuditLogs — retención de 1 año para tenants activos', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    (console.warn as any).mockRestore();
+  });
+
+  it('borra registros de tenant activo con timestamp mayor a 365 días', async () => {
+    const db = makeDb();
+    const tenantsStmt = db.prepare(`SELECT id, inactive_at FROM tenants WHERE status = 'inactive'`);
+    tenantsStmt.mockAll([]);
+    const oldDate = new Date(Date.now() - 366 * 24 * 60 * 60 * 1000).toISOString();
+    const deleteActiveStmt = db.prepare(
+      `DELETE FROM mcp_audit_log WHERE tenant_id IN (SELECT id FROM tenants WHERE status = 'active') AND timestamp < ?`
+    );
+    deleteActiveStmt.mockRun(4);
+    const env = makeEnv(db);
+    const deleted = await cleanupExpiredAuditLogs(env);
+    expect(deleted).toBe(4);
+    expect(deleteActiveStmt.boundParams()[0]).toBe(oldDate);
+  });
+
+  it('no borra registros de tenant activo con timestamp menor a 365 días', async () => {
+    const db = makeDb();
+    const tenantsStmt = db.prepare(`SELECT id, inactive_at FROM tenants WHERE status = 'inactive'`);
+    tenantsStmt.mockAll([]);
+    const recentDate = new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString();
+    const deleteActiveStmt = db.prepare(
+      `DELETE FROM mcp_audit_log WHERE tenant_id IN (SELECT id FROM tenants WHERE status = 'active') AND timestamp < ?`
+    );
+    deleteActiveStmt.mockRun(0);
+    const env = makeEnv(db);
+    const deleted = await cleanupExpiredAuditLogs(env);
+    expect(deleted).toBe(0);
+    expect(deleteActiveStmt.boundParams()[0]).toBe(recentDate);
+  });
+});
