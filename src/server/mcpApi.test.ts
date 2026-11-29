@@ -344,3 +344,163 @@ describe('mcpApi — C2: scopes de llave (handleMcpApiRequest)', () => {
     expect(payload.result.tools).toHaveLength(0);
   });
 });
+
+describe('mcpApi — C4: bitácora de auditoría mcp_audit_log (integración)', () => {
+  beforeEach(() => {
+    mockedVerifyApiKey.mockReset();
+  });
+
+  function makeAuditDb() {
+    const inserts: Array<{ sql: string; binds: unknown[] }> = [];
+    const db = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        if (sql.includes('INSERT INTO mcp_audit_log')) {
+          return {
+            bind: vi.fn().mockImplementation((...binds: unknown[]) => {
+              inserts.push({ sql, binds });
+              return { run: vi.fn().mockResolvedValue({ meta: { changes: 1 } }) };
+            }),
+          };
+        }
+        if (sql.includes('SELECT COUNT(*) AS cnt FROM mcp_audit_log')) {
+          return {
+            bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue({ cnt: 0 }) }),
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue(null), run: vi.fn() }),
+        };
+      }),
+    } as unknown;
+    return { db, inserts };
+  }
+
+  it('llamada exitosa a tools/call deja exactamente 1 fila en mcp_audit_log', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key-audit',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+      scopes: ['calc_isn'],
+    });
+
+    const { db, inserts } = makeAuditDb();
+    const env = { ...makeEnv(), ARK_TOOLS_DB: db } as any;
+
+    const res = await handleMcpApiRequest(
+      rpcRequest(
+        'https://ark.test/api/mcp?tenantId=tenant_1',
+        {
+          Authorization: 'Bearer ark_live_key-audit_secret',
+        },
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: {
+            name: 'calc_isn',
+            arguments: { baseGravable: 100000, tasa: 3.0, estadoId: 'YUC' },
+          },
+        }
+      ),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    expect(inserts).toHaveLength(1);
+    const [row] = inserts;
+    expect(row.sql).toContain('INSERT INTO mcp_audit_log');
+    expect(row.binds[4]).toBe('calc_isn'); // tool
+    expect(row.binds[5]).toBe('ok'); // status
+    expect(row.binds[1]).toBe('key-audit'); // key_id
+    expect(row.binds[2]).toBe('tenant_1'); // tenant_id
+  });
+
+  it('llamada con argumentos inválidos deja validation_error en la bitácora', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key-audit',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+      scopes: ['calc_isn'],
+    });
+
+    const { db, inserts } = makeAuditDb();
+    const env = { ...makeEnv(), ARK_TOOLS_DB: db } as any;
+
+    const res = await handleMcpApiRequest(
+      rpcRequest(
+        'https://ark.test/api/mcp?tenantId=tenant_1',
+        {
+          Authorization: 'Bearer ark_live_key-audit_secret',
+        },
+        {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: { name: 'calc_isn', arguments: { tasa: 3.0 } },
+        }
+      ),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    const payload = (await res.json()) as any;
+    expect(payload.result.error?.code).toBe('VALIDATION_ERROR');
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0].binds[4]).toBe('calc_isn');
+    expect(inserts[0].binds[5]).toBe('validation_error');
+  });
+
+  it('payload con datos sensibles (RFC, nombre, monto) no aparece en la bitácora', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key-audit',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+      scopes: ['calc_isn'],
+    });
+
+    const { db, inserts } = makeAuditDb();
+    const env = { ...makeEnv(), ARK_TOOLS_DB: db } as any;
+
+    const rfc = 'XAXX010101000';
+    const nombre = 'Juan Pérez Contador';
+    const monto = 50000;
+
+    const res = await handleMcpApiRequest(
+      rpcRequest(
+        'https://ark.test/api/mcp?tenantId=tenant_1',
+        {
+          Authorization: 'Bearer ark_live_key-audit_secret',
+        },
+        {
+          jsonrpc: '2.0',
+          id: 3,
+          method: 'tools/call',
+          params: {
+            name: 'calc_isn',
+            arguments: {
+              baseGravable: 100000,
+              tasa: 3.0,
+              estadoId: 'YUC',
+              rfc,
+              nombre,
+              monto,
+            },
+          },
+        }
+      ),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    expect(inserts).toHaveLength(1);
+    const binds = inserts[0].binds;
+    const texto = JSON.stringify(binds);
+    expect(texto).not.toContain(rfc);
+    expect(texto).not.toContain(nombre);
+    expect(texto).not.toContain(String(monto));
+    expect(binds[4]).toBe('calc_isn'); // solo el nombre de la herramienta
+  });
+});
