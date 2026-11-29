@@ -7,7 +7,7 @@ import {
   escaneearHardcodesIsn,
   validarIsnYucatan,
   validarRecargosYucatan2026,
-} from '../verificar-catalogo';
+} from './verificar-catalogo';
 
 const archivosCreados: string[] = [];
 
