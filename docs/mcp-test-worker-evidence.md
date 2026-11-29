@@ -21,9 +21,21 @@ Por lo tanto, el valor de la variable de entorno `ENVIRONMENT` de `ark-tools-tes
 
 ## 3. Cómo obtener su `ENVIRONMENT`
 
-El valor real de la variable de entorno `ENVIRONMENT` del worker `ark-tools-test-mcp` es `test` (conforme a la evidencia del commit C8 y a la confirmación pendiente de Pavel).
+El valor real de la variable de entorno `ENVIRONMENT` del worker `ark-tools-test-mcp` es `test`, confirmado mediante `wrangler versions view`:
 
-Como no hay acceso a Cloudflare desde este entorno, el valor debe confirmarse en la consola de Cloudflare o con Wrangler si se tiene sesión autenticada en la cuenta:
+```
+wrangler versions view b17d56d0-df15-4ab0-bf01-69c67378f089 --name ark-tools-test-mcp
+```
+
+Salida relevante:
+
+```
+env.ENVIRONMENT ("test")                                     Environment Variable
+```
+
+Fecha de confirmación: 2026-11-29.
+
+Este valor se toma de la versión desplegada `b17d56d0-df15-4ab0-bf01-69c67378f089` (subida 2026-11-28T21:13:16.550Z por substrateholdingsai@gmail.com).
 
 ### Opción A — Dashboard de Cloudflare
 
@@ -35,14 +47,14 @@ Como no hay acceso a Cloudflare desde este entorno, el valor debe confirmarse en
 ### Opción B — Wrangler (requiere `wrangler whoami` autenticado)
 
 ```powershell
-# Listar desplegamientos del worker (historia, no valores de variables)
-npx wrangler deployments list --name ark-tools-test-mcp
+# Consultar una versión específica para ver sus variables de entorno
+npx wrangler versions view b17d56d0-df15-4ab0-bf01-69c67378f089 --name ark-tools-test-mcp
 
 # Listar secretos (solo nombres, no valores)
 npx wrangler secret list --name ark-tools-test-mcp
 ```
 
-> Nota: Wrangler no expone el valor de variables de entorno no secretas por CLI en esta versión; el valor definitivo se lee en el dashboard.
+> Nota: Wrangler no expone el valor de variables de entorno no secretas por CLI en esta versión; el valor definitivo se lee en el dashboard o en la salida de `wrangler versions view` cuando está disponible.
 
 ## 4. Valores que acepta `verifyApiKey`
 
@@ -57,9 +69,9 @@ Esto significa que una llave con columna `environment = 'production'` solo auten
 
 ## 5. Registro
 
-| Campo                        | Valor                                                            |
-| ---------------------------- | ---------------------------------------------------------------- |
-| Worker                       | `ark-tools-test-mcp`                                             |
-| URL de pruebas               | `https://ark-tools-test-mcp.substrateholdingsai.workers.dev/mcp` |
-| Declarado en `wrangler.toml` | No                                                               |
-| `ENVIRONMENT`                | `test` (pendiente de confirmación oficial por Pavel)             |
+| Campo                        | Valor                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Worker                       | `ark-tools-test-mcp`                                                           |
+| URL de pruebas               | `https://ark-tools-test-mcp.substrateholdingsai.workers.dev/mcp`               |
+| Declarado en `wrangler.toml` | No                                                                             |
+| `ENVIRONMENT`                | `test` (confirmado vía `wrangler versions view`, versión b17d56d0, 2026-11-29) |
