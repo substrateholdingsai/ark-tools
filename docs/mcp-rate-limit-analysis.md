@@ -2,10 +2,12 @@
 
 ## Supuestos del plan
 
-| Plan | Escrituras D1 / día |
-| ---- | ------------------- |
-| Free | 1,000               |
-| Pro  | 100,000             |
+Según documentación actual de Cloudflare D1:
+
+| Plan         | Escrituras D1 / día | Lecturas D1 / día    |
+| ------------ | ------------------- | -------------------- |
+| Workers Free | 100,000             | 5,000,000            |
+| Workers Paid | 50,000,000 / mes    | 25,000,000,000 / mes |
 
 ## Escrituras por llamada MCP
 
@@ -19,33 +21,35 @@ Cada llamada autorizada al endpoint `/mcp` genera las siguientes escrituras D1:
 
 > Nota: el rechazo por rate limit (`429`) también escribe en `mcp_audit_log` con estado `rate_limited`, pero con un tope de **1 registro por minuto por keyId** (implementado en `logRateLimitedEvent` vía `rateLimitedLogStore`). Esto evita que una inundación agote las escrituras.
 
+## Lecturas por llamada MCP
+
+| Operación                      | Tabla           | Condición                  | Lecturas por llamada         |
+| ------------------------------ | --------------- | -------------------------- | ---------------------------- |
+| Clave (verifyApiKey)           | `mcp_keys`      | Siempre                    | 1                            |
+| Tenant (verifyApiKey)          | `tenants`       | Siempre                    | 1                            |
+| Conteo diario (checkRateLimit) | `mcp_audit_log` | Siempre (si D1 disponible) | COUNT(*) sobre filas del día |
+
 ## Cálculo de margen por despacho al día
 
-| Llamadas/día | Escrituras bitácora | Escrituras `last_used_at` (máx.) | Total escrituras/día | Margen Free (1,000) | Margen Pro (100,000) |
-| ------------ | ------------------- | -------------------------------- | -------------------- | ------------------- | -------------------- |
-| 100          | 100                 | 100                              | 200                  | 800 restante        | 99,800 restante      |
-| 1,000        | 1,000               | 1,000                            | 2,000                | **Excede Free**     | 98,000 restante      |
-| 10,000       | 10,000              | 10,000                           | 20,000               | **Excede Free**     | 80,000 restante      |
+| Llamadas/día | Escrituras bitácora | Escrituras `last_used_at` (máx.) | Total escrituras/día | Lecturas clave+tenant | Lecturas conteo diario |
+| ------------ | ------------------- | -------------------------------- | -------------------- | --------------------- | ---------------------- |
+| 100          | 100                 | 100                              | 200                  | 200                   | 100                    |
+| 1,000        | 1,000               | 1,000                            | 2,000                | 2,000                 | 1,000                  |
+| 10,000       | 10,000              | 10,000                           | 20,000               | 20,000                | 10,000                 |
 
 ## Conclusiones
 
-1. **Plan Free (1,000 escrituras/día):** Solo soporta hasta ~500 llamadas/día por despacho (1 escritura de bitácora + hasta 1 de `last_used_at`). No recomendado para producción MCP.
+1. **Plan Free (100,000 escrituras/día, 5,000,000 lecturas/día):** Soporta hasta ~50,000 llamadas/día por despacho por escrituras y ~250,000 llamadas/día por lecturas (clave+tenant+conteo ≈ 3 lecturas/llamada). El límite real es el de escrituras: ~50,000 llamadas/día. No recomendado para producción MCP de alto volumen, pero suficiente para despachos pequeños.
 
-2. **Plan Pro (100,000 escrituras/día):** Soporta cómodamente hasta 50,000 llamadas/día por despacho. Con 10,000 llamadas/día se consume ~20% del cupo.
+2. **Plan Paid (50,000,000 escrituras/mes ≈ 1,666,667/día, 25,000,000,000 lecturas/mes ≈ 833,333,333/día):** Soporta cómodamente hasta ~800,000 llamadas/día por despacho. Con 10,000 llamadas/día se consume ~1.2% del cupo mensual de escrituras.
 
-3. **El tope de 1 rate_limited/min/key** es crítico: sin él, un atacante podría generar miles de escrituras de bitácora por minuto saturando D1. Con el tope, el máximo es 1,440 escrituras de rechazo por día por keyId.
+3. El tope de 1 rate_limited/min/key es crítico: sin él, un atacante podría generar miles de escrituras de bitácora por minuto saturando D1. Con el tope, el máximo es 1,440 escrituras de rechazo por día por keyId.
 
-4. **Recomendación:** Desplegar MCP en plan Pro o superior. Monitorear `mcp_audit_log` crecimiento y ajustar `MCP_DAILY_LIMIT` y `MCP_PER_MINUTE_LIMIT` según uso real.
+4. **Recomendación:** Desplegar MCP en plan Paid para producción. Monitorear `mcp_audit_log` crecimiento y ajustar `MCP_DAILY_LIMIT` y `MCP_PER_MINUTE_LIMIT` según uso real. El plan Free falla al exceder su límite diario a partir del 1 de septiembre de 2026; incluir en el calendario de mantenimiento.
 
-## Decisión de Fail-Open (pendiente de aprobación de Claude/Pavel)
+## Decisión de Fail-Open (aceptada con condiciones)
 
-**SÍ** — El límite por día en `mcpRateLimit.ts` falla abierto (`fail-open`) ante errores de D1 en la consulta de conteo diario (`COUNT(*)` sobre `mcp_audit_log`). Cuando la consulta falla (D1 saturado, error de red, etc.), el código atrapa el error, registra una advertencia en consola y permite que la petición pase (`allowed: true`).
-
-**Razón:** Priorizar la disponibilidad sobre la consistencia del límite diario. El límite por minuto (en memoria o vía binding `RATE_LIMITER` de Cloudflare) ya se aplicó antes del conteo diario, lo que mitiga ráfagas de tráfico. Ante una incidencia transitoria de D1, se prefiere no bloquear llamadas legítimas.
-
-**Consecuencia real:** Durante el fallo de D1, el límite diario no se aplica. Se registra telemetría técnica en consola sin exponer datos sensibles.
-
-**Estado:** Pendiente de aprobación por Claude y Pavel. Si se requiere fail-closed, cambiar el bloque `catch` en `checkRateLimit` para retornar `{ allowed: false, retryAfterSeconds: 60 }` en lugar de permitir el paso.
+El límite por día en `mcpRateLimit.ts` falla abierto (`fail-open`) ante errores de D1 en la consulta de conteo diario (`COUNT(*)` sobre `mcp_audit_log`). Condiciones aceptadas: el límite por minuto funciona (C5), queda log estructurado, y se documenta. La autenticación nunca falla abierta.
 
 ## Variables de entorno configurables
 
