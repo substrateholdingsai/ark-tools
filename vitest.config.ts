@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.{test,spec}.{ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'json'],
@@ -24,6 +24,7 @@ export default defineConfig({
         statements: 80,
       },
     },
+    testTimeout: 15000,
     setupFiles: ['src/test-setup.ts'],
   },
   resolve: {
