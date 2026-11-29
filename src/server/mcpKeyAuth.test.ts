@@ -365,3 +365,152 @@ describe('verifyApiKey — throttle de last_used_at (10 min)', () => {
     expect(updatedWith.length).toBe(1);
   });
 });
+
+describe('verifyApiKey — C3: expiración, tenant inactivo, fallo de D1 y revocación', () => {
+  const corsHeaders = { 'Access-Control-Allow-Origin': '*' };
+
+  it('llave expirada → 401', async () => {
+    const secretHash = await hashOf('testsecret123');
+    const pasado = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const db = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        if (sql.includes('FROM mcp_keys')) {
+          return {
+            bind: vi.fn().mockReturnValue({
+              first: vi.fn().mockResolvedValue(makeDbRow(secretHash, { expires_at: pasado })),
+            }),
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue(null), run: vi.fn() }),
+        };
+      }),
+    } as unknown;
+
+    const result = await verifyApiKey(
+      makeEnv(db, 'local'),
+      'Bearer ark_live_key1_testsecret123',
+      'calc_isn',
+      corsHeaders
+    );
+
+    expect(result).toBeInstanceOf(Response);
+    if (result instanceof Response) expect(result.status).toBe(401);
+  });
+
+  it('tenant inactivo → 403', async () => {
+    const secretHash = await hashOf('testsecret123');
+    const db = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        if (sql.includes('FROM mcp_keys')) {
+          return {
+            bind: vi.fn().mockReturnValue({
+              first: vi.fn().mockResolvedValue(makeDbRow(secretHash)),
+            }),
+          };
+        }
+        if (sql.includes('FROM tenants')) {
+          return {
+            bind: vi
+              .fn()
+              .mockReturnValue({ first: vi.fn().mockResolvedValue({ status: 'inactive' }) }),
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue(null), run: vi.fn() }),
+        };
+      }),
+    } as unknown;
+
+    const result = await verifyApiKey(
+      makeEnv(db, 'local'),
+      'Bearer ark_live_key1_testsecret123',
+      'calc_isn',
+      corsHeaders
+    );
+
+    expect(result).toBeInstanceOf(Response);
+    if (result instanceof Response) expect(result.status).toBe(403);
+  });
+
+  it('error de D1 al verificar el tenant → 403 (fail-closed)', async () => {
+    const secretHash = await hashOf('testsecret123');
+    const db = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        if (sql.includes('FROM mcp_keys')) {
+          return {
+            bind: vi.fn().mockReturnValue({
+              first: vi.fn().mockResolvedValue(makeDbRow(secretHash)),
+            }),
+          };
+        }
+        if (sql.includes('FROM tenants')) {
+          throw new Error('D1 connection lost');
+        }
+        return {
+          bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue(null), run: vi.fn() }),
+        };
+      }),
+    } as unknown;
+
+    const result = await verifyApiKey(
+      makeEnv(db, 'local'),
+      'Bearer ark_live_key1_testsecret123',
+      'calc_isn',
+      corsHeaders
+    );
+
+    expect(result).toBeInstanceOf(Response);
+    if (result instanceof Response) expect(result.status).toBe(403);
+  });
+
+  it('revocar una llave no afecta a otra del mismo tenant', async () => {
+    const secretHash = await hashOf('testsecret123');
+    const db = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        if (sql.includes('FROM mcp_keys')) {
+          return {
+            bind: vi.fn().mockImplementation((keyId: string) => {
+              const row =
+                keyId === 'key-revoked'
+                  ? makeDbRow(secretHash, { key_id: 'key-revoked', status: 'revoked' })
+                  : makeDbRow(secretHash, { key_id: 'key-other' });
+              return { first: vi.fn().mockResolvedValue(row) };
+            }),
+          };
+        }
+        if (sql.includes('FROM tenants')) {
+          return {
+            bind: vi
+              .fn()
+              .mockReturnValue({ first: vi.fn().mockResolvedValue({ status: 'active' }) }),
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnValue({ first: vi.fn().mockResolvedValue(null), run: vi.fn() }),
+        };
+      }),
+    } as unknown;
+
+    const revoked = await verifyApiKey(
+      makeEnv(db, 'local'),
+      'Bearer ark_live_key-revoked_testsecret123',
+      'calc_isn',
+      corsHeaders
+    );
+    expect(revoked).toBeInstanceOf(Response);
+    if (revoked instanceof Response) expect(revoked.status).toBe(401);
+
+    const activa = await verifyApiKey(
+      makeEnv(db, 'local'),
+      'Bearer ark_live_key-other_testsecret123',
+      'calc_isn',
+      corsHeaders
+    );
+    expect(activa).not.toBeInstanceOf(Response);
+    if (!(activa instanceof Response)) {
+      expect(activa.keyId).toBe('key-other');
+      expect(activa.tenantId).toBe('tenant_1');
+    }
+  });
+});
