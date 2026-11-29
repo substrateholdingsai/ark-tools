@@ -1,8 +1,8 @@
 # ARK LEDGER — Mapa del Proyecto y Estado Actual (map.md)
 
-**Versión:** 3.1 — Suite de 22 Herramientas + Bóveda Offline Criptográfica (Art. 30 CFF) + Motor de Marca Blanca (CANACO SERVYTUR MÉRIDA) + Workers AI / StayPuft + Facturapi v2 (CFDI 4.0) + GEO Engine (/llms.txt)
+**Versión:** 3.1 — Suite de 23 Herramientas + Bóveda Offline Criptográfica (Art. 30 CFF) + Motor de Marca Blanca (CANACO SERVYTUR MÉRIDA) + Workers AI / StayPuft + Facturapi v2 (CFDI 4.0) + GEO Engine (/llms.txt)
 **Fecha:** Noviembre 2026  
-**Rama:** `main` @ `009634b` (`feat(canaco-tripartito): implementar afiliacion simultanea AAFY-SAT-IMSS con cedula AAFY y layout IDSE`)  
+**Rama:** `main` @ `e9a11f3` (`fix(catalogo): citar DOF 16/12/2020 (código 5607729) en CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ_2026` — desplegado en producción `ark-tools-production`, versión `515ed278-b229-4eef-86c6-1e45a7df5c84`, `/health` HTTP 200)  
 **Worker:** `ark-tools-production` en `https://ledger.arksystems.site`  
 **Repositorio:** `https://github.com/substrateholdingsai/ark-tools`  
 **Mantenedor:** Substrate Holdings LLC
@@ -15,7 +15,7 @@
 
 | Métrica                        | Estado                                                                                                                                                                                                                                                                                                      |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Herramientas integradas**    | **22 de 22** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas`)                                                                                                                                                                          |
+| **Herramientas integradas**    | **23 de 23** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas` y `repse`)                                                                                                                                                                |
 | **Catálogo fiscal (DOF 2026)** | **22 entradas registradas** (16 valores base + 6 tasas ISN Yucatán); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **22/22**, 0 proyecciones                                                           |
 | **ISN Yucatán**                | **Versionado 2025/2026** (Art. 21–27 LGHY, Decreto 138/2025 y Decreto 147/2025): 2025 = **3.0%**, 2026 general = **3.75%**, 2026 micro/pequeña (1–50 emp.) = **3.0% neto** (−0.75% estímulo), gobierno estatal = **4.75% bruto** (estímulo no confirmado). Cédula Oficial AAFY exportable en CSV UTF-8 BOM  |
 | **Ventanilla Tripartita**      | **CANACO — AAFY — SAT — IMSS**: Registro simultáneo (NRP IMSS 11 chars + REC Estatal AAFY), sincronización en D1 y distintivo `Tripartito AAFY-IMSS` en Padrón de Socios                                                                                                                                    |
@@ -28,7 +28,7 @@
 | **Formato (Prettier)**         | **100% uniforme** (`pnpm format:check` pasa) — verificado                                                                                                                                                                                                                                                   |
 | **Pruebas (Vitest)**           | **110 suites pasadas / 984 pruebas pasadas (100% de éxito en vitest run)** — verificado en puerta completa                                                                                                                                                                                                  |
 | **Compliance Multi-Tenant**    | **Marco LFPDPPP (DRAFT pendiente de revisión legal):** 3 docs en `docs/compliance/`, fuente parametrizada `src/data/compliance-legal.ts`, `LegalComplianceModal.tsx` conectado a `Footer.tsx` y `CanacoLandingPage.tsx`                                                                                     |
-| **GEO Engine**                 | `/llms.txt`, `/llms-full.txt`, `/robots.txt` generados dinámicamente desde el catálogo canónico (22 herramientas)                                                                                                                                                                                           |
+| **GEO Engine**                 | `/llms.txt`, `/llms-full.txt`, `/robots.txt` generados dinámicamente desde el catálogo canónico (23 herramientas)                                                                                                                                                                                           |
 
 ---
 
@@ -48,12 +48,13 @@ ark-tools/
 │   │   ├── aviso-de-privacidad.md   Aviso de Privacidad Integral (Responsable + Encargado; domicilio TODO)
 │   │   ├── terminos-de-servicio.md  Términos de Servicio (papeles de trabajo + Facturapi v2 preview_only)
 │   │   └── seguridad-y-datos.md     Política de Seguridad y Manejo de Datos Personales
-│   └── instructivos/                ✅ 20 instructivos .md (uno por herramienta, incluido auditor-cfdi-atipico.md)
+│   └── instructivos/                ✅ 23 instructivos .md (uno por herramienta, incluido auditor-cfdi-atipico.md y repse.md)
 │       ├── README.md                Índice de instructivos
 │       ├── anexo24.md
 │       ├── auditor-cfdi-atipico.md  #20 — Detector de Atípicos CFDI
 │       ├── auditor-cobranza.md
 │       ├── balance-general.md       #15
+│   │   ├── caja-codi.md
 │       ├── cierre-nomina.md         #12
 │       ├── finiquitos.md
 │       ├── guia-sat-imss.md
@@ -64,7 +65,9 @@ ark-tools/
 │       ├── monitor-lfpiorpi.md      #17
 │       ├── nomina.md
 │       ├── recargos.md              #18
+│   │   ├── repse.md
 │       ├── resico.md                #14
+│   │   ├── retencion-clinicas.md    #22
 │       ├── sbc.md
 │       ├── spei.md
 │       ├── timbrado.md              Facturapi v2 (preview_only)
@@ -127,7 +130,7 @@ ark-tools/
 ├── src/
 │   ├── index.ts                     ✅ Worker Entry Point: /health, /api/*, /llms.txt, /llms-full.txt, /robots.txt, SPA fallback, cabeceras de seguridad
 │   ├── index.tsx                    ✅ React DOM Root (AuthProvider + ExpedienteProvider)
-│   ├── App.tsx                      ✅ Router principal, gating Landing/Dashboard, 22 herramientas lazy, ToolId union (22 ids)
+│   ├── App.tsx                      ✅ Router principal, gating Landing/Dashboard, 23 herramientas lazy, ToolId union (23 ids)
 │   ├── test-setup.ts                ✅ Setup global Vitest (jest-dom)
 │   ├── config/
 │   │   ├── billing.ts               ✅ Configuración de paywall / billing
@@ -147,6 +150,7 @@ ark-tools/
 │   │   ├── cn.ts                    ✅ twMerge + clsx
 │   │   ├── useTenant.ts             ✅ Contexto del tenant activo
 │   │   ├── numeroALetras.ts         ✅ Importes a letras (Art. 28 CFF)
+│   │   ├── parseBoolean.ts          ✅ Parser booleano tipado (env flags)
 │   │   ├── apiClient.ts             ✅ Cliente tipado: sesión, D1, Auth, Teams, Alegra/Facturapi, cancelInvoice
 │   │   ├── bovedaOffline.ts         ✅ Exportación .zip (JSZip), papel de trabajo, visor offline, manifest.sha256
 │   │   ├── lazyWithRetry.ts         ✅ Lazy load con reintento para herramientas
@@ -157,14 +161,17 @@ ark-tools/
 │   │   ├── ui/                      ✅ Componentes atómicos (LiquidGlassDome, BadgeGold, GlassButton, etc.)
 │   │   ├── billing/                 ✅ ProUpgradeModal (paywall Pro)
 │   │   ├── brand/                   ✅ BrandLogo, CanacoLogo, conmutador de marca
-│   │   ├── canaco/                  ✅ Ecosistema CANACO SERVYTUR MÉRIDA (16 archivos)
+│   │   ├── canaco/                  ✅ Ecosistema CANACO SERVYTUR MÉRIDA (21 archivos)
 │   │   │   ├── CanacoLandingPage.tsx      ✅ Landing pública institucional (HENEQUÉN) con banner Programa Afiliación Simultánea AAFY-SAT-IMSS
 │   │   │   ├── CanacoAdminPadron.tsx      ✅ Consola de Afiliaciones & Padrón SIEM con distintivo Tripartito AAFY-IMSS
 │   │   │   ├── CanacoPortalBanner.tsx     ✅ Banner de socio en Dashboard
 │   │   │   ├── ConstanciaSocioModal.tsx   ✅ Cédula oficial Carta con SHA-256 + QR
 │   │   │   ├── VentanillaAfiliacionModal.tsx ✅ Ventanilla digital tripartita 3 pasos (captura NRP IMSS 11 chars + REC AAFY)
 │   │   │   ├── BuzonDocumentalModal.tsx   ✅ Buzón documental físico-digital
+│   │   │   ├── Delegaciones.test.tsx      ✅ Tests de delegaciones (gating)
 │   │   │   ├── AdminExpedienteModal.tsx   ✅ Modal de expediente cameral
+│   │   │   ├── CanacoComunicaciones.tsx   ✅ Comunicaciones CANACO (Sales proxy)
+│   │   │   ├── canacoDemoMode.ts          ✅ Modo demo CANACO
 │   │   │   ├── calculoCuota.ts            ✅ Motor de cuotas SIEM / Membresía Anual
 │   │   │   ├── anexosCanaco.ts / documentosBuzon.ts / types.ts / index.ts
 │   │   ├── onboarding/              ✅ OnboardingQuickstartModal, OnboardingCelebrationModal (Aha! Moment 60s)
@@ -179,6 +186,12 @@ ark-tools/
 │   │   ├── ToolCard.tsx             ✅ Tarjetas con badge, CTA
 │   │   ├── CategorySection.tsx      ✅ Agrupador de categorías (1-4 cols)
 │   │   ├── ToolSkeleton.tsx         ✅ Skeleton loader para lazy imports
+│   │   ├── BotonBovedaOffline.tsx  ✅ Botón de exportación Bóveda Offline (.zip)
+│   │   ├── LegalComplianceModal.tsx ✅ Modal de compliance LFPDPPP
+│   │   ├── QuotaIndicator.tsx       ✅ Indicador de cuota de IA / Pro
+│   │   ├── Sidebar.tsx              ✅ Sidebar de navegación
+│   │   ├── SimmpleReferralButton.tsx ✅ Botón de referidos
+│   │   ├── Topbar.tsx               ✅ Barra superior institucional
 │   │   ├── AuthGate.tsx             ✅ Acceso email/contraseña
 │   │   ├── LandingPage.tsx          ✅ Registro, login, verificación, recuperación
 │   │   ├── AiAssistantWidget.tsx    ✅ Widget chat Workers AI (Llama 3.3 70B + D1 Tools)
@@ -201,14 +214,15 @@ ark-tools/
 │   │   │   ├── AlertasVigencia.tsx  ✅ Banner global de valores próximos a vencer
 │   │   │   └── index.ts             ✅ Barrel export
 │   │   ├── estados.ts               ✅ Re-export ESTADOS desde isn/data/estados.ts (fuente única)
-│   │   ├── catalogo-herramientas.ts ✅ Catálogo canónico 22 herramientas; TOTAL_HERRAMIENTAS = .length
+│   │   ├── catalogo-herramientas.ts ✅ Catálogo canónico 23 herramientas; TOTAL_HERRAMIENTAS = .length
 │   │   ├── catalogo-herramientas.test.ts ✅ Sincronía con ToolId de App.tsx (22)
 │   │   ├── actos.ts                 ✅ Guía SAT/IMSS (8 pasos, 8 actos, 3 plazos)
 │   │   ├── conductas.ts             ✅ Activos Virtuales (12 conductas, 5 autoridades, umbrales)
 │   │   ├── conductas-cobranza.ts    ✅ Auditoría Cobranza (43 conductas, 8 secciones)
 │   │   ├── comparadores-contrato-crm.ts ✅ 12 comparadores Contrato vs CRM
 │   │   └── demo-onboarding.ts       ✅ Entidades canónicas de demo (DEMO_EMPRESA, DEMO_TRABAJADOR)
-│   └── tools/                       ✅ 21 módulos locales; `caja-codi` se resuelve externamente desde App.tsx
+│   │   ├── compliance-legal.ts      ✅ Fuente parametrizada LFPDPPP
+│   └── tools/                       ✅ 22 módulos locales; `caja-codi` se resuelve externamente desde App.tsx
 │       ├── isn/                     ✅ Calculadora ISN 32 estados + Cédula Oficial AAFY (Yucatán 3.75% bruto / 3.0% neto MIPyME 2026, Decreto 138/2025 + 147/2025, CSV UTF-8 BOM)
 │       ├── sbc/                     ✅ Calculadora SBC IMSS
 │       ├── nomina/                  ✅ Nómina Rápida 2026 (ISR + IMSS obrero)
@@ -222,6 +236,7 @@ ark-tools/
 │       ├── modalidad40/             ✅ Simulador Modalidad 40 DOF 2026 (#19)
 │       ├── auditor-cfdi-atipico/    ✅ Detector de Comportamientos Atípicos CFDI (#20)
 │       ├── retencion-clinicas/      ✅ Retención 2% Clínicas/Hospitales Yucatán (#22)
+│       ├── repse/                   ✅ Rastreador REPSE (#23)
 │       ├── xml-excel/               ✅ Conversor XML a CSV para Excel (CFDI 4.0/3.3)
 │       ├── xml-validador/           ✅ Validador y Auditor de XMLs
 │       ├── spei/                    ✅ Generador Enlaces de Pago Clip / SPEI
@@ -235,7 +250,7 @@ ark-tools/
 │           └── components/
 │               └── AlegraConnectModal.tsx ✅ Conexión Secret Key sk_test_/sk_live_, badge Sandbox/Producción
 │
-│   Nota: `caja-codi` (#13) completa las 22 herramientas mediante enlace externo a
+│   Nota: `caja-codi` (#13) completa las 23 herramientas mediante enlace externo a
 │   `caja.arksystems.site` desde `src/App.tsx`; no ocupa un directorio en `src/tools/`.
 │   └── server/                      ✅ APIs del Cloudflare Worker
 │       ├── auth.ts                  ✅ Contraseñas PBKDF2, cookies HttpOnly, Resend, verificación/reset
@@ -245,11 +260,18 @@ ark-tools/
 │       ├── d1Api.ts                 ✅ Handlers D1 con autorización de membresía
 │       ├── d1Api.expediente.ts      ✅ Clients/expedientes, SHA-256 determinista, verify público
 │       ├── afiliacionesApi.ts       ✅ Afiliaciones CANACO, padrón SIEM, consulta por RFC
+│       ├── canacoCommsApi.ts        ✅ Comunicaciones CANACO (proxy Sales, jobs, receipts)
+│       ├── canacoDelegacionesApi.ts ✅ Delegaciones CANACO (CRM grouping, permisos)
+│       ├── canacoLifecycle.ts       ✅ Ciclo de vida CANACO (pagos, intentos)
+│       ├── canacoSalesIngest.ts     ✅ Ingesta de prospectos en Sales (consentimiento)
 │       ├── ai/                      ✅ Cloudflare Workers AI & Agentic Tool-Calling
 │       │   ├── types.ts             ✅ Tipos AiToolFunction, AiToolResult
 │       │   ├── tools.ts             ✅ AI_TOOLS_CATALOG (14 herramientas) + executeAiTool
 │       │   ├── agent.ts             ✅ Orquestador Llama 3.3 70B, buildSystemPrompt(tenantId), tool-calling
 │       │   ├── aiApi.ts             ✅ /api/ai/status, /models, /tools, /chat, /quota
+│       │   ├── mcpCalculationEnvelope.ts ✅ Envelope de cálculo MCP
+│       │   ├── mcpCatalogGuard.ts    ✅ Guard de catálogo MCP
+│       │   ├── mcpErrors.ts         ✅ Errores tipados MCP
 │       │   └── llmsTxt.ts           ✅ GEO Engine: /llms.txt, /llms-full.txt, /robots.txt
 │       ├── alegra/                  ✅ Facturapi v2 (CFDI 4.0) — reemplaza Alegra/Quadrum como PAC live
 │       │   ├── alegraClient.ts      ✅ FacturapiClient, toFacturapiInvoicePayload, auth Bearer <sk>
@@ -262,6 +284,10 @@ ark-tools/
 │       ├── canacoBuzonApi.ts        ✅ Buzón Documental CANACO
 │       ├── canacoConektaService.ts  ✅ Servicio Conekta (CANACO, merchant of record legacy)
 │       ├── canacoEmailService.ts    ✅ Correo transaccional (plantilla HENEQUÉN, Telnyx/Resend)
+│       ├── mcp.ts                   ✅ Re-export del puente MCP (streamable HTTP)
+│       ├── mcpApi.ts                ✅ Servidor MCP remoto (auth API key/sesión, tools)
+│       ├── mcpFirstReleaseTools.ts  ✅ Lista de tools publicadas en primera release MCP
+│       ├── timingSafeEqual.ts       ✅ Comparación segura de tokens (Conekta/MCP)
 │       ├── email/                   ✅ Servicio unificado de correo transaccional (Telnyx & Resend)
 │       │   └── emailService.ts      ✅ Conmutación dinámica Telnyx Email API / Resend con fallback de alta disponibilidad
 │       ├── sentinela/               ✅ Sentinela Legal: webhook HMAC-SHA256, eventos regulatorios D1
@@ -270,7 +296,7 @@ ark-tools/
 
 ---
 
-## 3. Catálogo Canónico de las 22 Herramientas
+## 3. Catálogo Canónico de las 23 Herramientas
 
 Fuente única: `src/data/catalogo-herramientas.ts`. `TOTAL_HERRAMIENTAS = CATALOGO_HERRAMIENTAS.length` (22). Cada `id` coincide con el `ToolId` del router en `src/App.tsx` (verificado por `catalogo-herramientas.test.ts`).
 
@@ -292,19 +318,20 @@ Fuente única: `src/data/catalogo-herramientas.ts`. `TOTAL_HERRAMIENTAS = CATALO
 | 12  | `timbrado`        | Timbrado de Facturas CFDI 4.0 vía Facturapi PAC           | Cobros y Facturación Fiscal B2B   | **preview_only** |
 | 13  | `caja-codi`       | Cobro con CoDi — Ark Caja (enlace externo)                | Cobros y Facturación Fiscal B2B   | active           |
 
-### Grupo B — 9 corporativo, forense, PLD y Yucatán
+### Grupo B — 10 corporativo, forense, PLD y Yucatán
 
-| #   | id                     | Nombre                                                 | Categoría                     | Estado |
-| --- | ---------------------- | ------------------------------------------------------ | ----------------------------- | ------ |
-| 14  | `guia-sat-imss`        | Guía Interactiva SAT / IMSS                            | Compliance y Defensa Jurídica | active |
-| 15  | `auditor-cobranza`     | Auditoría Legal de Cobranza                            | Compliance y Defensa Jurídica | active |
-| 16  | `mapa-activos`         | Mapa de Regulación de Activos Virtuales                | Compliance y Defensa Jurídica | active |
-| 17  | `anexo24`              | Motor de Conciliación Anexo 24                         | SAT y Auditoría CFDI 4.0      | active |
-| 18  | `monitor-lfpiorpi`     | Monitor de Actividades Vulnerables LFPIORPI            | Compliance y Defensa Jurídica | active |
-| 19  | `recargos`             | Calculadora de Actualización y Recargos Fiscales (CFF) | Fiscal y Laboral              | active |
-| 20  | `modalidad40`          | Simulador de Modalidad 40 (Criterio DOF 2026)          | Fiscal y Laboral              | active |
-| 21  | `auditor-cfdi-atipico` | Detector de Comportamientos Atípicos en CFDI           | SAT y Auditoría CFDI 4.0      | active |
-| 22  | `retencion-clinicas`   | Retención 2% Clínicas y Hospitales (Yucatán)           | Fiscal y Laboral              | active |
+| #   | id                     | Nombre                                                           | Categoría                     | Estado |
+| --- | ---------------------- | ---------------------------------------------------------------- | ----------------------------- | ------ |
+| 14  | `guia-sat-imss`        | Guía Interactiva SAT / IMSS                                      | Compliance y Defensa Jurídica | active |
+| 15  | `auditor-cobranza`     | Auditoría Legal de Cobranza                                      | Compliance y Defensa Jurídica | active |
+| 16  | `mapa-activos`         | Mapa de Regulación de Activos Virtuales                          | Compliance y Defensa Jurídica | active |
+| 17  | `anexo24`              | Motor de Conciliación Anexo 24                                   | SAT y Auditoría CFDI 4.0      | active |
+| 18  | `monitor-lfpiorpi`     | Monitor de Actividades Vulnerables LFPIORPI                      | Compliance y Defensa Jurídica | active |
+| 19  | `recargos`             | Calculadora de Actualización y Recargos Fiscales (CFF)           | Fiscal y Laboral              | active |
+| 20  | `modalidad40`          | Simulador de Modalidad 40 (Criterio DOF 2026)                    | Fiscal y Laboral              | active |
+| 21  | `auditor-cfdi-atipico` | Detector de Comportamientos Atípicos en CFDI                     | SAT y Auditoría CFDI 4.0      | active |
+| 22  | `retencion-clinicas`   | Retención 2% Clínicas y Hospitales (Yucatán)                     | Fiscal y Laboral              | active |
+| 23  | `repse`                | Rastreador REPSE (Registro Prestadoras Servicios Especializados) | Compliance y Defensa Jurídica | active |
 
 ---
 
@@ -468,7 +495,7 @@ El detalle cronológico de **Sprints 1-34** (incluyendo el evolución de conteos
 
 ---
 
-**Nota de verificación para el walkthrough CANACO (lun 2026-11-16 10:00, actualizada 18-nov-2026):** 22 herramientas (13 esenciales PyME/CANACO + 9 corporativo/forense/Yucatán), timbrado `preview_only` (Facturapi Sandbox SAT `EKU9003173C9`), ISN Yucatán 3.75% bruto / 3.0% neto MIPyME 2026 + Cédula Oficial AAFY, recargos estatales Yucatán 2.07% (Art. 56, Decreto 140/2025), Cierre de Nómina + Layout IDSE/DISPMAG (175 chars, longitud Ledger no confirmada por manual oficial IMSS), Ventanilla Tripartita CANACO (NRP + REC + distintivo AAFY-IMSS), WhatsApp Studio, formato Prettier verificado (100%), typecheck 0, lint 0/0, catálogo 22/22, pruebas 110 suites / 984 tests (100%).
+**Nota de verificación para el walkthrough CANACO (lun 2026-11-16 10:00, actualizada 18-nov-2026):** 23 herramientas (13 esenciales PyME/CANACO + 10 corporativo/forense/Yucatán), timbrado `preview_only` (Facturapi Sandbox SAT `EKU9003173C9`), ISN Yucatán 3.75% bruto / 3.0% neto MIPyME 2026 + Cédula Oficial AAFY, recargos estatales Yucatán 2.07% (Art. 56, Decreto 140/2025), Cierre de Nómina + Layout IDSE/DISPMAG (175 chars, longitud Ledger no confirmada por manual oficial IMSS), Ventanilla Tripartita CANACO (NRP + REC + distintivo AAFY-IMSS), WhatsApp Studio, formato Prettier verificado (100%), typecheck 0, lint 0/0, catálogo 22/22, pruebas 110 suites / 984 tests (100%).
 
 ## Nota de alcance — Bóveda Offline (.zip) y verificación "2034 sin servidor"
 

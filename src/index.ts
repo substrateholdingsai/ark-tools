@@ -37,6 +37,7 @@ import {
   sanitizeAuditPath,
   verifyStayPuftKey,
 } from './server/staypuft/staypuftConnector';
+import { cleanupExpiredAuditLogs } from './server/mcpAuditCleanup';
 
 export interface Env {
   // Assets (SPA)
@@ -90,6 +91,11 @@ export interface Env {
   LEDGER_MCP_API_KEY?: string;
   MCP_API_KEY?: string;
   LEDGER_MCP_TENANT_ID?: string;
+
+  // Rate limiting MCP (límites por minuto y por día)
+  RATE_LIMITER?: any; // Cloudflare Rate Limiting binding (opcional)
+  MCP_PER_MINUTE_LIMIT?: string;
+  MCP_DAILY_LIMIT?: string;
 
   // Integración Arkangel Call Center (Worker-to-Worker Service Binding / REST)
   ARKANGEL?: Fetcher;
@@ -226,6 +232,7 @@ export default {
   ): Promise<void> {
     if (env.ARK_TOOLS_DB) {
       ctx.waitUntil(expireCanacoPaymentIntents(env.ARK_TOOLS_DB, new Date().toISOString()));
+      ctx.waitUntil(cleanupExpiredAuditLogs(env));
     }
   },
 } satisfies ExportedHandler<Env>;

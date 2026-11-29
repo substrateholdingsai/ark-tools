@@ -7,6 +7,8 @@ import { timingSafeEqual } from './canacoConektaService';
 import { executeAiTool, AI_TOOLS_CATALOG } from './ai/tools';
 import { makeMcpToolError, type McpToolError } from './ai/mcpErrors';
 import { MCP_FIRST_RELEASE_TOOL_NAMES } from './mcpFirstReleaseTools';
+import { checkRateLimit, logRateLimitedEvent } from './mcpRateLimit';
+import { verifyApiKey } from './mcpKeyAuth';
 
 const MCP_FIRST_RELEASE_TOOL_NAME_SET = new Set<string>(MCP_FIRST_RELEASE_TOOL_NAMES);
 
@@ -408,13 +410,56 @@ export async function handleMcpApiRequest(
     });
   }
 
-  const auth = await authenticateMcp(request, env, url);
-  if ('error' in auth) {
-    const errHeaders = new Headers(auth.error.headers);
-    Object.entries(corsHeaders).forEach(([k, v]) => errHeaders.set(k, v));
-    return new Response(auth.error.body, { status: auth.error.status, headers: errHeaders });
+  const authHeader = request.headers.get('Authorization');
+
+  let tenantId: string;
+  let mcpKeyId: string | null = null;
+  let mcpAgentId: string | null = null;
+
+  if (authHeader && authHeader.startsWith('Bearer ark_live_')) {
+    const verify = await verifyApiKey(env, authHeader, undefined, corsHeaders);
+    if (verify instanceof Response) {
+      const errHeaders = new Headers(verify.headers);
+      Object.entries(corsHeaders).forEach(([k, v]) => errHeaders.set(k, v));
+      return new Response(verify.body, { status: verify.status, headers: errHeaders });
+    }
+    tenantId = verify.tenantId;
+    mcpKeyId = verify.keyId;
+    mcpAgentId = verify.agentId;
+  } else {
+    const auth = await authenticateMcp(request, env, url);
+    if ('error' in auth) {
+      const errHeaders = new Headers(auth.error.headers);
+      Object.entries(corsHeaders).forEach(([k, v]) => errHeaders.set(k, v));
+      return new Response(auth.error.body, { status: auth.error.status, headers: errHeaders });
+    }
+    tenantId = auth.tenantId;
   }
-  const tenantId = auth.tenantId;
+
+  // Rate limiting por llave de API MCP.
+  // Nota: el `tool` no está disponible antes de parsear el cuerpo JSON-RPC (se
+  // hace después de este bloque), por lo que se registra como 'unknown'. El
+  // `agentId` sí está disponible tras `verifyApiKey`.
+  // Nota de alcance: el tope de 1/min/key de logRateLimitedEvent vive en un Map
+  // en memoria por isolate; sin el binding RATE_LIMITER de Cloudflare no es
+  // consistente entre isolates de un Worker distribuido.
+  if (mcpKeyId) {
+    const rateLimit = await checkRateLimit(env, mcpKeyId, tenantId, mcpAgentId ?? '');
+    if (!rateLimit.allowed) {
+      await logRateLimitedEvent(env, mcpKeyId, tenantId, mcpAgentId ?? '', 'unknown');
+      const retryAfter = rateLimit.retryAfterSeconds ?? 60;
+      const headers = new Headers({
+        ...corsHeaders,
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'Retry-After': String(retryAfter),
+      });
+      return new Response(JSON.stringify({ error: 'Rate limit exceeded' }), {
+        status: 429,
+        headers,
+      });
+    }
+  }
 
   if (request.method === 'GET') {
     return Response.json(
