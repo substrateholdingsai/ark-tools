@@ -72,8 +72,8 @@ Se descartó por ahora por complejidad operativa y costo adicional. Puede reeval
 
 ## Variables de entorno configurables
 
-| Variable               | Default          | Descripción                                                   |
-| ---------------------- | ---------------- | ------------------------------------------------------------- |
-| `MCP_PER_MINUTE_LIMIT` | 60               | Máximo de requests por minuto por keyId                       |
-| `MCP_DAILY_LIMIT`      | 10,000           | Máximo de entradas de bitácora por día por tenantId           |
-| `RATE_LIMITER`         | (no configurado) | Binding de Cloudflare Rate Limiting (consistente globalmente) |
+| Variable               | Default          | Descripción                                                            |
+| ---------------------- | ---------------- | ---------------------------------------------------------------------- |
+| `MCP_PER_MINUTE_LIMIT` | 60               | Máximo de requests por minuto por keyId                                |
+| `MCP_DAILY_LIMIT`      | 10,000           | Máximo de entradas de bitácora por día por tenantId                    |
+| `RATE_LIMITER`         | (no configurado) | Binding de Cloudflare Rate Limiting (umbral por ubicación, aproximado) |

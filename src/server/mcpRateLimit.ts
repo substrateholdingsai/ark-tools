@@ -16,7 +16,7 @@ const DEFAULT_DAILY_LIMIT = 10_000;
 // Nota: en Workers distribuidos (múltiples isolates) este Map no se comparte,
 // por lo que el límite es aproximado por isolate. Cuando se configura
 // env.RATE_LIMITER (plan con Rate Limiting binding), se usa el binding nativo
-// que es consistente globalmente.
+// que aplica por ubicación y es aproximado (según la documentación de Cloudflare).
 // ---------------------------------------------------------------------------
 const perMinuteStore = new Map<string, { count: number; windowStart: number }>();
 
