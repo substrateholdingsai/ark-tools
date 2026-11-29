@@ -63,5 +63,9 @@ export async function logAuditEvent(env: Env, auditData: AuditData): Promise<voi
   } catch (err) {
     // Solo error técnico en consola, sin datos sensibles ni del payload.
     console.error('[mcp_audit_log] falló la inserción:', err);
+    console.error('[mcp_audit_log] insert_failed', {
+      key_id: auditData.keyId ?? null,
+      tenant_id: auditData.tenantId ?? null,
+    });
   }
 }
