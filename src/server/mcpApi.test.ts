@@ -408,7 +408,7 @@ describe('mcpApi — C4: bitácora de auditoría mcp_audit_log (integración)', 
 
     expect(res.status).toBe(200);
     expect(inserts).toHaveLength(1);
-    const [row] = inserts;
+    const row = inserts[0]!;
     expect(row.sql).toContain('INSERT INTO mcp_audit_log');
     expect(row.binds[4]).toBe('calc_isn'); // tool
     expect(row.binds[5]).toBe('ok'); // status
@@ -448,8 +448,8 @@ describe('mcpApi — C4: bitácora de auditoría mcp_audit_log (integración)', 
     const payload = (await res.json()) as any;
     expect(payload.result.error?.code).toBe('VALIDATION_ERROR');
     expect(inserts).toHaveLength(1);
-    expect(inserts[0].binds[4]).toBe('calc_isn');
-    expect(inserts[0].binds[5]).toBe('validation_error');
+    expect(inserts[0]!.binds[4]).toBe('calc_isn');
+    expect(inserts[0]!.binds[5]).toBe('validation_error');
   });
 
   it('payload con datos sensibles (RFC, nombre, monto) no aparece en la bitácora', async () => {
@@ -496,7 +496,7 @@ describe('mcpApi — C4: bitácora de auditoría mcp_audit_log (integración)', 
 
     expect(res.status).toBe(200);
     expect(inserts).toHaveLength(1);
-    const binds = inserts[0].binds;
+    const binds = inserts[0]!.binds;
     const texto = JSON.stringify(binds);
     expect(texto).not.toContain(rfc);
     expect(texto).not.toContain(nombre);
