@@ -61,17 +61,19 @@ async function checkPerMinuteLimitCloudflare(
   if (!limiter) return null;
 
   try {
-    // eslint-disable-next-line no-await-in-loop
-    const result = await limiter.consume(`mcp:${keyId}`);
-    if (!result.success) {
+    const result = await (limiter as any).limit({ key: `mcp:${keyId}` });
+    if (!result || result.success === false) {
       return {
         allowed: false,
-        retryAfterSeconds: typeof result.resetAfter === 'number' ? result.resetAfter : 60,
+        retryAfterSeconds: typeof result?.resetAfter === 'number' ? result.resetAfter : 60,
       };
     }
     return { allowed: true };
   } catch {
     // Si el binding falla, caemos a memoria.
+    console.warn(
+      '[mcp_rate_limit] binding RATE_LIMITER no disponible o firma incorrecta; usando fallback en memoria (aproximado por isolate).'
+    );
     return null;
   }
 }

@@ -78,25 +78,25 @@ describe('checkRateLimit — límite por minuto', () => {
   });
 
   it('usa binding RATE_LIMITER de Cloudflare cuando está disponible', async () => {
-    const consume = vi.fn().mockReturnValue({ success: false, resetAfter: 45 });
+    const limit = vi.fn().mockResolvedValue({ success: false, resetAfter: 45 });
     const env = makeEnv({
-      RATE_LIMITER: { consume },
+      RATE_LIMITER: { limit },
       MCP_PER_MINUTE_LIMIT: '60',
     } as any);
 
     const result = await checkRateLimit(env, 'key_x', 'tenant_1', 'agent_1');
 
-    expect(consume).toHaveBeenCalledWith('mcp:key_x');
+    expect(limit).toHaveBeenCalledWith({ key: 'mcp:key_x' });
     expect(result.allowed).toBe(false);
     expect(result.retryAfterSeconds).toBe(45);
   });
 
   it('fallback a memoria si RATE_LIMITER lanza', async () => {
-    const consume = vi.fn().mockImplementation(() => {
+    const limit = vi.fn().mockImplementation(() => {
       throw new Error('binding error');
     });
     const env = makeEnv({
-      RATE_LIMITER: { consume },
+      RATE_LIMITER: { limit },
       MCP_PER_MINUTE_LIMIT: '1',
     } as any);
 
@@ -204,10 +204,10 @@ describe('verifyApiKey — throttle de last_used_at (10 min)', () => {
             }),
           };
         }
-        if (sql.includes('SELECT id FROM tenants')) {
+        if (sql.includes('FROM tenants')) {
           return {
             bind: vi.fn().mockReturnValue({
-              first: vi.fn().mockResolvedValue({ id: 'tenant_1' }),
+              first: vi.fn().mockResolvedValue({ status: 'active' }),
             }),
           };
         }
@@ -263,10 +263,10 @@ describe('verifyApiKey — throttle de last_used_at (10 min)', () => {
             }),
           };
         }
-        if (sql.includes('SELECT id FROM tenants')) {
+        if (sql.includes('FROM tenants')) {
           return {
             bind: vi.fn().mockReturnValue({
-              first: vi.fn().mockResolvedValue({ id: 'tenant_1' }),
+              first: vi.fn().mockResolvedValue({ status: 'active' }),
             }),
           };
         }
