@@ -350,20 +350,29 @@ export async function deactivateTenant(db: DbLike, args: DeactivateArgs): Promis
 
   const now = new Date().toISOString();
 
-  // 1 + 2. Dar de baja el tenant y revocar todas sus llaves activas en un solo lote atómico.
+  // 1. Dar de baja el tenant solo si está activo (idempotente: segunda llamada no reescribe inactive_at).
   const deactivateStmt = db
-    .prepare(`UPDATE tenants SET status = 'inactive', inactive_at = ? WHERE id = ?`)
+    .prepare(
+      `UPDATE tenants SET status = 'inactive', inactive_at = ? WHERE id = ? AND status = 'active'`
+    )
     .bind(now, args.tenant);
 
+  const deactivateResult = await deactivateStmt.run();
+  const changes = deactivateResult?.meta?.changes ?? 0;
+
+  if (changes < 1) {
+    console.log(`El tenant ya estaba inactivo (no se modificó): ${args.tenant}`);
+    await logAdminEvent(db, 'mcp:deactivate', null, args.tenant, null, args.operator);
+    return;
+  }
+
+  // 2. Revocar todas las llaves activas del tenant en el mismo lote.
   const revokeStmt = db
     .prepare(`UPDATE mcp_keys SET status = 'revoked' WHERE tenant_id = ? AND status = 'active'`)
     .bind(args.tenant);
 
-  const results = await db.batch([deactivateStmt, revokeStmt]);
-  const [deactivateResult, revokeResult] = results.results;
-  if ((deactivateResult?.meta?.changes ?? 0) < 1) {
-    throw new Error(`Tenant no encontrado o ya dado de baja: ${args.tenant}`);
-  }
+  const results = await db.batch([revokeStmt]);
+  const revokeResult = results.results[0];
 
   // 3. Registrar evento de auditoría con el operador.
   await logAdminEvent(db, 'mcp:deactivate', null, args.tenant, null, args.operator);

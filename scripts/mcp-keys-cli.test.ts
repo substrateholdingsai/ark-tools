@@ -157,6 +157,9 @@ class MockD1Statement {
       if (!tenant) {
         return { meta: { changes: 0 } };
       }
+      if (tenant.status !== 'active') {
+        return { meta: { changes: 0 } };
+      }
       tenant.status = 'inactive';
       tenant.inactive_at = _inactiveAt;
       return { meta: { changes: 1 } };
@@ -624,6 +627,48 @@ describe('deactivateTenant', () => {
     expect(events[0].operator).toBe('operador-01');
     expect(events[0].tenant_id).toBe('canaco-merida');
     expect(events[0].key_id).toBeNull();
+  });
+
+  it('es idempotente: segunda llamada no cambia inactive_at ni revoca llaves ya revocadas', async () => {
+    const db = makeDb();
+    db.tenants.set('canaco-merida', { id: 'canaco-merida', status: 'active', inactive_at: null });
+
+    const token = await emitKey(db, makeEmitArgs({ tenant: 'canaco-merida', agent: 'agente-01' }));
+    const keyId = token.split('_')[2];
+
+    // Primera baja
+    await deactivateTenant(db, { tenant: 'canaco-merida', operator: 'operador-01' });
+
+    const tenantAfterFirst = db.tenants.get('canaco-merida');
+    const inactiveAtFirst = tenantAfterFirst.inactive_at;
+    expect(tenantAfterFirst.status).toBe('inactive');
+    expect(inactiveAtFirst).toBeTruthy();
+
+    const rowAfterFirst = await db
+      .prepare('SELECT * FROM mcp_keys WHERE key_id = ?')
+      .bind(keyId)
+      .first<any>();
+    expect(rowAfterFirst.status).toBe('revoked');
+
+    // Segunda baja: no debe cambiar inactive_at ni tocar llaves
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await deactivateTenant(db, { tenant: 'canaco-merida', operator: 'operador-01' });
+
+    const tenantAfterSecond = db.tenants.get('canaco-merida');
+    expect(tenantAfterSecond.status).toBe('inactive');
+    expect(tenantAfterSecond.inactive_at).toBe(inactiveAtFirst); // no se reescribe
+
+    const rowAfterSecond = await db
+      .prepare('SELECT * FROM mcp_keys WHERE key_id = ?')
+      .bind(keyId)
+      .first<any>();
+    expect(rowAfterSecond.status).toBe('revoked'); // aún revocada, no se toca de nuevo
+
+    // Solo un evento de auditoría (la segunda no agrega evento adicional... en realidad sí agrega uno, ver implementación)
+    const events = db.auditLog.filter((a) => a.tool === 'mcp:deactivate');
+    expect(events.length).toBe(2); // una por llamada, pero sin cambios
+
+    logSpy.mockRestore();
   });
 
   it('rechaza dar de baja un tenant inexistente', async () => {
