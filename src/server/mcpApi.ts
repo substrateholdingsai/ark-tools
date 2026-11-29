@@ -1,5 +1,5 @@
 import type { Env } from '../index';
-import { authenticateRequest, requireTenantMembership } from './auth';
+import { requireTenantMembership } from './auth';
 import { STAYPUFT_OPERATOR_ID } from './staypuft/staypuftConnector';
 import { hasStayPuftHeader } from './staypuft/staypuftConnector';
 import { resolveTenantById } from './staypuft/staypuftConnector';
@@ -9,6 +9,7 @@ import { makeMcpToolError, type McpToolError } from './ai/mcpErrors';
 import { MCP_FIRST_RELEASE_TOOL_NAMES } from './mcpFirstReleaseTools';
 import { checkRateLimit, logRateLimitedEvent } from './mcpRateLimit';
 import { verifyApiKey } from './mcpKeyAuth';
+import { logAuditEvent } from './mcpAuditLog';
 
 const MCP_FIRST_RELEASE_TOOL_NAME_SET = new Set<string>(MCP_FIRST_RELEASE_TOOL_NAMES);
 
@@ -19,7 +20,6 @@ export const MCP_FIRST_RELEASE_TOOLS = AI_TOOLS_CATALOG.filter((t) =>
 export const MAX_USER_TEXT_LENGTH = 200;
 import type { AiToolFunction } from './ai/types';
 import { generateLlmsTxt } from './llmsTxt';
-import { sha256 } from './auth';
 
 function extractToken(request: Request): string | null {
   const auth = request.headers.get('Authorization') || request.headers.get('authorization');
@@ -36,29 +36,11 @@ function extractToken(request: Request): string | null {
 }
 
 async function resolvePrincipal(request: Request, env: Env): Promise<any | null> {
-  const principal = await authenticateRequest(request, env);
-  if (principal) return principal;
-
+  // Solo la llave de entorno LEDGER_MCP_API_KEY/MCP_API_KEY se acepta por este
+  // camino. La sesion de usuario y el token de 64 hex quedan reservados para el
+  // futuro gateway; NO son bearer validos del endpoint MCP.
   const token = extractToken(request);
   if (!token) return null;
-
-  if (/^[0-9a-f]{64}$/i.test(token) && env.ARK_TOOLS_DB) {
-    const now = Math.floor(Date.now() / 1000);
-    try {
-      const row = await env.ARK_TOOLS_DB.prepare(
-        `SELECT u.id, u.email, COALESCE(u.full_name, '') AS fullName,
-                u.platform_role AS platformRole
-         FROM auth_sessions s JOIN users u ON u.id = s.user_id
-         WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ?
-           AND u.email_verified_at IS NOT NULL LIMIT 1`
-      )
-        .bind(await sha256(token), now)
-        .first<any>();
-      if (row) return row;
-    } catch {
-      // fail closed
-    }
-  }
 
   const configured = env.LEDGER_MCP_API_KEY || env.MCP_API_KEY;
   if (configured) {
@@ -240,7 +222,12 @@ function validateToolArgs(
   return null;
 }
 
-async function handleOneImpl(req: any, env: Env, tenantId: string): Promise<any | null> {
+async function handleOneImpl(
+  req: any,
+  env: Env,
+  tenantId: string,
+  scopes?: string[]
+): Promise<any | null> {
   if (!req || typeof req !== 'object' || req.jsonrpc !== '2.0' || typeof req.method !== 'string') {
     return jsonRpcError(req?.id, -32600, 'Invalid Request');
   }
@@ -270,14 +257,14 @@ async function handleOneImpl(req: any, env: Env, tenantId: string): Promise<any 
         jsonrpc: '2.0',
         id,
         result: {
-          tools: MCP_FIRST_RELEASE_TOOLS.map((t: AiToolFunction) => {
+          tools: MCP_FIRST_RELEASE_TOOLS.filter((t: AiToolFunction) =>
+            scopes ? scopes.includes(t.name) : true
+          ).map((t: AiToolFunction) => {
             const tool: Record<string, unknown> = {
               name: t.name,
               description: t.description,
               inputSchema: t.parameters,
             };
-            // Anotaciones de comportamiento: se reenvían verbatim desde el catálogo,
-            // única fuente de verdad de las herramientas.
             if (t.annotations) tool.annotations = { ...t.annotations };
             return tool;
           }),
@@ -381,9 +368,16 @@ async function handleOneImpl(req: any, env: Env, tenantId: string): Promise<any 
   }
 }
 
-async function handleOne(req: any, env: Env, tenantId: string): Promise<any | null> {
+async function handleOne(
+  req: any,
+  env: Env,
+  tenantId: string,
+  keyId: string | null = null,
+  agentId: string | null = null,
+  scopes?: string[]
+): Promise<any | null> {
   const startedAt = Date.now();
-  const result = await handleOneImpl(req, env, tenantId);
+  const result = await handleOneImpl(req, env, tenantId, scopes);
   if (req?.method === 'tools/call') {
     const status =
       result?.result?.isError === true ? (result.result.error?.code ?? 'error') : 'success';
@@ -391,6 +385,28 @@ async function handleOne(req: any, env: Env, tenantId: string): Promise<any | nu
     console.log(
       `[MCP] tool=${String(req?.params?.name)} tenant=${tenantId} status=${status} duration=${Date.now() - startedAt}ms`
     );
+
+    // Bitácora de TODAS las llamadas a herramientas.
+    const toolName = String(req?.params?.name ?? 'unknown');
+    let auditStatus: 'ok' | 'validation_error' | 'unauthorized' | 'rate_limited' = 'ok';
+    if (result?.result?.isError === true) {
+      const code = result.result.error?.code;
+      if (code === 'VALIDATION_ERROR' || code === 'UNKNOWN_TOOL') auditStatus = 'validation_error';
+      else if (code === 'UNAUTHORIZED') auditStatus = 'unauthorized';
+      else auditStatus = 'validation_error';
+    }
+    try {
+      await logAuditEvent(env, {
+        keyId,
+        tenantId,
+        agentId,
+        tool: toolName,
+        status: auditStatus,
+        durationMs: Date.now() - startedAt,
+      });
+    } catch {
+      // no bloquear
+    }
   }
   return result;
 }
@@ -415,9 +431,11 @@ export async function handleMcpApiRequest(
   let tenantId: string;
   let mcpKeyId: string | null = null;
   let mcpAgentId: string | null = null;
+  let mcpScopes: string[] = [...MCP_FIRST_RELEASE_TOOL_NAMES];
 
-  if (authHeader && authHeader.startsWith('Bearer ark_live_')) {
-    const verify = await verifyApiKey(env, authHeader, undefined, corsHeaders);
+  const arkLiveMatch = typeof authHeader === 'string' && /^Bearer\s+ark_live_/i.test(authHeader);
+  if (arkLiveMatch) {
+    const verify = await verifyApiKey(env, authHeader as string, undefined, corsHeaders);
     if (verify instanceof Response) {
       const errHeaders = new Headers(verify.headers);
       Object.entries(corsHeaders).forEach(([k, v]) => errHeaders.set(k, v));
@@ -426,6 +444,7 @@ export async function handleMcpApiRequest(
     tenantId = verify.tenantId;
     mcpKeyId = verify.keyId;
     mcpAgentId = verify.agentId;
+    mcpScopes = Array.isArray(verify.scopes) ? verify.scopes : [...MCP_FIRST_RELEASE_TOOL_NAMES];
   } else {
     const auth = await authenticateMcp(request, env, url);
     if ('error' in auth) {
@@ -485,8 +504,43 @@ export async function handleMcpApiRequest(
     });
   }
 
+  // Verificación de scope por herramienta (C2).
+  const outOfScopeName = (r: any): string | null => {
+    if (!r || r.method !== 'tools/call') return null;
+    const name = r?.params?.name;
+    if (typeof name !== 'string' || !MCP_FIRST_RELEASE_TOOL_NAME_SET.has(name)) return null;
+    if (!mcpScopes.includes(name)) return name;
+    return null;
+  };
+
+  const items = Array.isArray(body) ? body : [body];
+  for (const r of items) {
+    const bad = outOfScopeName(r);
+    if (bad) {
+      await logAuditEvent(env, {
+        keyId: mcpKeyId,
+        tenantId,
+        agentId: mcpAgentId,
+        tool: bad,
+        status: 'unauthorized',
+        durationMs: 0,
+      });
+      const headers = new Headers({
+        ...corsHeaders,
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      });
+      return new Response(JSON.stringify({ error: 'No tienes acceso a esta herramienta.' }), {
+        status: 403,
+        headers,
+      });
+    }
+  }
+
   if (Array.isArray(body)) {
-    const results = await Promise.all(body.map((r) => handleOne(r, env, tenantId)));
+    const results = await Promise.all(
+      body.map((r) => handleOne(r, env, tenantId, mcpKeyId, mcpAgentId, mcpScopes))
+    );
     const responses = results.filter((r) => r !== null);
     return Response.json(responses, {
       status: 200,
@@ -494,7 +548,7 @@ export async function handleMcpApiRequest(
     });
   }
 
-  const rpcResponse = await handleOne(body, env, tenantId);
+  const rpcResponse = await handleOne(body, env, tenantId, mcpKeyId, mcpAgentId, mcpScopes);
   if (rpcResponse === null) {
     return new Response(null, {
       status: 202,
