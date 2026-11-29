@@ -199,6 +199,15 @@ class MockD1Statement {
       return (row ?? null) as T;
     }
 
+    if (normalizedSql.includes('FROM tenants WHERE id')) {
+      const [tenantId] = this.params as unknown as [string];
+      const tenant = this.db.tenants.get(tenantId);
+      if (!tenant) {
+        return null;
+      }
+      return { id: tenant.id, status: tenant.status } as T;
+    }
+
     return null;
   }
 
@@ -674,6 +683,38 @@ describe('deactivateTenant', () => {
   it('rechaza dar de baja un tenant inexistente', async () => {
     const db = makeDb();
     await expect(deactivateTenant(db, { tenant: 'no_existe', operator: 'op' })).rejects.toThrow();
+  });
+
+  it('ya inactivo: revoca llaves activas sin tocar inactive_at', async () => {
+    const db = makeDb();
+    db.tenants.set('inactivo-ya', {
+      id: 'inactivo-ya',
+      status: 'inactive',
+      inactive_at: '2026-01-01T00:00:00.000Z',
+    });
+
+    // Llave que quedó active en un tenant ya inactivo.
+    const token = await emitKey(db, makeEmitArgs({ tenant: 'inactivo-ya', agent: 'agente-01' }));
+    const keyId = token.split('_')[2];
+
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await deactivateTenant(db, { tenant: 'inactivo-ya', operator: 'operador-01' });
+
+    const tenant = db.tenants.get('inactivo-ya');
+    expect(tenant.status).toBe('inactive');
+    expect(tenant.inactive_at).toBe('2026-01-01T00:00:00.000Z'); // no se reescribe
+
+    const row = await db
+      .prepare('SELECT * FROM mcp_keys WHERE key_id = ?')
+      .bind(keyId)
+      .first<any>();
+    expect(row.status).toBe('revoked');
+
+    const events = db.auditLog.filter((a) => a.tool === 'mcp:deactivate');
+    expect(events.length).toBe(1);
+    expect(events[0].operator).toBe('operador-01');
+
+    logSpy.mockRestore();
   });
 
   it('rechaza tenant_id inválido', async () => {

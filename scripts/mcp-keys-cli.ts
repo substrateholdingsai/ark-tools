@@ -350,32 +350,43 @@ export async function deactivateTenant(db: DbLike, args: DeactivateArgs): Promis
 
   const now = new Date().toISOString();
 
-  // 1. Dar de baja el tenant solo si está activo (idempotente: segunda llamada no reescribe inactive_at).
+  // 1. SELECT previo para distinguir los 3 casos antes del lote atómico.
+  const existing = await db
+    .prepare(`SELECT id, status FROM tenants WHERE id = ?`)
+    .bind(args.tenant)
+    .first<{ id: string; status: string } | null>();
+
+  if (!existing) {
+    throw new Error(`Tenant no encontrado: ${args.tenant}`);
+  }
+
+  const yaInactivo = existing.status !== 'active';
+
+  // 2. Lote atómico con DOS sentencias:
+  //    (a) da de baja el tenant solo si sigue activo (no reescribe inactive_at si ya lo está),
+  //    (b) revoca las llaves activas del tenant.
   const deactivateStmt = db
     .prepare(
       `UPDATE tenants SET status = 'inactive', inactive_at = ? WHERE id = ? AND status = 'active'`
     )
     .bind(now, args.tenant);
 
-  const deactivateResult = await deactivateStmt.run();
-  const changes = deactivateResult?.meta?.changes ?? 0;
-
-  if (changes < 1) {
-    console.log(`El tenant ya estaba inactivo (no se modificó): ${args.tenant}`);
-    await logAdminEvent(db, 'mcp:deactivate', null, args.tenant, null, args.operator);
-    return;
-  }
-
-  // 2. Revocar todas las llaves activas del tenant en el mismo lote.
   const revokeStmt = db
     .prepare(`UPDATE mcp_keys SET status = 'revoked' WHERE tenant_id = ? AND status = 'active'`)
     .bind(args.tenant);
 
-  const results = await db.batch([revokeStmt]);
-  const revokeResult = results.results[0];
+  const results = await db.batch([deactivateStmt, revokeStmt]);
+  const revokeResult = results.results[1];
 
-  // 3. Registrar evento de auditoría con el operador.
+  // 3. Evento de auditoría (una por llamada, incluso cuando ya estaba inactivo).
   await logAdminEvent(db, 'mcp:deactivate', null, args.tenant, null, args.operator);
+
+  if (yaInactivo) {
+    console.log(`El tenant ya estaba inactivo: ${args.tenant}`);
+    console.log(`inactive_at: no se modificó`);
+    console.log(`llaves revocadas: ${revokeResult?.meta?.changes ?? 0}`);
+    return;
+  }
 
   console.log(`Tenant dado de baja: ${args.tenant}`);
   console.log(`status: inactive`);
