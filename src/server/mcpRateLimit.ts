@@ -58,7 +58,12 @@ async function checkPerMinuteLimitCloudflare(
   _limit: number
 ): Promise<RateLimitResult | null> {
   const limiter = env.RATE_LIMITER;
-  if (!limiter) return null;
+  if (!limiter) {
+    console.warn(
+      '[mcp_rate_limit] binding RATE_LIMITER no configurado; usando fallback en memoria (por isolate, no consistente entre isolates).'
+    );
+    return null;
+  }
 
   try {
     const result = await (limiter as any).limit({ key: `mcp:${keyId}` });

@@ -220,6 +220,10 @@ WHERE tenant_id = ? AND timestamp < ahora - 90 días
 
 Este trabajo es idempotente: puede ejecutarse repetidamente sin riesgo de borrar datos no vencidos. Solo afecta a tenants con `status = 'inactive'`; los registros de tenants activos se conservan indefinidamente.
 
+### Retención de la bitácora para tenants activos
+
+La bitácora de tenants activos (`mcp_audit_log` con `tenant_id` de un tenant `status = 'active'`) crece sin límite: no hay un trabajo programado que borre sus registros antiguos. Se recomienda definir una política de retención (por ejemplo, 1 año) para tenants activos, o un archivado de registros antiguos, antes de que el volumen de la bitácora afecte los costos de escritura y lectura de D1. Pendiente de decisión de Claude/Pavel.
+
 ---
 
 ## 8. Qué se registra en la bitácora (`mcp_audit_log`)

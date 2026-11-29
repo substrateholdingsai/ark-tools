@@ -113,10 +113,13 @@ export async function verifyApiKey(
     return jsonError('Credenciales inválidas.', 401, corsHeaders);
   }
 
-  // Expiración de la llave.
+  // Expiración de la llave. Un expires_at que no se puede parsear se rechaza (fail-closed).
   if (row.expires_at) {
     const expiresMs = Date.parse(String(row.expires_at));
-    if (Number.isFinite(expiresMs) && Date.now() > expiresMs) {
+    if (!Number.isFinite(expiresMs)) {
+      return jsonError('Credenciales inválidas.', 401, corsHeaders);
+    }
+    if (Date.now() > expiresMs) {
       return jsonError('Credenciales inválidas.', 401, corsHeaders);
     }
   }

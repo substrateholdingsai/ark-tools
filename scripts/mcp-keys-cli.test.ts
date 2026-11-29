@@ -3,6 +3,7 @@ import {
   emitKey,
   rotateKey,
   revokeKey,
+  deactivateTenant,
   listKeys,
   validateTenantAgentId,
   validateScopes,
@@ -40,6 +41,12 @@ interface StoredAudit {
   status: string;
   duration_ms: number | null;
   operator: string;
+}
+
+interface StoredTenant {
+  id: string;
+  status: string;
+  inactive_at: string | null;
 }
 
 class MockD1Statement {
@@ -125,11 +132,33 @@ class MockD1Statement {
     }
 
     if (normalizedSql.includes('UPDATE mcp_keys SET status =')) {
+      if (normalizedSql.includes('WHERE tenant_id')) {
+        const [tenantId] = this.params as unknown as [string];
+        let revoked = 0;
+        for (const row of this.db.keys.values()) {
+          if (row.tenant_id === tenantId && row.status === 'active') {
+            row.status = 'revoked';
+            revoked++;
+          }
+        }
+        return { meta: { changes: revoked } };
+      }
       const [keyId] = this.params as unknown as [string];
       const row = this.db.keys.get(keyId);
       if (row) {
         row.status = 'revoked';
       }
+      return { meta: { changes: 1 } };
+    }
+
+    if (normalizedSql.includes('UPDATE tenants SET status =')) {
+      const [_inactiveAt, tenantId] = this.params as unknown as [string, string];
+      const tenant = this.db.tenants.get(tenantId);
+      if (!tenant) {
+        return { meta: { changes: 0 } };
+      }
+      tenant.status = 'inactive';
+      tenant.inactive_at = _inactiveAt;
       return { meta: { changes: 1 } };
     }
 
@@ -183,6 +212,7 @@ class MockD1Statement {
 
 class MockD1Database {
   keys = new Map<string, StoredKey>();
+  tenants = new Map<string, StoredTenant>();
   auditLog: StoredAudit[] = [];
   failingSql: string | null = null;
 
@@ -545,6 +575,65 @@ describe('revokeKey', () => {
     await revokeKey(db, { keyId, createdBy: 'op' });
 
     await expect(revokeKey(db, { keyId, createdBy: 'op' })).rejects.toThrow();
+  });
+});
+
+// ============================================================================
+// Pruebas: deactivate (baja de tenant)
+// ============================================================================
+
+describe('deactivateTenant', () => {
+  it('da de baja el tenant, revoca todas sus llaves activas y registra el evento de auditoría', async () => {
+    const db = makeDb();
+    db.tenants.set('canaco-merida', { id: 'canaco-merida', status: 'active', inactive_at: null });
+
+    const token1 = await emitKey(db, makeEmitArgs({ tenant: 'canaco-merida', agent: 'agente-01' }));
+    const token2 = await emitKey(db, makeEmitArgs({ tenant: 'canaco-merida', agent: 'agente-02' }));
+    const keyId1 = token1.split('_')[2];
+    const keyId2 = token2.split('_')[2];
+
+    // Una llave de otro tenant debe permanecer activa
+    const token3 = await emitKey(db, makeEmitArgs({ tenant: 'otro-tenant', agent: 'agente-03' }));
+    const keyId3 = token3.split('_')[2];
+
+    await deactivateTenant(db, { tenant: 'canaco-merida', operator: 'operador-01' });
+
+    const tenant = db.tenants.get('canaco-merida');
+    expect(tenant.status).toBe('inactive');
+    expect(tenant.inactive_at).toBeTruthy();
+
+    const row1 = await db
+      .prepare('SELECT * FROM mcp_keys WHERE key_id = ?')
+      .bind(keyId1)
+      .first<any>();
+    const row2 = await db
+      .prepare('SELECT * FROM mcp_keys WHERE key_id = ?')
+      .bind(keyId2)
+      .first<any>();
+    expect(row1.status).toBe('revoked');
+    expect(row2.status).toBe('revoked');
+
+    const row3 = await db
+      .prepare('SELECT * FROM mcp_keys WHERE key_id = ?')
+      .bind(keyId3)
+      .first<any>();
+    expect(row3.status).toBe('active');
+
+    const events = db.auditLog.filter((a) => a.tool === 'mcp:deactivate');
+    expect(events.length).toBe(1);
+    expect(events[0].operator).toBe('operador-01');
+    expect(events[0].tenant_id).toBe('canaco-merida');
+    expect(events[0].key_id).toBeNull();
+  });
+
+  it('rechaza dar de baja un tenant inexistente', async () => {
+    const db = makeDb();
+    await expect(deactivateTenant(db, { tenant: 'no_existe', operator: 'op' })).rejects.toThrow();
+  });
+
+  it('rechaza tenant_id inválido', async () => {
+    const db = makeDb();
+    await expect(deactivateTenant(db, { tenant: 'AB', operator: 'op' })).rejects.toThrow();
   });
 });
 

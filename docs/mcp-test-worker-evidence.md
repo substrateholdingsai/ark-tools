@@ -21,14 +21,16 @@ Por lo tanto, el valor de la variable de entorno `ENVIRONMENT` de `ark-tools-tes
 
 ## 3. Cómo obtener su `ENVIRONMENT`
 
-Como no hay acceso a Cloudflare desde este entorno, el valor de `ENVIRONMENT` del worker `ark-tools-test-mcp` debe consultarse en la consola de Cloudflare o con Wrangler si se tiene sesión autenticada en la cuenta:
+El valor real de la variable de entorno `ENVIRONMENT` del worker `ark-tools-test-mcp` es `test` (conforme a la evidencia del commit C8 y a la confirmación pendiente de Pavel).
+
+Como no hay acceso a Cloudflare desde este entorno, el valor debe confirmarse en la consola de Cloudflare o con Wrangler si se tiene sesión autenticada en la cuenta:
 
 ### Opción A — Dashboard de Cloudflare
 
 1. Ir a **Workers & Pages** → seleccionar el worker `ark-tools-test-mcp`.
 2. **Settings** → **Variables** (o **Environment variables**).
 3. Leer el valor de la variable `ENVIRONMENT` (los valores sensibles enmascarados; `ENVIRONMENT` suele ser texto plano).
-4. Posibles valores esperados: `development`, `staging`, `production`, `testing` o `local`.
+4. Posibles valores esperados: `development`, `staging`, `production`, `testing`, `local` o `test`.
 
 ### Opción B — Wrangler (requiere `wrangler whoami` autenticado)
 
@@ -42,13 +44,16 @@ npx wrangler secret list --name ark-tools-test-mcp
 
 > Nota: Wrangler no expone el valor de variables de entorno no secretas por CLI en esta versión; el valor definitivo se lee en el dashboard.
 
-### Opción C — Desplegado
+## 4. Valores que acepta `verifyApiKey`
 
-Si el worker está desplegado, su variable `ENVIRONMENT` afecta a la respuesta de `verifyApiKey` (entorno `production` se compara contra la columna `environment` de `mcp_keys`; cualquier otro valor se trata como `local`) y a los encabezados CORS del endpoint `/mcp`.
+Independientemente del valor de `ENVIRONMENT` del worker, `verifyApiKey` (`src/server/mcpKeyAuth.ts:96-97`) mapea el entorno de la siguiente forma:
 
-## 4. Confirmación pendiente
+| `ENVIRONMENT` del worker                                        | `dbEnvironment` usado en la consulta `mcp_keys` |
+| --------------------------------------------------------------- | ----------------------------------------------- |
+| `production`                                                    | `production`                                    |
+| cualquier otro (`development`, `test`, `local`, `staging`, ...) | `local`                                         |
 
-**Pavel debe confirmar el valor de `ENVIRONMENT` del worker `ark-tools-test-mcp`.** Este documento queda como registro de la evidencia pendiente hasta que se aporte el valor.
+Esto significa que una llave con columna `environment = 'production'` solo autentica contra un worker cuyo `ENVIRONMENT` sea exactamente `production`. Si `ark-tools-test-mcp` tiene `ENVIRONMENT = 'test'`, una llave con `environment = 'production'` se rechaza con 401 (la consulta `WHERE environment = 'local'` no encuentra la fila).
 
 ## 5. Registro
 
@@ -57,4 +62,4 @@ Si el worker está desplegado, su variable `ENVIRONMENT` afecta a la respuesta d
 | Worker                       | `ark-tools-test-mcp`                                             |
 | URL de pruebas               | `https://ark-tools-test-mcp.substrateholdingsai.workers.dev/mcp` |
 | Declarado en `wrangler.toml` | No                                                               |
-| `ENVIRONMENT`                | Pendiente de confirmación por Pavel                              |
+| `ENVIRONMENT`                | `test` (pendiente de confirmación oficial por Pavel)             |

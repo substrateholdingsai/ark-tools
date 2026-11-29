@@ -56,6 +56,28 @@ Cada llamada autorizada al endpoint `/mcp` genera las siguientes escrituras D1:
 
 El límite por día en `mcpRateLimit.ts` falla abierto (`fail-open`) ante errores de D1 en la consulta de conteo diario (`COUNT(*)` sobre `mcp_audit_log`). Condiciones aceptadas: el límite por minuto funciona (C5), queda log estructurado, y se documenta. La autenticación nunca falla abierta.
 
+## Opciones para el límite diario (pendiente de decisión de Claude/Pavel)
+
+No se implementa ninguna solución nueva en este commit. Se documentan las dos opciones para que Claude y Pavel decidan:
+
+### Opción A: contador atómico propio (Durable Object)
+
+Reemplazar la consulta `COUNT(*)` sobre `mcp_audit_log` por un contador atómico alojado en un Durable Object de Cloudflare, con una instancia por tenant (o por `tenant_id:day`).
+
+- **Ventajas:** consistencia fuerte y lectura rápida (O(1)) sin escanear `mcp_audit_log`; evita el costo de lectura del COUNT diario a medida que la bitácora crece; fail-closed natural si el DO no responde.
+- **Desventajas:** nueva dependencia de Durable Objects (costo y complejo operativo); requiere migración del código actual y coordinación con el plan de Cloudflare; los DO tienen su propio modelo de facturación y límites de concurrencia.
+- **Estado:** propuesta, no implementada.
+
+### Opción B: aceptar el COUNT actual con fail-open documentado
+
+Mantener la implementación actual de `mcpRateLimit.ts`: conteo `COUNT(*)` sobre las filas del día de `mcp_audit_log` con fail-open ante errores de D1.
+
+- **Ventajas:** no requiere nueva infraestructura; ya está implementado y probado; el tope de `1 rate_limited/min/key` protege contra inundaciones de escrituras.
+- **Desventajas:** el COUNT escanea la bitácora del día y su costo crece con el volumen; el fail-open permite llamadas por encima del límite diario ante incidencias transitorias de D1 (riesgo aceptado y documentado).
+- **Estado:** implementado actual; aceptado con condiciones pendiente de confirmación del plan de Cloudflare (Free vs Paid).
+
+**Recomendación del análisis:** si el plan es Free, Option B con un `MCP_DAILY_LIMIT` conservador y monitoreo del crecimiento de `mcp_audit_log`. Si el plan es Paid y el volumen crece, reevaluar Option A.
+
 ## Variables de entorno configurables
 
 | Variable               | Default          | Descripción                                                   |

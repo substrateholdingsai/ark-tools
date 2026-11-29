@@ -107,7 +107,7 @@ export function validateKeyId(keyId: string): void {
 
 async function logAdminEvent(
   db: DbLike,
-  action: 'mcp:emit' | 'mcp:rotate' | 'mcp:revoke',
+  action: 'mcp:emit' | 'mcp:rotate' | 'mcp:revoke' | 'mcp:deactivate',
   keyId: string | null,
   tenantId: string | null,
   agentId: string | null,
@@ -337,6 +337,44 @@ export async function revokeKey(db: DbLike, args: RevokeArgs): Promise<void> {
 }
 
 // ============================================================================
+// Comando: deactivate (baja de tenant)
+// ============================================================================
+
+export interface DeactivateArgs {
+  tenant: string;
+  operator: string;
+}
+
+export async function deactivateTenant(db: DbLike, args: DeactivateArgs): Promise<void> {
+  validateTenantAgentId(args.tenant, 'tenant_id');
+
+  const now = new Date().toISOString();
+
+  // 1 + 2. Dar de baja el tenant y revocar todas sus llaves activas en un solo lote atómico.
+  const deactivateStmt = db
+    .prepare(`UPDATE tenants SET status = 'inactive', inactive_at = ? WHERE id = ?`)
+    .bind(now, args.tenant);
+
+  const revokeStmt = db
+    .prepare(`UPDATE mcp_keys SET status = 'revoked' WHERE tenant_id = ? AND status = 'active'`)
+    .bind(args.tenant);
+
+  const results = await db.batch([deactivateStmt, revokeStmt]);
+  const [deactivateResult, revokeResult] = results.results;
+  if ((deactivateResult?.meta?.changes ?? 0) < 1) {
+    throw new Error(`Tenant no encontrado o ya dado de baja: ${args.tenant}`);
+  }
+
+  // 3. Registrar evento de auditoría con el operador.
+  await logAdminEvent(db, 'mcp:deactivate', null, args.tenant, null, args.operator);
+
+  console.log(`Tenant dado de baja: ${args.tenant}`);
+  console.log(`status: inactive`);
+  console.log(`inactive_at: ${now}`);
+  console.log(`llaves revocadas: ${revokeResult?.meta?.changes ?? 0}`);
+}
+
+// ============================================================================
 // Comando: list
 // ============================================================================
 
@@ -492,6 +530,14 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
         break;
       }
 
+      case 'deactivate': {
+        const tenant = requireArg(args, 'tenant');
+        const operator = requireArg(args, 'operator');
+
+        await deactivateTenant(db, { tenant, operator });
+        break;
+      }
+
       case 'list': {
         await listKeys(db);
         break;
@@ -512,6 +558,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
         console.error('  --env <local|production>  Entorno');
         console.error('  --created-by <op>   Operador que ejecuta la acción');
         console.error('  --key-id <id>       ID de la llave (para rotate/revoke)');
+        console.error('  --operator <op>     Operador que ejecuta la baja (para deactivate)');
         process.exitCode = 1;
     }
   } catch (err) {

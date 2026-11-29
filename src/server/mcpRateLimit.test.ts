@@ -91,6 +91,21 @@ describe('checkRateLimit — límite por minuto', () => {
     expect(result.retryAfterSeconds).toBe(45);
   });
 
+  it('sin binding RATE_LIMITER usa fallback en memoria y registra log estructurado', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const env = makeEnv({ MCP_PER_MINUTE_LIMIT: '1' } as any); // sin RATE_LIMITER
+
+    const r1 = await checkRateLimit(env, 'key_nobind', 'tenant_1', 'agent_1');
+    const r2 = await checkRateLimit(env, 'key_nobind', 'tenant_1', 'agent_1'); // excede límite de 1
+
+    expect(r1.allowed).toBe(true);
+    expect(r2.allowed).toBe(false);
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('binding RATE_LIMITER no configurado')
+    );
+    warnSpy.mockRestore();
+  });
+
   it('fallback a memoria si RATE_LIMITER lanza', async () => {
     const limit = vi.fn().mockImplementation(() => {
       throw new Error('binding error');
