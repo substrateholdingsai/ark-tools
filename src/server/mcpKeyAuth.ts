@@ -51,7 +51,7 @@ export function parseApiKey(authHeader: string | null): ParseResult {
   const token = bearer[1].trim();
 
   const prefix = 'ark_live_';
-  if (!token.startsWith(prefix)) {
+  if (token.slice(0, prefix.length).toLowerCase() !== prefix) {
     return { status: 401, message: 'Token mal formado.' };
   }
 

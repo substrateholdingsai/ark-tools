@@ -125,3 +125,139 @@ describe('mcpApi — integración ark_live_ (handleMcpApiRequest)', () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe('mcpApi — C1: sesiones y llave de entorno (handleMcpApiRequest)', () => {
+  beforeEach(() => {
+    mockedVerifyApiKey.mockReset();
+  });
+
+  it('cookie de sesión válida sin Authorization → 401', async () => {
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      new Request('https://ark.test/api/mcp?tenantId=tenant_1', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: 'session=valid-session-cookie-value',
+        },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(401);
+    expect(mockedVerifyApiKey).not.toHaveBeenCalled();
+  });
+
+  it('token de 64 hex de auth_sessions → 401', async () => {
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'Bearer 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(401);
+    expect(mockedVerifyApiKey).not.toHaveBeenCalled();
+  });
+
+  it('Bearer ark_live_ es case-insensitive (mayúsculas) → 200', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key1',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+    });
+
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'BEARER ark_live_key1_testsecret123',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    expect(mockedVerifyApiKey).toHaveBeenCalledWith(
+      env,
+      'BEARER ark_live_key1_testsecret123',
+      undefined,
+      baseCorsHeaders
+    );
+  });
+
+  it('Bearer Ark_Live_ es case-insensitive (mixtas) → 200', async () => {
+    mockedVerifyApiKey.mockResolvedValue({
+      keyId: 'key1',
+      tenantId: 'tenant_1',
+      agentId: 'agent_1',
+    });
+
+    const env = makeEnv();
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'Bearer ARK_LIVE_key1_testsecret123',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+  });
+
+  it('llave de entorno LEDGER_MCP_API_KEY para su tenant → 200', async () => {
+    const env = {
+      ...makeEnv(),
+      LEDGER_MCP_API_KEY: 'env-key-tenant-1',
+      LEDGER_MCP_TENANT_ID: 'tenant_1',
+    };
+
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'Bearer env-key-tenant-1',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(200);
+    const payload = (await res.json()) as any;
+    expect(payload.jsonrpc).toBe('2.0');
+    expect(Array.isArray(payload.result.tools)).toBe(true);
+  });
+
+  it('llave de entorno para otro tenant → 403', async () => {
+    const env = {
+      ...makeEnv(),
+      LEDGER_MCP_API_KEY: 'env-key-tenant-1',
+      LEDGER_MCP_TENANT_ID: 'tenant_1',
+    };
+
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_2', {
+        Authorization: 'Bearer env-key-tenant-1',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(403);
+  });
+
+  it('llave de entorno sin LEDGER_MCP_TENANT_ID configurado → 403', async () => {
+    const env = { ...makeEnv(), LEDGER_MCP_API_KEY: 'env-key-tenant-1' };
+
+    const res = await handleMcpApiRequest(
+      rpcRequest('https://ark.test/api/mcp?tenantId=tenant_1', {
+        Authorization: 'Bearer env-key-tenant-1',
+      }),
+      env,
+      baseCorsHeaders
+    );
+
+    expect(res.status).toBe(403);
+  });
+});
