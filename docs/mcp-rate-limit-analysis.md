@@ -1,5 +1,10 @@
 # Análisis de escrituras — Rate Limiting MCP (ARK LEDGER)
 
+## Estado de confirmación del plan
+
+> **Pavel debe confirmar el plan** de Cloudflare del Worker MCP (`Free` o `Paid`).
+> Los cálculos de esta sección se presentan como supuestos para ambos planes hasta que se confirme el valor real.
+
 ## Supuestos del plan
 
 Según documentación actual de Cloudflare D1:
