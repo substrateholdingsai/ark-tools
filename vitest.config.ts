@@ -25,6 +25,7 @@ export default defineConfig({
       },
     },
     testTimeout: 15000,
+    pool: 'forks',
     setupFiles: ['src/test-setup.ts'],
   },
   resolve: {
