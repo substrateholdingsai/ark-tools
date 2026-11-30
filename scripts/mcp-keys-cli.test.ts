@@ -7,6 +7,7 @@ import {
   listKeys,
   validateTenantId,
   validateAgentId,
+  validateOperator,
   validateScopes,
   validateEnvironment,
   validateKeyId,
@@ -365,6 +366,31 @@ describe('validaciones', () => {
 
     it('rechaza key_ids con guiones', () => {
       expect(() => validateKeyId('key-1')).toThrow();
+    });
+  });
+
+  describe('validateOperator', () => {
+    it('acepta operadores válidos', () => {
+      expect(() => validateOperator('ScubaAI')).not.toThrow();
+      expect(() => validateOperator('operador-01')).not.toThrow();
+      expect(() => validateOperator('Pavel A.')).not.toThrow();
+      expect(() => validateOperator('user@ark.systems.site')).not.toThrow();
+      expect(() => validateOperator('a')).not.toThrow();
+      expect(() => validateOperator('a'.repeat(64))).not.toThrow();
+    });
+
+    it('rechaza operador vacío', () => {
+      expect(() => validateOperator('')).toThrow();
+    });
+
+    it('rechaza operador demasiado largo', () => {
+      expect(() => validateOperator('a'.repeat(65))).toThrow();
+    });
+
+    it('rechaza caracteres no permitidos en operador', () => {
+      expect(() => validateOperator('op#rador')).toThrow();
+      expect(() => validateOperator('op/rador')).toThrow();
+      expect(() => validateOperator('op|rador')).toThrow();
     });
   });
 });

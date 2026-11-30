@@ -2,7 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
 
 // ============================================================================
@@ -41,10 +41,12 @@ function interpolate(sql: string, params: unknown[]): string {
 function d1RawExecute(sql: string): any {
   // Colapsar espacios en blanco (incluidos saltos de línea) para que el SQL viaje en una línea
   const normalizedSql = sql.replace(/\s+/g, ' ').trim();
-  // Escape de comillas dobles para cmd.exe (usado por execSync en Windows)
-  const escapedSql = normalizedSql.replace(/"/g, '\\"');
-  const cmd = `wrangler d1 execute ark_tools_db --remote --command="${escapedSql}"`;
-  const output = execSync(cmd, { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 });
+  // execFileSync con arreglo de argumentos: sin shell, sin escape de cmd.exe.
+  const output = execFileSync(
+    'wrangler',
+    ['d1', 'execute', 'ark_tools_db', '--remote', '--command', normalizedSql],
+    { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 }
+  );
   // Extraer el bloque JSON robusto: buscar la primera '[' y la última ']' que cierren un JSON válido
   const firstBracket = output.indexOf('[');
   if (firstBracket === -1) throw new Error(`No JSON en la salida de wrangler:\n${output}`);
@@ -112,15 +114,11 @@ class RemoteDb implements DbLike {
   }
 
   async batch(
-    statements: D1Statement[]
+    _statements: D1Statement[]
   ): Promise<{ results: Array<{ meta: { changes: number } }> }> {
-    const stmts = statements as RemoteStatement[];
-    const sqls = stmts.map((s) => s.sql);
-    const combined = `BEGIN;\n${sqls.join(';\n')};\nCOMMIT;`;
-    const result = d1RawExecute(combined);
-    const multi = result?.results ?? [];
-    const results = multi.map((r: any) => ({ meta: { changes: r?.meta?.changes ?? 0 } }));
-    return { results };
+    throw new Error(
+      'Operaciones atómicas (rotate/deactivate) no soportadas en modo remoto: RemoteDb.batch no usa transacciones D1. Use MockD1Database para pruebas.'
+    );
   }
 }
 
@@ -213,6 +211,14 @@ export function validateEnvironment(env: string): void {
 export function validateKeyId(keyId: string): void {
   if (!KEY_ID_REGEX.test(keyId)) {
     throw new Error('key_id debe ser alfanumérico (sin guiones bajos ni caracteres especiales).');
+  }
+}
+
+export function validateOperator(value: string): void {
+  if (!/^[A-Za-z0-9 _.@-]{1,64}$/.test(value)) {
+    throw new Error(
+      'operador debe tener 1-64 caracteres: letras, números, espacios, punto, guion bajo, arroba o guion únicamente.'
+    );
   }
 }
 
@@ -639,6 +645,25 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
   const parsed = parseArgs(argv);
   const { command, args } = parsed;
 
+  // --remote es obligatorio para cualquier operación contra D1 remoto.
+  if (!args.remote) {
+    console.error('Error: Falta el argumento requerido: --remote');
+    console.error('El CLI solo escribe en la base de datos D1 remota (ark_tools_db).');
+    console.error(
+      'Ejemplo: mcp-keys-cli emit --remote --tenant <id> --agent <id> --scopes <s> --env local --created-by <op>'
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  // Imprimir destino antes de cualquier escritura.
+  const writeCommands = new Set(['emit', 'rotate', 'revoke', 'deactivate']);
+  if (writeCommands.has(command)) {
+    console.error(
+      `Destino: D1 remota 'ark_tools_db' (3e53559f-9062-4311-bdc9-f6dd206560a1), modo --remote`
+    );
+  }
+
   try {
     switch (command) {
       case 'emit': {
@@ -647,6 +672,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
         const scopes = parseScopes(requireArg(args, 'scopes'));
         const env = requireArg(args, 'env');
         const createdBy = requireArg(args, 'created-by');
+        validateOperator(createdBy);
         const expiresAt = args['expires-at'] ?? args.expira ?? undefined;
 
         await emitKey(db, { tenant, agent, scopes, env, createdBy, expiresAt });
@@ -656,6 +682,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
       case 'rotate': {
         const keyId = requireArg(args, 'key-id');
         const createdBy = requireArg(args, 'created-by');
+        validateOperator(createdBy);
 
         await rotateKey(db, { keyId, createdBy });
         break;
@@ -664,6 +691,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
       case 'revoke': {
         const keyId = requireArg(args, 'key-id');
         const createdBy = requireArg(args, 'created-by');
+        validateOperator(createdBy);
 
         await revokeKey(db, { keyId, createdBy });
         break;
@@ -672,6 +700,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
       case 'deactivate': {
         const tenant = requireArg(args, 'tenant');
         const operator = requireArg(args, 'operator');
+        validateOperator(operator);
 
         await deactivateTenant(db, { tenant, operator });
         break;
@@ -687,8 +716,9 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
         console.error('Uso: mcp-keys-cli <emit|rotate|revoke|list> [opciones]');
         console.error('');
         console.error('Opciones comunes:');
+        console.error('  --remote              Obligatorio: escribe en D1 remota (ark_tools_db)');
         console.error(
-          '  --tenant <id>       ID del tenant (3-32 chars, minúsculas/números/guiones)'
+          '  --tenant <id>       ID del tenant (3-64 chars, minúsculas/números/guiones/guiones bajos)'
         );
         console.error(
           '  --agent <id>        ID del agente (3-32 chars, minúsculas/números/guiones)'
@@ -699,7 +729,9 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
           '  --expires-at <date>  Fecha de expiración ISO 8601 (opcional, alias --expira)'
         );
         console.error('  --expira <date>      Alias de --expires-at');
-        console.error('  --created-by <op>   Operador que ejecuta la acción');
+        console.error(
+          '  --created-by <op>   Operador que ejecuta la acción (1-64 chars, alfanumérico/espacio/punto/guion bajo/arroba/guion)'
+        );
         console.error('  --key-id <id>       ID de la llave (para rotate/revoke)');
         console.error('  --operator <op>     Operador que ejecuta la baja (para deactivate)');
         process.exitCode = 1;
