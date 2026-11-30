@@ -5,7 +5,8 @@ import {
   revokeKey,
   deactivateTenant,
   listKeys,
-  validateTenantAgentId,
+  validateTenantId,
+  validateAgentId,
   validateScopes,
   validateEnvironment,
   validateKeyId,
@@ -276,31 +277,55 @@ function makeEmitArgs(overrides: Partial<EmitArgs> = {}): EmitArgs {
 // ============================================================================
 
 describe('validaciones', () => {
-  describe('validateTenantAgentId', () => {
-    it('acepta IDs válidos', () => {
-      expect(() => validateTenantAgentId('canaco-merida', 'tenant_id')).not.toThrow();
-      expect(() => validateTenantAgentId('agente-01', 'agent_id')).not.toThrow();
-      expect(() => validateTenantAgentId('abc', 'tenant_id')).not.toThrow();
+  describe('validateTenantId', () => {
+    it('acepta tenant_ids válidos (incluidos guiones bajos y hasta 64 chars)', () => {
+      expect(() => validateTenantId('canaco-merida')).not.toThrow();
+      expect(() => validateTenantId('canaco_merida')).not.toThrow();
+      expect(() => validateTenantId('abc')).not.toThrow();
+      expect(() => validateTenantId('a'.repeat(64))).not.toThrow();
     });
 
-    it('rechaza IDs demasiado cortos', () => {
-      expect(() => validateTenantAgentId('ab', 'tenant_id')).toThrow();
+    it('rechaza tenant_ids demasiado cortos', () => {
+      expect(() => validateTenantId('ab')).toThrow();
     });
 
-    it('rechaza IDs demasiado largos', () => {
-      expect(() => validateTenantAgentId('a'.repeat(33), 'tenant_id')).toThrow();
+    it('rechaza tenant_ids demasiado largos', () => {
+      expect(() => validateTenantId('a'.repeat(65))).toThrow();
     });
 
-    it('rechaza mayúsculas', () => {
-      expect(() => validateTenantAgentId('Canaco', 'tenant_id')).toThrow();
+    it('rechaza mayúsculas en tenant_id', () => {
+      expect(() => validateTenantId('Canaco')).toThrow();
     });
 
-    it('rechaza guiones bajos', () => {
-      expect(() => validateTenantAgentId('canaco_merida_extra', 'tenant_id')).toThrow();
+    it('rechaza caracteres especiales en tenant_id', () => {
+      expect(() => validateTenantId('canaco@merida')).toThrow();
+    });
+  });
+
+  describe('validateAgentId', () => {
+    it('acepta agent_ids válidos (solo guiones, hasta 32 chars)', () => {
+      expect(() => validateAgentId('agente-01')).not.toThrow();
+      expect(() => validateAgentId('abc')).not.toThrow();
     });
 
-    it('rechaza caracteres especiales', () => {
-      expect(() => validateTenantAgentId('canaco@merida', 'tenant_id')).toThrow();
+    it('rechaza agent_ids demasiado cortos', () => {
+      expect(() => validateAgentId('ab')).toThrow();
+    });
+
+    it('rechaza agent_ids demasiado largos', () => {
+      expect(() => validateAgentId('a'.repeat(33))).toThrow();
+    });
+
+    it('rechaza mayúsculas en agent_id', () => {
+      expect(() => validateAgentId('Agente')).toThrow();
+    });
+
+    it('rechaza guiones bajos en agent_id', () => {
+      expect(() => validateAgentId('agente_01')).toThrow();
+    });
+
+    it('rechaza caracteres especiales en agent_id', () => {
+      expect(() => validateAgentId('agente@01')).toThrow();
     });
   });
 
