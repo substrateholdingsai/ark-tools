@@ -75,3 +75,5 @@ Esto significa que una llave con columna `environment = 'production'` solo auten
 | URL de pruebas               | `https://ark-tools-test-mcp.substrateholdingsai.workers.dev/mcp`               |
 | Declarado en `wrangler.toml` | No                                                                             |
 | `ENVIRONMENT`                | `test` (confirmado vía `wrangler versions view`, versión b17d56d0, 2026-11-29) |
+
+Staging no hereda variables, D1 ni IA. Las llaves solo se prueban contra el Worker de pruebas `ark-tools-test-mcp` (ENVIRONMENT=test).
