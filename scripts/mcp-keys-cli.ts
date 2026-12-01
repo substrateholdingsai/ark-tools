@@ -38,11 +38,21 @@ function interpolate(sql: string, params: unknown[]): string {
   return sql.replace(/\?/g, () => sqlLiteral(params[i++]));
 }
 
+// Executor inyectable para pruebas. Por defecto usa execFileSync real.
+export const d1Executor = {
+  execute: (
+    cmd: string,
+    args: string[],
+    options: { encoding?: string; maxBuffer?: number }
+  ): Buffer | string => execFileSync(cmd, args, options),
+};
+
 function d1RawExecute(sql: string): any {
   // Colapsar espacios en blanco (incluidos saltos de línea) para que el SQL viaje en una línea
   const normalizedSql = sql.replace(/\s+/g, ' ').trim();
   // execFileSync con arreglo de argumentos: sin shell, sin escape de cmd.exe.
-  const output = execFileSync(
+  // d1Executor puede ser sobrescrito en pruebas para evitar llamar a wrangler real.
+  const output = d1Executor.execute(
     'wrangler',
     ['d1', 'execute', 'ark_tools_db', '--remote', '--command', normalizedSql],
     { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 }
@@ -77,7 +87,7 @@ function d1RawExecute(sql: string): any {
   return parsed[0];
 }
 
-class RemoteStatement implements D1Statement {
+export class RemoteStatement implements D1Statement {
   sql: string;
   private bound = false;
 
@@ -108,7 +118,7 @@ class RemoteStatement implements D1Statement {
   }
 }
 
-class RemoteDb implements DbLike {
+export class RemoteDb implements DbLike {
   prepare(sql: string): D1Statement {
     return new RemoteStatement(sql);
   }
@@ -600,20 +610,26 @@ interface ParsedArgs {
   args: Record<string, string>;
 }
 
-function parseArgs(argv: string[]): ParsedArgs {
+export function parseArgs(argv: string[]): ParsedArgs {
   const command = argv[0] ?? '';
   const args: Record<string, string> = {};
+  // Flags booleanos (no consumen el siguiente argumento).
+  const BOOLEAN_FLAGS = new Set(['remote']);
 
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
-      const next = argv[i + 1];
-      if (next !== undefined && !next.startsWith('--')) {
-        args[key] = next;
-        i++;
+      if (BOOLEAN_FLAGS.has(key)) {
+        args[key] = 'true';
       } else {
-        args[key] = '';
+        const next = argv[i + 1];
+        if (next !== undefined && !next.startsWith('--')) {
+          args[key] = next;
+          i++;
+        } else {
+          args[key] = '';
+        }
       }
     }
   }
@@ -646,7 +662,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
   const { command, args } = parsed;
 
   // --remote es obligatorio para cualquier operación contra D1 remoto.
-  if (!args.remote) {
+  if (args.remote === undefined) {
     console.error('Error: Falta el argumento requerido: --remote');
     console.error('El CLI solo escribe en la base de datos D1 remota (ark_tools_db).');
     console.error(
@@ -659,9 +675,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
   // Imprimir destino antes de cualquier escritura.
   const writeCommands = new Set(['emit', 'rotate', 'revoke', 'deactivate']);
   if (writeCommands.has(command)) {
-    console.error(
-      `Destino: D1 remota 'ark_tools_db' (3e53559f-9062-4311-bdc9-f6dd206560a1), modo --remote`
-    );
+    console.error(`Destino: D1 remota 'ark_tools_db' (COMPARTIDA con producción), modo --remote`);
   }
 
   try {

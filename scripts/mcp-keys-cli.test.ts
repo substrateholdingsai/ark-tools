@@ -1,10 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
+import { execFileSync } from 'child_process';
 import {
   emitKey,
   rotateKey,
   revokeKey,
   deactivateTenant,
   listKeys,
+  runCli,
+  RemoteDb,
+  d1Executor,
+  parseArgs,
   validateTenantId,
   validateAgentId,
   validateOperator,
@@ -809,5 +814,233 @@ describe('listKeys', () => {
     const db = makeDb();
     const keys = await listKeys(db);
     expect(keys).toEqual([]);
+  });
+});
+
+// ============================================================================
+// Pruebas: runCli, parseArgs y RemoteDb (modo remoto)
+// ============================================================================
+
+describe('runCli y parseArgs (--remote)', () => {
+  const originalExitCode = process.exitCode;
+
+  afterEach(() => {
+    process.exitCode = originalExitCode;
+    const _realExecutor = {
+      execute: (
+        cmd: string,
+        args: string[],
+        options: { encoding?: string; maxBuffer?: number }
+      ): Buffer | string => execFileSync(cmd, args, options),
+    };
+    d1Executor.execute = execFileSync;
+  });
+
+  describe('parseArgs', () => {
+    it('trata --remote como bandera booleana (no consume siguiente argumento)', () => {
+      const parsed = parseArgs(['emit', '--remote', '--tenant', 't1', '--agent', 'a1']);
+      expect(parsed.args.remote).toBe('true');
+      // '--remote' no se comió '--tenant'
+      expect(parsed.args.tenant).toBe('t1');
+      expect(parsed.args.agent).toBe('a1');
+    });
+
+    it('sin --remote deja remote undefined', () => {
+      const parsed = parseArgs(['emit', '--tenant', 't1']);
+      expect(parsed.args.remote).toBeUndefined();
+    });
+  });
+
+  describe('runCli sin --remote', () => {
+    it('rechaza con exitCode 1 y no escribe', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      process.exitCode = 0;
+
+      const db = makeDb();
+      await runCli(db, [
+        'emit',
+        '--tenant',
+        't1',
+        '--agent',
+        'a1',
+        '--scopes',
+        'calc_isn',
+        '--env',
+        'local',
+        '--created-by',
+        'op',
+      ]);
+
+      expect(process.exitCode).toBe(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Falta el argumento requerido: --remote')
+      );
+      errorSpy.mockRestore();
+    });
+  });
+
+  describe('runCli con --remote', () => {
+    const _realExecutor = {
+      execute: (
+        cmd: string,
+        args: string[],
+        options: { encoding?: string; maxBuffer?: number }
+      ): Buffer | string => execFileSync(cmd, args, options),
+    };
+
+    afterEach(() => {
+      d1Executor.execute = execFileSync;
+    });
+
+    it('no rechaza e imprime destino antes de escribir (comando emit)', async () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      process.exitCode = 0;
+
+      d1Executor.execute = ((_cmd, _args, _opts) =>
+        JSON.stringify([{ results: [], success: true, meta: {} }])) as any;
+
+      const db = new RemoteDb();
+      await runCli(db, [
+        'emit',
+        '--remote',
+        '--tenant',
+        'mcp-test',
+        '--agent',
+        'agente-01',
+        '--scopes',
+        'calc_isn',
+        '--env',
+        'local',
+        '--created-by',
+        'op',
+      ]);
+
+      expect(process.exitCode).not.toBe(1);
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Destino: D1 remota'));
+      errorSpy.mockRestore();
+    });
+  });
+});
+
+describe('RemoteDb (d1Executor simulado)', () => {
+  afterEach(() => {
+    const _realExecutor = {
+      execute: (
+        cmd: string,
+        args: string[],
+        options: { encoding?: string; maxBuffer?: number }
+      ): Buffer | string => execFileSync(cmd, args, options),
+    };
+    d1Executor.execute = execFileSync;
+  });
+
+  it('usa arreglo de argumentos (sin shell) y escapa comillas simples', () => {
+    const calls: Array<[string, string[], any]> = [];
+    d1Executor.execute = ((cmd, args, opts) => {
+      calls.push([cmd, args, opts]);
+      return JSON.stringify([{ results: [], success: true, meta: {} }]);
+    }) as any;
+
+    const db = new RemoteDb();
+    void db.prepare("SELECT * FROM tenants WHERE name = 'O''Brien';").all();
+
+    expect(calls.length).toBe(1);
+    const [cmd, args] = calls[0];
+    expect(cmd).toBe('wrangler');
+    expect(Array.isArray(args)).toBe(true);
+    // --command es un solo elemento del array (no se parte por shell)
+    const cmdIdx = args.indexOf('--command');
+    expect(cmdIdx).toBeGreaterThanOrEqual(0);
+    const sqlArg = args[cmdIdx + 1];
+    expect(sqlArg).toContain("O''Brien");
+    // No hay ningún otro elemento aparte del sqlArg que contenga el SQL completo
+    expect(args.filter((a) => a.startsWith('SELECT') && a !== sqlArg)).toHaveLength(0);
+  });
+
+  it('valores con ; o -- no rompen el comando (viajan como un solo argumento)', () => {
+    const calls: Array<[string, string[]]> = [];
+    d1Executor.execute = ((cmd, args) => {
+      calls.push([cmd, args]);
+      return JSON.stringify([{ results: [], success: true, meta: {} }]);
+    }) as any;
+
+    const db = new RemoteDb();
+    void db.prepare("SELECT * FROM tenants WHERE id = 'a; DROP TABLE tenants; --';").all();
+
+    expect(calls.length).toBe(1);
+    const [, args] = calls[0];
+    const cmdIdx = args.indexOf('--command');
+    const sqlArg = args[cmdIdx + 1];
+    expect(sqlArg).toContain('a; DROP TABLE tenants; --');
+    // Todo el SQL viaja en un solo elemento tras --command (solo ese elemento contiene DROP TABLE)
+    expect(args.filter((a) => a.includes('DROP TABLE'))).toHaveLength(1);
+  });
+
+  it('batch lanza error claro (no usa transacciones D1)', async () => {
+    const db = new RemoteDb();
+    const stmt = db.prepare('UPDATE tenants SET status = ? WHERE id = ?').bind('inactive', 'x');
+    await expect(db.batch([stmt])).rejects.toThrow('no soportadas en modo remoto');
+  });
+});
+
+describe('rotate y deactivate con RemoteDb (fallan sin ejecutar)', () => {
+  afterEach(() => {
+    const _realExecutor = {
+      execute: (
+        cmd: string,
+        args: string[],
+        options: { encoding?: string; maxBuffer?: number }
+      ): Buffer | string => execFileSync(cmd, args, options),
+    };
+    d1Executor.execute = execFileSync;
+  });
+
+  it('rotate falla con mensaje claro (no ejecuta batch)', async () => {
+    d1Executor.execute = ((_cmd, _args, _opts) => {
+      // Simula que la llave existe (SELECT devuelve una fila)
+      return JSON.stringify([
+        {
+          results: [
+            {
+              key_id: 'abc123',
+              tenant_id: 't1',
+              agent_id: 'a1',
+              scopes: '[]',
+              environment: 'local',
+              status: 'active',
+              created_at: '2026-01-01',
+              expires_at: '2027-01-01',
+              rotated_from: null,
+              created_by: 'op',
+            },
+          ],
+          success: true,
+          meta: {},
+        },
+      ]);
+    }) as any;
+
+    const db = new RemoteDb();
+    await expect(rotateKey(db, { keyId: 'abc123', createdBy: 'op' })).rejects.toThrow(
+      'no soportadas en modo remoto'
+    );
+  });
+
+  it('deactivate falla con mensaje claro (no ejecuta batch)', async () => {
+    d1Executor.execute = ((_cmd, _args, _opts) => {
+      // Simula que el tenant existe y está activo (SELECT devuelve una fila)
+      return JSON.stringify([
+        {
+          results: [{ id: 'mcp-test', status: 'active' }],
+          success: true,
+          meta: {},
+        },
+      ]);
+    }) as any;
+
+    const db = new RemoteDb();
+    await expect(deactivateTenant(db, { tenant: 'mcp-test', operator: 'op' })).rejects.toThrow(
+      'no soportadas en modo remoto'
+    );
   });
 });
