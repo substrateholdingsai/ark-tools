@@ -826,13 +826,6 @@ describe('runCli y parseArgs (--remote)', () => {
 
   afterEach(() => {
     process.exitCode = originalExitCode;
-    const _realExecutor = {
-      execute: (
-        cmd: string,
-        args: string[],
-        options: { encoding?: string; maxBuffer?: number }
-      ): Buffer | string => execFileSync(cmd, args, options),
-    };
     d1Executor.execute = execFileSync;
   });
 
@@ -857,6 +850,7 @@ describe('runCli y parseArgs (--remote)', () => {
       process.exitCode = 0;
 
       const db = makeDb();
+      const prepareSpy = vi.spyOn(db, 'prepare');
       await runCli(db, [
         'emit',
         '--tenant',
@@ -875,19 +869,14 @@ describe('runCli y parseArgs (--remote)', () => {
       expect(errorSpy).toHaveBeenCalledWith(
         expect.stringContaining('Falta el argumento requerido: --remote')
       );
+      // La base no se tocó: prepare nunca se invocó.
+      expect(prepareSpy).not.toHaveBeenCalled();
       errorSpy.mockRestore();
+      prepareSpy.mockRestore();
     });
   });
 
   describe('runCli con --remote', () => {
-    const _realExecutor = {
-      execute: (
-        cmd: string,
-        args: string[],
-        options: { encoding?: string; maxBuffer?: number }
-      ): Buffer | string => execFileSync(cmd, args, options),
-    };
-
     afterEach(() => {
       d1Executor.execute = execFileSync;
     });
@@ -924,13 +913,6 @@ describe('runCli y parseArgs (--remote)', () => {
 
 describe('RemoteDb (d1Executor simulado)', () => {
   afterEach(() => {
-    const _realExecutor = {
-      execute: (
-        cmd: string,
-        args: string[],
-        options: { encoding?: string; maxBuffer?: number }
-      ): Buffer | string => execFileSync(cmd, args, options),
-    };
     d1Executor.execute = execFileSync;
   });
 
@@ -985,13 +967,6 @@ describe('RemoteDb (d1Executor simulado)', () => {
 
 describe('rotate y deactivate con RemoteDb (fallan sin ejecutar)', () => {
   afterEach(() => {
-    const _realExecutor = {
-      execute: (
-        cmd: string,
-        args: string[],
-        options: { encoding?: string; maxBuffer?: number }
-      ): Buffer | string => execFileSync(cmd, args, options),
-    };
     d1Executor.execute = execFileSync;
   });
 
