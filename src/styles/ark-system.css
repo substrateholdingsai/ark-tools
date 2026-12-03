@@ -3,9 +3,6 @@
    Version: 1.0
    ========================================================================== */
 
-/* 1. Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600&family=Inter:wght@400;600;700&family=Orbitron:wght@700&family=Playfair+Display:wght@900&display=swap');
-
 /* 2. Tailwind Directives */
 @tailwind base;
 @tailwind components;
@@ -14,52 +11,52 @@
 /* 3. CSS Variables — target tokens (Qwen) + legacy aliases */
 :root {
   /* Surfaces — paper */
-  --paper: #f4f2ed;
-  --paper-2: #edeae3;
+  --paper: #f4f5f7;
+  --paper-2: #f4f5f7;
   --surface: #ffffff;
-  --surface-2: #faf9f6;
+  --surface-2: #f4f5f7;
 
   /* Ink */
-  --ink: #12171f;
-  --ink-2: #1b2330;
-  --ink-3: #2a3441;
-  --slate: #4a5566;
-  --muted: #6e747e;
-  --faint: #9aa0a9;
+  --ink: #1f2933;
+  --ink-2: #1f2933;
+  --ink-3: #3e4c59;
+  --slate: #3e4c59;
+  --muted: #5f6b7a;
+  --faint: #5f6b7a;
 
   /* Lines */
-  --line: #e2ded5;
-  --line-2: #d3cec3;
+  --line: #e3e6ea;
+  --line-2: #c5cbd3;
   --line-ink: rgba(255, 255, 255, 0.09);
 
   /* Brass */
-  --brass: #8a6d22;
-  --brass-2: #b08d3f;
-  --brass-wash: #f7f1e1;
+  --brass: #0b5cd6;
+  --brass-2: #0b5cd6;
+  --brass-wash: #e8f0fe;
 
   /* Semantic */
-  --ok: #1e6b47;
+  --ok: #067647;
   --ok-wash: #e8f2ec;
-  --warn: #8f5d06;
+  --warn: #b54708;
   --warn-wash: #faf0dc;
-  --bad: #8b2c2c;
+  --bad: #b42318;
   --bad-wash: #f8e9e7;
   --info: #2b5478;
   --info-wash: #e9f0f6;
-  --ledger: #eff4ee;
+  --ledger: #f4f5f7;
 
   /* Geometry */
   --r1: 3px;
   --r2: 5px;
   --r3: 8px;
-  --sh1: 0 1px 2px rgba(18, 23, 31, 0.05);
-  --sh2: 0 12px 32px -8px rgba(18, 23, 31, 0.22), 0 2px 8px rgba(18, 23, 31, 0.08);
-  --sh3: 0 32px 80px -16px rgba(18, 23, 31, 0.38);
+  --sh1: 0 1px 2px rgba(31, 41, 51, 0.05);
+  --sh2: none;
+  --sh3: none;
 
   /* Typography */
-  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
-  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: Inter, system-ui, sans-serif;
+  --serif: Inter, system-ui, sans-serif;
+  --mono: Inter, system-ui, sans-serif;
 
   /* Layout */
   --nav-w: 252px;
@@ -91,153 +88,83 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
   text-rendering: optimizeLegibility;
 }
 
-/* Paper grain overlay */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 9;
-  pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #0b5cd6;
+  outline-offset: 2px;
 }
 
 /* 5. Componentes Base */
 
 /* 5.1. liquid-glass-dome: Contenedor de dinero / totales / precios */
 .liquid-glass-dome {
-  background: linear-gradient(180deg, #fff, #fdfcf8 35%, #f5f0e1);
-  box-shadow:
-    0 8px 0 var(--gold-dark),
-    0 14px 0 rgba(0, 43, 127, 0.08),
-    0 24px 48px rgba(0, 43, 127, 0.12),
-    inset 0 1px 0 #fff,
-    inset 0 -1px 0 rgba(212, 175, 55, 0.3);
-  position: relative;
+  background: #ffffff;
+  border: 1px solid #e3e6ea;
+  box-shadow: none;
+  outline: none;
   overflow: hidden;
-  border-radius: 28px;
-}
-
-.liquid-glass-dome::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 4%;
-  right: 4%;
-  height: 58%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.9),
-    rgba(255, 255, 255, 0.15) 55%,
-    transparent
-  );
-  border-radius: 0 0 200px 200px;
-  pointer-events: none;
-}
-
-.liquid-glass-dome::after {
-  content: '';
-  position: absolute;
-  top: 8%;
-  left: 12%;
-  width: 28%;
-  height: 18%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0, transparent 70%);
-  transform: rotate(-18deg);
-  pointer-events: none;
 }
 
 /* 5.2. receipt-gold: Recibos, facturas, comprobantes */
 .receipt-gold {
-  border: 1px solid var(--gold);
-  outline: 3px solid var(--gold-light);
-  outline-offset: -6px;
-  box-shadow: 0 20px 40px rgba(0, 43, 127, 0.08);
+  background: #ffffff;
+  border: 1px solid #e3e6ea;
+  outline: none;
+  box-shadow: none;
 }
 
 /* 5.3. lcd-display: Calculadora vintage, contadores, histórico */
 .lcd-display {
-  background: var(--lcd);
+  background: #f4f5f7;
   color: var(--lcd-text);
-  box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.2),
-    inset 0 1px 2px rgba(0, 0, 0, 0.3),
-    0 1px 0 rgba(255, 255, 255, 0.8);
-  font-family: 'Orbitron', ui-monospace, monospace;
+  box-shadow: none;
+  font-family: Inter, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
 /* 5.4. glass-btn: Botones interactivos con física 3D */
 .glass-btn {
-  background: linear-gradient(180deg, #fff, #f8f5eb);
-  box-shadow:
-    0 4px 0 var(--gold-dark),
-    0 8px 20px rgba(0, 43, 127, 0.12),
-    inset 0 1px 0 #fff;
-  border: 1px solid #e8dcc4;
-  transition: all 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: #ffffff;
+  box-shadow: none;
+  border: 1px solid #c5cbd3;
+  color: #1f2933;
 }
 
-.glass-btn:active {
-  transform: translateY(4px);
-  box-shadow:
-    0 0 0 var(--gold-dark),
-    0 2px 8px rgba(0, 43, 127, 0.12),
-    inset 0 1px 0 #fff;
+.glass-btn:hover {
+  background: #f4f5f7;
 }
 
 .glass-btn-primary {
-  background: linear-gradient(180deg, var(--gold-light) 0, var(--gold) 100%);
-  color: var(--navy-2);
-  border-color: var(--gold-dark);
+  background: #0b5cd6;
+  color: #ffffff;
+  border-color: #0b5cd6;
+}
+
+.glass-btn-primary:hover {
+  background: #0848a8;
 }
 
 /* 5.5. text-magnified: Playfair 900 con relieve para cifras finales */
 .text-magnified {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 900;
-  text-shadow:
-    0 1px 0 #fff,
-    0 2px 0 #f5ecd7,
-    0 3px 0 #e8dcc4;
-  filter: drop-shadow(0 6px 12px rgba(0, 43, 127, 0.18)) drop-shadow(0 2px 0 var(--gold));
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
 }
 
 /* 5.6. gold-divider: Separador con diamante ◆ */
 .gold-divider {
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--gold-dark) 15%,
-    var(--gold) 50%,
-    var(--gold-dark) 85%,
-    transparent
-  );
-  position: relative;
-}
-
-.gold-divider::after {
-  content: '◆';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(45deg);
-  color: var(--gold);
-  background: var(--surface);
-  padding: 0 12px;
-  font-size: 10px;
-  line-height: 1;
+  background: #e3e6ea;
 }
 
 /* 5.7. badge-gold: Badges de ganancia y destacados */
 .badge-gold {
-  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
-  color: #2c1810;
-  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+  background: #ffffff;
+  border: 1px solid #e3e6ea;
+  color: #3e4c59;
+  box-shadow: none;
 }
 
 /* 5.8. Regulatory Ticker (Wall Street / Bloomberg Style) */

@@ -20,14 +20,14 @@ interface LiquidGlassDomeProps {
 }
 
 const paddingClasses = {
-  sm: 'p-6',
-  md: 'p-8',
-  lg: 'p-10',
+  sm: 'p-4',
+  md: 'p-5',
+  lg: 'p-6',
 } as const;
 
 const radiusClasses = {
-  card: 'rounded-[20px]',
-  dome: 'rounded-[28px]',
+  card: 'rounded-[8px]',
+  dome: 'rounded-[8px]',
 } as const;
 
 export function LiquidGlassDome({
@@ -39,7 +39,7 @@ export function LiquidGlassDome({
   return (
     <div
       className={cn(
-        'liquid-glass-dome relative overflow-hidden border border-white',
+        'liquid-glass-dome relative overflow-hidden',
         paddingClasses[padding],
         radiusClasses[radius],
         className

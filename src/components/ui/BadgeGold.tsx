@@ -18,16 +18,16 @@ interface BadgeGoldProps {
 }
 
 const sizeClasses = {
-  sm: 'px-2 py-0.5 text-[9px]',
-  md: 'px-2.5 py-1 text-[10px]',
-  lg: 'px-3 py-1.5 text-[11px]',
+  sm: 'px-2 py-0.5',
+  md: 'px-2.5 py-0.5',
+  lg: 'px-3 py-1',
 } as const;
 
 export function BadgeGold({ children, size = 'md', className }: BadgeGoldProps) {
   return (
     <span
       className={cn(
-        'badge-gold orbitron inline-flex items-center gap-1.5 rounded-full font-orbitron font-black tracking-[0.12em]',
+        'badge-gold inline-flex items-center gap-1.5 rounded-full font-sans text-[12px] font-medium tracking-normal',
         sizeClasses[size],
         className
       )}

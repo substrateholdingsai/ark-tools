@@ -21,10 +21,10 @@ interface TextMagnifiedProps {
 }
 
 const sizeClasses = {
-  md: 'text-[32px] md:text-[40px]',
-  lg: 'text-[40px] md:text-[48px]',
-  xl: 'text-[48px] md:text-[56px]',
-  '2xl': 'text-[56px] md:text-[68px]',
+  md: 'text-[28px]',
+  lg: 'text-[32px] md:text-[40px]',
+  xl: 'text-[40px]',
+  '2xl': 'text-[40px] md:text-[48px]',
 } as const;
 
 export function TextMagnified({
@@ -36,7 +36,7 @@ export function TextMagnified({
   return (
     <Component
       className={cn(
-        'text-magnified font-playfair font-black leading-[0.92] tracking-[-0.04em] text-navy',
+        'text-magnified font-sans font-bold tabular-nums leading-[1.15] tracking-[-0.5px] text-ink',
         sizeClasses[size],
         className
       )}

@@ -20,9 +20,9 @@ interface GlassButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const sizeClasses = {
-  sm: 'px-4 py-2 text-[10px]',
-  md: 'px-6 py-3 text-[11px]',
-  lg: 'px-8 py-4 text-[13px]',
+  sm: 'min-h-8 px-3 text-[13px]',
+  md: 'min-h-10 px-4 text-[14px]',
+  lg: 'min-h-11 px-5 text-[14px]',
 } as const;
 
 export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
@@ -43,7 +43,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          'glass-btn orbitron rounded-full font-orbitron font-bold tracking-[0.14em]',
+          'glass-btn min-h-10 rounded-[6px] py-1.5 font-sans text-[14px] font-semibold normal-case tracking-normal',
           'inline-flex items-center justify-center gap-2',
           'disabled:cursor-not-allowed disabled:opacity-50',
           variant === 'primary' && 'glass-btn-primary',

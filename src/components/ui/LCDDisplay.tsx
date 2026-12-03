@@ -41,17 +41,13 @@ export function LCDDisplay({
   className,
 }: LCDDisplayProps) {
   return (
-    <div className={cn('lcd-display rounded-[12px]', paddingClasses[padding], className)}>
+    <div className={cn('lcd-display rounded-[6px]', paddingClasses[padding], className)}>
       {label && (
-        <div className="mb-1 font-orbitron text-[9px] uppercase tracking-[0.2em] opacity-70">
+        <div className="mb-1 font-sans text-[12px] font-medium normal-case tracking-normal opacity-70">
           {label}
         </div>
       )}
-      <div
-        className={cn('font-orbitron font-bold tabular-nums tracking-tight', alignClasses[align])}
-      >
-        {children}
-      </div>
+      <div className={cn('font-sans font-bold tabular-nums', alignClasses[align])}>{children}</div>
     </div>
   );
 }

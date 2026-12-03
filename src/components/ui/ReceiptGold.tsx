@@ -19,14 +19,14 @@ interface ReceiptGoldProps {
 
 const paddingClasses = {
   sm: 'p-4',
-  md: 'p-6',
-  lg: 'p-8',
+  md: 'p-5',
+  lg: 'p-6',
 } as const;
 
 export function ReceiptGold({ children, padding = 'md', className }: ReceiptGoldProps) {
   return (
     <div
-      className={cn('receipt-gold rounded-[16px] bg-surface', paddingClasses[padding], className)}
+      className={cn('receipt-gold rounded-[8px] bg-surface', paddingClasses[padding], className)}
     >
       {children}
     </div>
