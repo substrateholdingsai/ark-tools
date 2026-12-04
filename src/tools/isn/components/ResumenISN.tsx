@@ -30,6 +30,10 @@ export function ResumenISN({ resultado, estado, onExport, onExportAafy }: Resume
       </div>
 
       <div>
+        <SummaryRow
+          label="Estado / Ejercicio"
+          value={`${estado.nombre} (${resultado.ejercicio})`}
+        />
         <SummaryRow label="Base gravable" value={formatearMXN(resultado.baseGravable)} />
         <SummaryRow label="Tasa bruta" value={formatearPorcentaje(resultado.tasaBruta)} />
         <SummaryRow label="ISN bruto" value={formatearMXN(resultado.isnBruto)} />

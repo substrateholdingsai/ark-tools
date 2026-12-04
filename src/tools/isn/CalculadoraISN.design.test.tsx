@@ -38,6 +38,22 @@ describe('CalculadoraISN diseño condicional', () => {
     expect(screen.getByText('Estímulo Decreto 147/2025 (−0.75%)')).toBeInTheDocument();
   });
 
+  it('muestra el aviso de gobierno estatal solo en Yucatán', () => {
+    const aviso =
+      'Estímulo no confirmado para gobierno estatal: Se aplica la tasa bruta del 4.75% (3.75% + 1% Art. 24) sin descuento del Decreto 147/2025 hasta confirmación de la AAFY.';
+    const coincideConAviso = (_: string, element: Element | null) =>
+      element?.tagName === 'SPAN' && element.textContent === aviso;
+
+    renderCalculadora();
+    fireEvent.click(screen.getByRole('button', { name: 'Demo YUC 15 emp ($250k)' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Empleado de gobierno estatal/ }));
+
+    expect(screen.getByText(coincideConAviso)).toBeInTheDocument();
+
+    cambiarEstado('GTO');
+    expect(screen.queryByText(coincideConAviso)).not.toBeInTheDocument();
+  });
+
   it('muestra el alert y deshabilita descargas con base cero', () => {
     renderCalculadora();
 

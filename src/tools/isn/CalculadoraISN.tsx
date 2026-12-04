@@ -16,7 +16,7 @@
  */
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Check } from 'lucide-react';
 import { EstadoSelector, BaseInput, PercepcionesTable, ResumenISN } from './components';
 import { Button, Card, Checkbox, Field, Select } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
@@ -341,6 +341,17 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
                   label="Exención 1er año Art. 27-A LGHY"
                   help="(no acumulable con Decreto 147/2025)"
                 />
+
+                {esGobiernoEstatal && (
+                  <div className="flex items-start gap-2 rounded-md border border-ds-warning bg-ds-canvas p-3 font-sans text-[13px] text-ds-warning">
+                    <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                    <span>
+                      <strong>Estímulo no confirmado para gobierno estatal:</strong> Se aplica la
+                      tasa bruta del 4.75% (3.75% + 1% Art. 24) sin descuento del Decreto 147/2025
+                      hasta confirmación de la AAFY.
+                    </span>
+                  </div>
+                )}
               </div>
             </Card>
           )}
