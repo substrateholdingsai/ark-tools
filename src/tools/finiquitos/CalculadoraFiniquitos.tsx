@@ -14,6 +14,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, Sparkles, Scale, Info } from 'lucide-react';
+import { Button, Chip } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import {
@@ -112,37 +113,32 @@ export function CalculadoraFiniquitos({ onBack }: CalculadoraFiniquitosProps) {
   }, [activeClient]);
 
   return (
-    <div className="animate-fadeIn mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Botón de regreso y encabezado */}
-      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-ds-hairline pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-line bg-surface text-muted transition hover:border-navy hover:text-navy"
-              title="Volver al Dashboard"
-            >
+            <Button onClick={onBack} title="Volver al Dashboard" className="h-10 w-10 px-0">
               <ArrowLeft className="h-5 w-5" />
-            </button>
+            </Button>
           )}
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
+              <span className="font-sans text-xs font-medium text-muted">
                 HERRAMIENTA LABORAL · LFT 2026
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              <Chip className="text-ds-success">
                 <Scale className="h-3 w-3" /> OFICIAL LFT
-              </span>
+              </Chip>
             </div>
-            <h1 className="mt-1 font-playfair text-2xl font-black tracking-[-0.02em] text-navy sm:text-4xl">
+            <h1 className="mt-1 font-sans text-2xl font-semibold text-ink sm:text-4xl">
               Calculadora de Finiquitos y Liquidaciones
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 font-inter text-[12px] text-muted">
-          <Sparkles className="h-4 w-4 flex-shrink-0 text-gold" />
+        <div className="flex items-center gap-2 font-sans text-xs text-muted">
+          <Sparkles className="h-4 w-4 flex-shrink-0 text-ds-primary" />
           <span>Vacaciones Dignas 2023 · Tope 2×SMG Art. 486</span>
         </div>
       </div>
@@ -185,12 +181,12 @@ export function CalculadoraFiniquitos({ onBack }: CalculadoraFiniquitosProps) {
               <DesgloseFiniquitoTable resultado={resultadoCalculo.valor} />
             </>
           ) : (
-            <div className="rounded-[20px] border border-red-200 bg-red-50/40 p-6 text-center">
-              <Info className="mx-auto mb-2 h-8 w-8 text-red-500" />
-              <h3 className="font-playfair text-lg font-bold text-red-900">
+            <div className="rounded-lg border border-ds-error bg-ds-canvas p-6 text-center">
+              <Info className="mx-auto mb-2 h-8 w-8 text-ds-error" />
+              <h3 className="font-sans text-lg font-semibold text-ds-error">
                 Parámetros Incompletos o Inválidos
               </h3>
-              <p className="mt-1 font-inter text-sm text-red-700">
+              <p className="mt-1 font-sans text-sm text-ds-error">
                 Por favor revisa los campos señalados en el formulario para generar el cálculo.
               </p>
             </div>
