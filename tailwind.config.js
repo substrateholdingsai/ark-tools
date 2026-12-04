@@ -25,6 +25,18 @@ module.exports = {
           DEFAULT: '#E3E6EA',
           2: '#C5CBD3',
         },
+        ds: {
+          primary: '#0B5CD6',
+          'primary-hover': '#0848A8',
+          'primary-tint': '#E8F0FE',
+          canvas: '#F4F5F7',
+          hairline: '#E3E6EA',
+          'border-input': '#C5CBD3',
+          'body-strong': '#3E4C59',
+          error: '#B42318',
+          success: '#067647',
+          warning: '#B54708',
+        },
         brass: {
           DEFAULT: '#0B5CD6',
           2: '#0B5CD6',

@@ -16,8 +16,9 @@
  */
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { ArrowLeft, Check, Building2, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { EstadoSelector, BaseInput, PercepcionesTable, ResumenISN } from './components';
+import { Button, Card, Checkbox, Field, Select } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import { CONCEPTOS_DEFAULT, getEstadoById, ESTADO_DEFAULT_ID } from './data/estados';
@@ -54,14 +55,17 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
   const toastTimer = useRef<number | null>(null);
 
   const opcionesISN: OpcionesISN = useMemo(
-    () => ({
-      ejercicio,
-      numEmpleados,
-      esMicroPequena2026,
-      esGobiernoEstatal,
-      aplica27A,
-    }),
-    [ejercicio, numEmpleados, esMicroPequena2026, esGobiernoEstatal, aplica27A]
+    () =>
+      estado.id === 'YUC'
+        ? {
+            ejercicio,
+            numEmpleados,
+            esMicroPequena2026,
+            esGobiernoEstatal,
+            aplica27A,
+          }
+        : { ejercicio, numEmpleados },
+    [estado.id, ejercicio, numEmpleados, esMicroPequena2026, esGobiernoEstatal, aplica27A]
   );
 
   // Cálculo del resultado usando el hook useMemo
@@ -237,7 +241,7 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
         <button
           type="button"
           onClick={onBack}
-          className="mb-6 inline-flex items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-[0.16em] text-muted transition hover:text-navy"
+          className="mb-6 inline-flex min-h-10 items-center gap-2 font-sans text-sm font-medium text-muted transition hover:text-ink"
         >
           <ArrowLeft size={14} strokeWidth={2.5} />
           Volver al dashboard
@@ -245,14 +249,17 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
       )}
 
       {/* Header */}
-      <header className="mb-6">
-        <h1 className="font-playfair text-[36px] font-black leading-[0.95] tracking-[-0.03em] text-ink md:text-[44px]">
-          Calculadora ISN 2026
-        </h1>
-        <p className="inter mt-3 max-w-[64ch] font-inter text-[14px] leading-[1.6] text-muted">
-          Impuesto Sobre Nómina en los 32 estados. Tasas oficiales 2026, cálculo en tiempo real y
-          exportación a Excel.
-        </p>
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-sans text-2xl font-semibold leading-[1.3] text-ink">
+            Calculadora ISN 2026
+          </h1>
+          <p className="mt-1 max-w-[64ch] font-sans text-sm leading-normal text-muted">
+            Impuesto Sobre Nómina en los 32 estados. Tasas oficiales 2026, cálculo en tiempo real y
+            exportación a Excel.
+          </p>
+        </div>
+        <Button onClick={handleCargarDemoYucatan}>Demo YUC 15 emp ($250k)</Button>
       </header>
 
       {/* Sincronización con Expediente Único (Sprint 9) */}
@@ -266,137 +273,84 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
       </div>
 
       {/* Grid de dos columnas: entrada + resultado */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)]">
         {/* COLUMNA IZQUIERDA: Entradas */}
         <div className="min-w-0 space-y-6">
           <EstadoSelector value={estado} onChange={handleEstadoChange} />
 
-          {/* Parámetros de Ejercicio y Estímulos (LGHY / Decreto 147/2025) */}
-          <div className="rounded-[20px] border border-line bg-surface p-5 shadow-sm">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Building2 size={16} className="text-navy" />
-                <span className="font-orbitron text-xs font-bold uppercase tracking-[0.14em] text-navy">
-                  Ejercicio, Plantilla y Estímulos Fiscales
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleCargarDemoYucatan}
-                className="rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1 font-orbitron text-[10px] font-bold uppercase tracking-wider text-navy transition hover:bg-gold/20"
-              >
-                Demo YUC 15 emp ($250k)
-              </button>
-            </div>
+          {estado.id === 'YUC' && (
+            <Card title="Ejercicio, Plantilla y Estímulos Fiscales" step={2}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field htmlFor="isn-ejercicio" label="Ejercicio Fiscal">
+                  <Select
+                    id="isn-ejercicio"
+                    value={ejercicio}
+                    onChange={(e) => setEjercicio(Number(e.target.value) as EjercicioISN)}
+                  >
+                    <option value={2026}>2026 (vigente)</option>
+                    <option value={2025}>2025 (histórico)</option>
+                  </Select>
+                </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="isn-ejercicio"
-                  className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-muted"
-                >
-                  Ejercicio Fiscal
-                </label>
-                <select
-                  id="isn-ejercicio"
-                  value={ejercicio}
-                  onChange={(e) => setEjercicio(Number(e.target.value) as EjercicioISN)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm font-semibold text-ink focus:border-navy focus:outline-none"
-                >
-                  <option value={2026}>2026 (Vigente — YUC 3.75%)</option>
-                  <option value={2025}>2025 (Histórico — YUC 3.0%)</option>
-                </select>
+                <Field htmlFor="isn-empleados" label="Número de empleados (0–999)">
+                  <input
+                    id="isn-empleados"
+                    type="number"
+                    min={0}
+                    max={999}
+                    value={numEmpleados}
+                    onChange={(e) =>
+                      setNumEmpleados(Math.max(0, Math.min(999, Number(e.target.value) || 0)))
+                    }
+                    className="h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 text-right font-sans text-sm tabular-nums text-ink"
+                  />
+                  <div className="mt-1 font-sans text-xs text-muted">
+                    {numEmpleados >= 1 && numEmpleados <= 10
+                      ? 'Microempresa (1–10 trabajadores)'
+                      : numEmpleados >= 11 && numEmpleados <= 50
+                        ? 'Pequeña empresa (11–50 trabajadores)'
+                        : numEmpleados > 50
+                          ? 'Mediana / Grande (>50 trabajadores — sin estímulo Decreto 147/2025)'
+                          : 'Sin empleados capturados'}
+                  </div>
+                </Field>
               </div>
 
-              <div>
-                <label
-                  htmlFor="isn-empleados"
-                  className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-muted"
-                >
-                  Número de empleados (0–999)
-                </label>
-                <input
-                  id="isn-empleados"
-                  type="number"
-                  min={0}
-                  max={999}
-                  value={numEmpleados}
-                  onChange={(e) =>
-                    setNumEmpleados(Math.max(0, Math.min(999, Number(e.target.value) || 0)))
-                  }
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-orbitron text-sm font-bold text-ink focus:border-navy focus:outline-none"
-                />
-                <div className="mt-1 text-[10px] text-muted">
-                  {numEmpleados >= 1 && numEmpleados <= 10
-                    ? 'Microempresa (1–10 trabajadores)'
-                    : numEmpleados >= 11 && numEmpleados <= 50
-                      ? 'Pequeña empresa (11–50 trabajadores)'
-                      : numEmpleados > 50
-                        ? 'Mediana / Grande (>50 trabajadores — sin estímulo Decreto 147/2025)'
-                        : 'Sin empleados capturados'}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 space-y-2.5 border-t border-line/60 pt-3.5 text-xs">
-              <label className="flex cursor-pointer items-start gap-2.5">
-                <input
-                  type="checkbox"
+              <div className="mt-4 space-y-3 border-t border-ds-hairline pt-4">
+                <Checkbox
+                  id="isn-micro-pequena"
                   checked={esMicroPequena2026}
                   onChange={(e) => setEsMicroPequena2026(e.target.checked)}
                   disabled={ejercicio !== 2026 || esGobiernoEstatal}
-                  className="mt-0.5 h-4 w-4 rounded border-line text-navy focus:ring-navy"
+                  label="Micro / pequeña empresa 2026"
+                  help="(1–50 empleados, Decreto 147/2025: estímulo −0.75%, tasa neta 3.0%)"
                 />
-                <span className="text-ink">
-                  <strong>Micro / pequeña empresa 2026</strong> (1–50 empleados, Decreto 147/2025:
-                  estímulo −0.75%, tasa neta 3.0%)
-                </span>
-              </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  id="isn-gobierno-estatal"
                   checked={esGobiernoEstatal}
                   onChange={(e) => setEsGobiernoEstatal(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-line text-navy focus:ring-navy"
+                  label="Empleado de gobierno estatal"
+                  help="(+1% adicional Art. 24 párr. 2 LGHY → 4.75% bruto; estímulo no confirmado)"
                 />
-                <span className="text-ink">
-                  <strong>Empleado de gobierno estatal</strong> (+1% adicional Art. 24 párr. 2 LGHY
-                  → 4.75% bruto; estímulo no confirmado)
-                </span>
-              </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  id="isn-27a"
                   checked={aplica27A}
                   onChange={(e) => setAplica27A(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-line text-navy focus:ring-navy"
+                  label="Exención 1er año Art. 27-A LGHY"
+                  help="(no acumulable con Decreto 147/2025)"
                 />
-                <span className="text-ink">
-                  <strong>Exención 1er año Art. 27-A LGHY</strong> (no acumulable con Decreto
-                  147/2025)
-                </span>
-              </label>
-
-              {estado.id === 'YUC' && esGobiernoEstatal && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[11px] text-amber-900">
-                  <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-600" />
-                  <span>
-                    <strong>Estímulo no confirmado para gobierno estatal:</strong> Se aplica la tasa
-                    bruta del 4.75% (3.75% + 1% Art. 24) sin descuento del Decreto 147/2025 hasta
-                    confirmación de la AAFY.
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+              </div>
+            </Card>
+          )}
 
           <BaseInput
             value={baseGravableStr}
             onChange={setBaseGravableStr}
             sumaTabla={resultado.baseGravable}
             totalExento={resultado.totalExento}
+            step={estado.id === 'YUC' ? 3 : 2}
           />
 
           <PercepcionesTable
@@ -405,6 +359,7 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
             onConceptoChange={handleConceptoChange}
             onAdd={handleAddConcepto}
             onRemove={handleRemoveConcepto}
+            step={estado.id === 'YUC' ? 4 : 3}
           />
         </div>
 
@@ -418,7 +373,7 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
           />
 
           {/* Nota informativa */}
-          <div className="rounded-[16px] border border-line bg-surface-2 p-4 text-[11px] leading-[1.5] text-muted">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4 font-sans text-xs leading-normal text-muted">
             <strong className="text-ink">Nota:</strong> Cálculo informativo. Las tasas pueden
             incluir sobretasas estatales (ej. BC, CHIH). Verifica retención y fecha de pago en el
             portal tributario estatal. No sustituye asesoría fiscal.
@@ -431,12 +386,12 @@ export function CalculadoraISN({ onBack }: CalculadoraISNProps) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex animate-[slideIn_0.3s_ease-out] items-center gap-3 rounded-[14px] bg-navy px-4 py-3 text-white shadow-[0_12px_32px_rgba(0,43,127,0.3)]"
+          className="fixed bottom-20 right-6 z-40 flex items-center gap-3 rounded-lg bg-ink px-4 py-3 text-white"
         >
-          <div className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-500">
+          <div className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ds-success">
             <Check size={14} strokeWidth={3} className="text-white" />
           </div>
-          <div className="font-inter text-[11px] font-medium">{toast}</div>
+          <div className="font-sans text-xs font-medium">{toast}</div>
         </div>
       )}
     </div>

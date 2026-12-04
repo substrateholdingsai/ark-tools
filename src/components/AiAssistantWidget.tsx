@@ -247,23 +247,13 @@ export function AiAssistantWidget() {
             setIsOpen(true);
             setIsMinimized(false);
           }}
-          className="group relative flex items-center gap-3 rounded-full border-2 border-[#D4AF37] bg-[#002B7F] px-5 py-3.5 text-white shadow-[0_10px_35px_rgba(0,43,127,0.5)] transition-all duration-300 hover:scale-[1.03] hover:bg-[#001A4D] hover:shadow-[0_12px_40px_rgba(212,175,55,0.45)]"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-gold bg-gold text-white transition-colors hover:bg-gold-dark"
+          aria-label="Abrir asistente Noah"
           title="Abrir Asistente Noah"
         >
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-[#001A4D] text-gold transition-transform group-hover:scale-110">
-            <Sparkles className="h-5 w-5 animate-pulse text-[#D4AF37]" />
-            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-ping rounded-full bg-emerald-400 ring-2 ring-[#002B7F]" />
-            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#002B7F]" />
-          </div>
-          <div className="text-left">
-            <div className="flex items-center gap-1.5 font-playfair text-[13px] font-bold tracking-wide text-white">
-              Noah{' '}
-              <span className="py-0.2 rounded border border-[#D4AF37]/40 bg-[#D4AF37]/25 px-1.5 font-mono text-[10px] font-bold uppercase text-[#F5D97A]">
-                AI
-              </span>
-            </div>
-            <div className="text-[11px] font-medium text-white/85">Llama 3.3 • Conectado a D1</div>
-          </div>
+          <Sparkles className="h-5 w-5" />
+          <span className="sr-only">Noah</span>
+          <span className="sr-only">Llama 3.3 • Conectado a D1</span>
         </button>
       )}
 
