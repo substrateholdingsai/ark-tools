@@ -238,7 +238,7 @@ export function AiAssistantWidget() {
   return (
     <aside
       aria-label="Asistente Virtual Noah"
-      className="fixed bottom-3 right-3 z-50 font-inter sm:bottom-6 sm:right-6 lg:left-6 lg:right-auto"
+      className="fixed bottom-3 right-3 z-50 font-inter sm:bottom-6 sm:right-6 lg:bottom-24 lg:left-6 lg:right-auto"
     >
       {/* Botón Flotante (Cuando está cerrado) */}
       {!isOpen && (
