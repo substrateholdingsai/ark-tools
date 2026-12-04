@@ -10,6 +10,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, Sparkles, Scale } from 'lucide-react';
+import { Button, Chip } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import {
@@ -100,35 +101,35 @@ export function CalculadoraResico({ onBack }: CalculadoraResicoProps) {
   return (
     <div className="animate-fadeIn mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Encabezado y Navegación */}
-      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-ds-hairline pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {onBack && (
-            <button
-              type="button"
+            <Button
               onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-line bg-surface text-muted transition hover:border-navy hover:text-navy"
+              className="h-10 w-10 px-0"
               title="Volver al Catálogo"
+              aria-label="Volver al Catálogo"
             >
               <ArrowLeft className="h-5 w-5" />
-            </button>
+            </Button>
           )}
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-sans text-xs font-medium text-muted">
                 HERRAMIENTA FISCAL · LISR 2026
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                <Scale className="h-3 w-3" /> OFICIAL DOF
-              </span>
+              <Chip>
+                <Scale className="mr-1 h-3.5 w-3.5" /> OFICIAL DOF
+              </Chip>
             </div>
-            <h1 className="mt-1 font-playfair text-2xl font-black tracking-[-0.02em] text-navy sm:text-4xl">
+            <h1 className="mt-1 font-sans text-2xl font-semibold text-ink sm:text-3xl">
               Calculadora y Cédula RESICO
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 font-inter text-[12px] text-muted">
-          <Sparkles className="h-4 w-4 flex-shrink-0 text-gold" />
+        <div className="flex items-center gap-2 font-sans text-xs text-muted">
+          <Sparkles className="h-4 w-4 shrink-0" />
           <span>Art. 113-E (PF 1%-2.5%) · Art. 206 (PM 30% Flujo) · Art. 5 LIVA</span>
         </div>
       </div>

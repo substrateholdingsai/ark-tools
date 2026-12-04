@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react';
+import { Card } from '@/components/ds';
 import type { ResultadoResico } from '../types';
 
 interface Props {
@@ -7,34 +8,31 @@ interface Props {
 
 export function DesgloseResicoTable({ resultado }: Props) {
   return (
-    <div className="space-y-5 rounded-[24px] border border-line bg-surface p-6 shadow-sm">
-      <div className="flex items-center justify-between">
+    <Card className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="block font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
-            ANÁLISIS CONCEPTUAL
-          </span>
-          <h3 className="mt-0.5 font-playfair text-lg font-black text-navy">
+          <p className="font-sans text-xs font-medium text-muted">ANÁLISIS CONCEPTUAL</p>
+          <h3 className="mt-1 font-sans text-base font-semibold text-ink">
             Cédula Analítica de Liquidación
           </h3>
         </div>
-        <span className="font-mono text-xs text-muted">
+        <span className="font-sans text-xs text-muted">
           {resultado.desglose.length} renglones evaluados
         </span>
       </div>
 
-      {/* Tabla detallada */}
-      <div className="overflow-x-auto rounded-[16px] border border-line">
-        <table className="w-full text-left font-inter text-xs">
-          <thead className="bg-canvas border-b border-line text-[10px] font-bold uppercase tracking-wider text-muted">
+      <div className="overflow-x-auto rounded-md border border-ds-hairline">
+        <table className="w-full text-left font-sans text-xs">
+          <thead className="border-b border-ds-hairline bg-ds-canvas font-medium text-muted">
             <tr>
-              <th className="px-3.5 py-3">Concepto</th>
-              <th className="px-3.5 py-3 text-right">Base Gravable</th>
-              <th className="px-3.5 py-3 text-center">Tasa</th>
-              <th className="px-3.5 py-3 text-right">Importe</th>
-              <th className="px-3.5 py-3 text-left">Fundamento</th>
+              <th className="px-3 py-3">Concepto</th>
+              <th className="px-3 py-3 text-right">Base Gravable</th>
+              <th className="px-3 py-3 text-center">Tasa</th>
+              <th className="px-3 py-3 text-right">Importe</th>
+              <th className="px-3 py-3 text-left">Fundamento</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line/70">
+          <tbody className="divide-y divide-ds-hairline">
             {resultado.desglose.map((item, idx) => {
               const esDeduccion = item.naturaleza === 'deduccion' || item.naturaleza === 'a_favor';
               const esTotal = item.concepto.startsWith('(=)');
@@ -42,22 +40,22 @@ export function DesgloseResicoTable({ resultado }: Props) {
               return (
                 <tr
                   key={idx}
-                  className={`hover:bg-canvas/50 transition-colors ${
-                    esTotal ? 'bg-gold/5 font-bold text-navy' : ''
+                  className={`transition-colors hover:bg-ds-canvas ${
+                    esTotal ? 'font-medium text-ink' : ''
                   }`}
                 >
-                  <td className="px-3.5 py-2.5 font-medium text-navy">{item.concepto}</td>
-                  <td className="px-3.5 py-2.5 text-right font-mono text-muted">
+                  <td className="px-3 py-2.5 text-ink">{item.concepto}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-muted">
                     {item.base > 0
                       ? `$${item.base.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`
                       : '-'}
                   </td>
-                  <td className="px-3.5 py-2.5 text-center font-mono text-muted">
+                  <td className="px-3 py-2.5 text-center tabular-nums text-muted">
                     {item.tasaPct > 0 ? `${item.tasaPct.toFixed(2)}%` : '-'}
                   </td>
                   <td
-                    className={`px-3.5 py-2.5 text-right font-mono font-bold ${
-                      esTotal ? 'text-sm text-navy' : esDeduccion ? 'text-emerald-700' : 'text-navy'
+                    className={`px-3 py-2.5 text-right font-medium tabular-nums ${
+                      esDeduccion ? 'text-ds-success' : 'text-ink'
                     }`}
                   >
                     {item.importe !== 0 ? (
@@ -71,7 +69,7 @@ export function DesgloseResicoTable({ resultado }: Props) {
                       '$0.00'
                     )}
                   </td>
-                  <td className="px-3.5 py-2.5 text-[11px] italic text-muted">{item.fundamento}</td>
+                  <td className="px-3 py-2.5 text-muted">{item.fundamento}</td>
                 </tr>
               );
             })}
@@ -79,23 +77,22 @@ export function DesgloseResicoTable({ resultado }: Props) {
         </table>
       </div>
 
-      {/* Advertencias y Notas del Auditor */}
       {resultado.advertencias.length > 0 && (
-        <div className="space-y-2 border-t border-line pt-2">
-          <span className="block font-inter text-xs font-bold uppercase tracking-wider text-muted">
+        <div className="space-y-2 border-t border-ds-hairline pt-4">
+          <span className="block font-sans text-sm font-medium text-ink">
             Notas de Auditoría y Dictamen Legal
           </span>
           {resultado.advertencias.map((adv, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50/50 p-3 font-inter text-xs leading-relaxed text-amber-900"
+              className="flex items-start gap-2.5 rounded-md border border-ds-warning bg-ds-canvas p-3 font-sans text-xs leading-normal text-ds-body-strong"
             >
-              <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-ds-warning" />
               <span>{adv}</span>
             </div>
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
