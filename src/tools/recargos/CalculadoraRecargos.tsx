@@ -10,6 +10,7 @@
 
 import { useState, useMemo } from 'react';
 import { ArrowLeft, Sparkles, Scale } from 'lucide-react';
+import { Button, Chip } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import {
@@ -61,40 +62,35 @@ export function CalculadoraRecargos({ onBack, brand = currentBrand }: Calculador
   const rfcCliente = activeClient?.rfc || 'XAXX010101000';
 
   return (
-    <div className="animate-fadeIn mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Encabezado y Navegación */}
-      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-ds-hairline pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-line bg-surface text-muted transition hover:border-navy hover:text-navy"
-              title="Volver al Catálogo"
-            >
+            <Button onClick={onBack} className="h-10 w-10 px-0" title="Volver al Catálogo">
               <ArrowLeft className="h-5 w-5" />
-            </button>
+            </Button>
           )}
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
+              <span className="font-sans text-xs font-medium text-muted">
                 HERRAMIENTA #18 · MOTOR FISCAL CLOUD
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              <Chip className="text-ds-success">
                 <Scale className="h-3 w-3" />
                 {tipoRecargo === 'estatal_yucatan'
                   ? 'LEY DE INGRESOS YUCATÁN 2026'
                   : 'CFF ARTS. 17-A Y 21'}
-              </span>
+              </Chip>
             </div>
-            <h1 className="mt-1 font-playfair text-2xl font-black tracking-[-0.02em] text-navy sm:text-4xl">
+            <h1 className="mt-1 font-sans text-2xl font-semibold text-ink sm:text-4xl">
               Calculadora de Actualización y Recargos Fiscales
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 font-inter text-[12px] text-muted">
-          <Sparkles className="h-4 w-4 flex-shrink-0 text-gold" />
+        <div className="flex items-center gap-2 font-sans text-xs text-muted">
+          <Sparkles className="h-4 w-4 flex-shrink-0 text-ds-primary" />
           <span>
             {tipoRecargo === 'estatal_yucatan'
               ? 'INPC Oficial DOF · Ley de Ingresos Yucatán 2026 · Decreto 140/2025'
