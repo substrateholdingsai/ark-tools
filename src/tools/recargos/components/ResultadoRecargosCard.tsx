@@ -76,7 +76,8 @@ export function ResultadoRecargosCard({
                   minimumFractionDigits: 2,
                 })}
               </span>{' '}
-              · Nominal adeudado · Base
+              <span className="block text-xs text-muted">Nominal adeudado</span>
+              <span className="block text-xs text-muted">Base</span>
             </>
           }
         />
@@ -90,14 +91,13 @@ export function ResultadoRecargosCard({
                   minimumFractionDigits: 2,
                 })}
               </span>{' '}
-              · Base act:{' '}
-              <span>
-                $
+              <span className="block text-xs text-muted">
+                Base act: $
                 {resultado.impuestoActualizado.toLocaleString('es-MX', {
                   minimumFractionDigits: 2,
                 })}
-              </span>{' '}
-              · Art. 17-A
+              </span>
+              <span className="block text-xs text-muted">Art. 17-A</span>
             </>
           }
         />
@@ -111,7 +111,10 @@ export function ResultadoRecargosCard({
                   minimumFractionDigits: 2,
                 })}
               </span>{' '}
-              · {resultado.tasaRecargosTotal}% ({resultado.mesesMora} meses) · Art. 21 CFF
+              <span className="block text-xs text-muted">
+                {resultado.tasaRecargosTotal}% ({resultado.mesesMora} meses)
+              </span>
+              <span className="block text-xs text-muted">Art. 21 CFF</span>
             </>
           }
         />
@@ -123,11 +126,11 @@ export function ResultadoRecargosCard({
           <ArrowRight size={14} />
         </Button>
         <div className="flex gap-2">
-          <Button onClick={handleDescargarCSV}>
+          <Button onClick={handleDescargarCSV} title="Descargar archivo CSV compatible con Excel">
             <FileSpreadsheet size={15} />
             Excel CSV
           </Button>
-          <Button onClick={handleCopyWhatsApp}>
+          <Button onClick={handleCopyWhatsApp} title="Copiar resumen para WhatsApp">
             {copied ? (
               <>
                 <Check size={15} />

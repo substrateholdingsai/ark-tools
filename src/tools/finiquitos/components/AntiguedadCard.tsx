@@ -39,9 +39,6 @@ export function AntiguedadCard({ resultado }: Props) {
       <p className="mt-1 font-sans text-sm text-muted">
         Base para vacaciones (Art. 76), aguinaldo (Art. 87) y prima de antigüedad (Art. 162).
       </p>
-      <span className="mt-2 inline-flex font-sans text-xs font-medium text-muted">
-        Art. 162 LFT
-      </span>
       <div className="mt-4 grid grid-cols-3 gap-3">
         <DataTile label="Años" value={<span className="text-2xl font-bold">{partes.anios}</span>} />
         <DataTile
@@ -60,19 +57,59 @@ export function AntiguedadCard({ resultado }: Props) {
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <DataTile
           label="Año de Servicio en Curso"
-          value={`${anioServicio} ${anioServicio === 1 ? 'año' : 'años'} · ${aniosCompletos === 0 ? 'Primer año de servicio.' : `${aniosCompletos} ${aniosCompletos === 1 ? 'aniversario cumplido' : 'aniversarios cumplidos'}.`} `}
+          value={
+            <>
+              <span>
+                {anioServicio} {anioServicio === 1 ? 'año' : 'años'}
+              </span>
+              <span className="mt-1 block text-xs text-muted">
+                {aniosCompletos === 0
+                  ? 'Primer año de servicio.'
+                  : `${aniosCompletos} ${
+                      aniosCompletos === 1 ? 'aniversario cumplido' : 'aniversarios cumplidos'
+                    }.`}
+              </span>
+              <span className="block text-xs text-muted">Art. 76 LFT</span>
+            </>
+          }
         />
         <DataTile
           label="Días de Vacaciones por Ley"
-          value={`${tablaVacaciones} días/año · Tabla vigente Vacaciones Dignas 2023. · Art. 76 LFT`}
+          value={
+            <>
+              <span>{tablaVacaciones} días/año</span>
+              <span className="mt-1 block text-xs text-muted">
+                Tabla vigente Vacaciones Dignas 2023.
+              </span>
+              <span className="block text-xs text-muted">Art. 76 LFT</span>
+            </>
+          }
         />
         <DataTile
           label="Días en Año de Servicio"
-          value={`${diasTrabajadosAnio} días · Base para vacaciones y aguinaldo proporcional. · Arts. 79 y 87 LFT`}
+          value={
+            <>
+              <span>{diasTrabajadosAnio} días</span>
+              <span className="mt-1 block text-xs text-muted">
+                Base para vacaciones y aguinaldo proporcional.
+              </span>
+              <span className="block text-xs text-muted">Arts. 79 y 87 LFT</span>
+            </>
+          }
         />
         <DataTile
           label="Salario Tope (Art. 486)"
-          value={`$${salarioTope.toFixed(2)} /día · ${estaTopado ? 'El salario real excede el tope legal. Prima de antigüedad calculada sobre el tope.' : 'El salario real está por debajo del tope. Se usa el salario real.'}`}
+          value={
+            <>
+              <span>${salarioTope.toFixed(2)} /día</span>
+              <span className="mt-1 block text-xs text-muted">
+                {estaTopado
+                  ? 'El salario real excede el tope legal. Prima de antigüedad calculada sobre el tope.'
+                  : 'El salario real está por debajo del tope. Se usa el salario real.'}
+              </span>
+              <span className="block text-xs text-muted">Art. 486 LFT</span>
+            </>
+          }
         />
       </div>
       <div className="mt-4 rounded-md border border-ds-hairline bg-ds-canvas p-4 font-sans text-xs leading-normal text-muted">

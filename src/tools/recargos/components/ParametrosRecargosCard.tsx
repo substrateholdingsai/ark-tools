@@ -146,11 +146,6 @@ export function ParametrosRecargosCard({ entrada, onChange, brand = currentBrand
             </span>
           }
           help="Día en que se liquida o liquidará el adeudo tributario."
-          error={
-            errorFechas
-              ? 'La fecha de pago no puede ser anterior a la fecha de vencimiento del adeudo.'
-              : undefined
-          }
         >
           <input
             id="fechaPago"
@@ -200,8 +195,10 @@ export function ParametrosRecargosCard({ entrada, onChange, brand = currentBrand
           <div className="font-sans text-sm font-semibold text-ink">
             {esEstatal
               ? `${RECARGOS_YUCATAN_2026.tasaMensualPct}% mensual`
-              : `${TASA_RECARGOS_MORA_PCT}% mensual`}{' '}
-            · {esEstatal ? 'Decreto 140/2025' : 'LIF Art. 8 / CFF Art. 21'}
+              : `${TASA_RECARGOS_MORA_PCT}% mensual`}
+            <span className="ml-2">
+              {esEstatal ? 'Decreto 140/2025' : 'LIF Art. 8 / CFF Art. 21'}
+            </span>
           </div>
         </div>
         <span className="text-right font-sans text-xs text-muted">

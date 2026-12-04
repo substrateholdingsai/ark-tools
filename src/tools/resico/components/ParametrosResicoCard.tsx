@@ -99,8 +99,10 @@ export function ParametrosResicoCard({
             label="Ingresos Cobrados del Mes (sin IVA) *"
             help={
               <>
-                CFDI cobrados · Base gravable directa para la tarifa mensual del 1% al 2.5% (Art.
-                113-E LISR).
+                <span>CFDI cobrados</span>
+                <span className="block">
+                  Base gravable directa para la tarifa mensual del 1% al 2.5% (Art. 113-E LISR).
+                </span>
               </>
             }
           >
@@ -165,7 +167,13 @@ export function ParametrosResicoCard({
               <Field
                 htmlFor="resico-facturado-pm"
                 label="Monto facturado a Personas Morales en el mes:"
-                help={`Retención calculada (1.25%): $${((entradaPF.ingresosFacturadosPM || 0) * 0.0125).toFixed(2)} MXN`}
+                help={
+                  <>
+                    <span>Retención calculada (1.25%): $</span>
+                    {((entradaPF.ingresosFacturadosPM || 0) * 0.0125).toFixed(2)}
+                    <span> MXN</span>
+                  </>
+                }
               >
                 <MoneyInput
                   id="resico-facturado-pm"

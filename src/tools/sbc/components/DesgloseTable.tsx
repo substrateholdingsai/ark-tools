@@ -11,15 +11,40 @@ interface DesgloseTableProps {
 export function DesgloseTable({ parametros, resultado }: DesgloseTableProps) {
   const { desglose, factor } = resultado;
   return (
-    <Card title="Desglose del factor" data-testid="desglose-sbc">
+    <Card data-testid="desglose-sbc">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="font-sans text-base font-semibold text-ink">Desglose del factor</h3>
+        <span className="font-sans text-xs text-muted">LSS Art. 27</span>
+      </div>
       <div className="space-y-1">
-        <SummaryRow label="Base" value={`+${formatearFactor(1)}`} className="border-t-0" />
         <SummaryRow
-          label={`Vacaciones · ${parametros.diasVacaciones}d × ${parametros.primaVacacional}% ÷ 365`}
+          label={
+            <>
+              <span className="block">Base</span>
+              <span className="block text-xs text-muted">Salario diario</span>
+            </>
+          }
+          value={`+${formatearFactor(1)}`}
+          className="border-t-0"
+        />
+        <SummaryRow
+          label={
+            <>
+              <span className="block">Vacaciones</span>
+              <span className="block text-xs text-muted">
+                {parametros.diasVacaciones}d × {parametros.primaVacacional}% ÷ 365
+              </span>
+            </>
+          }
           value={`+${formatearFactor(desglose.aporteVacaciones)}`}
         />
         <SummaryRow
-          label={`Aguinaldo · ${parametros.diasAguinaldo}d ÷ 365`}
+          label={
+            <>
+              <span className="block">Aguinaldo</span>
+              <span className="block text-xs text-muted">{parametros.diasAguinaldo}d ÷ 365</span>
+            </>
+          }
           value={`+${formatearFactor(desglose.aporteAguinaldo)}`}
         />
         <SummaryRow label="Factor de integración" value={formatearFactor(factor)} />

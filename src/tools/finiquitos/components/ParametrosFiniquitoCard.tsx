@@ -203,7 +203,12 @@ export function ParametrosFiniquitoCard({
               actualizar('incluirPrimaAntiguedad', e.target.checked);
             }}
             label="Prima de Antigüedad"
-            help="Art. 162 LFT · 12 días por año trabajado con tope de 2× SMG."
+            help={
+              <>
+                <span>Art. 162 LFT</span>
+                <span className="block">12 días por año trabajado con tope de 2× SMG.</span>
+              </>
+            }
           />
           {esLiquidacion && (
             <>
@@ -212,14 +217,24 @@ export function ParametrosFiniquitoCard({
                 checked={entrada.incluirIndem90Dias}
                 onChange={(e) => actualizar('incluirIndem90Dias', e.target.checked)}
                 label="Indemnización Constitucional (90 días)"
-                help="Art. 50 Fracc. III LFT · Indemnización por despido injustificado."
+                help={
+                  <>
+                    <span>Art. 50 Fracc. III LFT</span>
+                    <span className="block">Indemnización por despido injustificado.</span>
+                  </>
+                }
               />
               <Checkbox
                 id="dias-20"
                 checked={entrada.incluir20DiasAnio}
                 onChange={(e) => actualizar('incluir20DiasAnio', e.target.checked)}
                 label="20 días por año"
-                help="Art. 50 Fracc. II LFT · Aplica en negativa de reinstalación patronal."
+                help={
+                  <>
+                    <span>Art. 50 Fracc. II LFT</span>
+                    <span className="block">Aplica en negativa de reinstalación patronal.</span>
+                  </>
+                }
               />
             </>
           )}

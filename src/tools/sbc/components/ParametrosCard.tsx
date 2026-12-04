@@ -24,7 +24,11 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
   const presetAnios = [1, 2, 3, 4, 5, 6, 10, 11, 15, 20, 25, 30, 31];
 
   return (
-    <Card title="Parámetros del colaborador">
+    <Card>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-sans text-base font-semibold text-ink">Parámetros del colaborador</h3>
+        <span className="font-sans text-xs text-muted">Ajusta y ve el impacto</span>
+      </div>
       <div className="space-y-6">
         <Field
           htmlFor="zona-general"
@@ -56,10 +60,19 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
           </div>
         </Field>
 
-        <Field htmlFor="salario-diario" label="Salario diario">
+        <Field
+          htmlFor="salario-diario"
+          label={
+            <span className="flex items-center justify-between gap-3">
+              <span>Salario diario</span>
+              <span className="text-xs text-muted">BASE COTIZACIÓN</span>
+            </span>
+          }
+        >
           <MoneyInput
             id="salario-diario"
             type="number"
+            currency="MXN / DÍA"
             value={parametros.salarioDiario}
             onChange={(e) => onChange('salarioDiario', Math.max(0, Number(e.target.value) || 0))}
           />
@@ -98,7 +111,6 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
                 min={1}
                 max={35}
                 data-testid="anios-antiguedad"
-                aria-label="Años de antigüedad"
                 value={anios}
                 onChange={(e) =>
                   onChange(
@@ -120,7 +132,15 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
           </div>
 
           <div className="mt-4">
-            <Field htmlFor="dias-vacaciones" label="Días de vacaciones">
+            <Field
+              htmlFor="dias-vacaciones"
+              label={
+                <span className="flex items-center justify-between gap-3">
+                  <span>Días de vacaciones</span>
+                  <span>{parametros.diasVacaciones}</span>
+                </span>
+              }
+            >
               <input
                 id="dias-vacaciones"
                 type="range"

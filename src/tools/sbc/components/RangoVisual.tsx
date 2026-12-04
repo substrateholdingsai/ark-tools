@@ -12,7 +12,13 @@ export function RangoVisual({ resultado }: RangoVisualProps) {
   const porcentajeMinimo = (salarioMinimoAplicado / CONSTANTES_IMSS.topePesos) * 100;
 
   return (
-    <Card title="Posición en el rango IMSS">
+    <Card>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-sans text-base font-semibold text-ink">Posición en el rango IMSS</h3>
+        <span className="font-sans text-xs text-muted">
+          {porcentajeDelTope.toFixed(1)}% del tope
+        </span>
+      </div>
       <div className="mb-2 flex flex-wrap justify-between gap-2 font-sans text-xs text-muted">
         <span>Mín zona {formatearMXN(salarioMinimoAplicado)}</span>
         <span>25 UMA {formatearMXN(CONSTANTES_IMSS.topePesos)}</span>

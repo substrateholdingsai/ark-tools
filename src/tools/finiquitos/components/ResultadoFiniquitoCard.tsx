@@ -88,23 +88,50 @@ export function ResultadoFiniquitoCard({ entrada, resultado }: Props) {
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DataTile label="Aguinaldo" value={`$${money(resultado.importeAguinaldo)}`} />
+        <DataTile
+          label="Aguinaldo"
+          value={
+            <>
+              <span>${money(resultado.importeAguinaldo)}</span>
+              <span className="mt-1 block text-xs text-muted">Art. 87 LFT</span>
+            </>
+          }
+        />
         <DataTile
           label="Vacaciones + Prima"
-          value={`$${money(resultado.importeVacaciones + resultado.importePrimaVacacional)}`}
+          value={
+            <>
+              <span>${money(resultado.importeVacaciones + resultado.importePrimaVacacional)}</span>
+              <span className="mt-1 block text-xs text-muted">Arts. 76, 80 LFT</span>
+            </>
+          }
         />
         <DataTile
           label="Prima Antigüedad"
           value={
-            entrada.incluirPrimaAntiguedad ? `$${money(resultado.importePrimaAntiguedad)}` : '—'
+            <>
+              <span>
+                {entrada.incluirPrimaAntiguedad
+                  ? `$${money(resultado.importePrimaAntiguedad)}`
+                  : '—'}
+              </span>
+              <span className="mt-1 block text-xs text-muted">Art. 162 LFT</span>
+            </>
           }
         />
         <DataTile
           label={esLiquidacion ? 'Indemnización 90d' : 'Indemnizaciones'}
           value={
-            esLiquidacion && entrada.incluirIndem90Dias
-              ? `$${money(resultado.importeIndem90)}`
-              : 'N/A'
+            <>
+              <span>
+                {esLiquidacion && entrada.incluirIndem90Dias
+                  ? `$${money(resultado.importeIndem90)}`
+                  : 'N/A'}
+              </span>
+              <span className="mt-1 block text-xs text-muted">
+                {esLiquidacion ? 'Art. 50 LFT' : 'Finiquito'}
+              </span>
+            </>
           }
         />
       </div>
@@ -144,6 +171,7 @@ export function ResultadoFiniquitoCard({ entrada, resultado }: Props) {
           <ShieldCheck size={14} />
           Cálculo fundamentado en LFT con reforma Vacaciones Dignas y tope de 2×SMG.
         </span>
+        <span className="hidden sm:inline">ARK SYSTEMS · SOVEREIGN COMPUTE</span>
       </div>
     </Card>
   );
