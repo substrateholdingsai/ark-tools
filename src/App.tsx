@@ -148,11 +148,11 @@ export type ToolRoute = ToolId;
 export type NavFilter = 'dashboard' | 'fiscal' | 'sat' | 'cobros' | 'compliance' | 'dof';
 
 const navItems: NavItem[] = [
-  { id: 'dashboard', label: 'TODAS' },
-  { id: 'fiscal', label: 'FISCAL' },
+  { id: 'dashboard', label: 'Todas' },
+  { id: 'fiscal', label: 'Fiscal' },
   { id: 'sat', label: 'SAT' },
-  { id: 'cobros', label: 'COBROS' },
-  { id: 'compliance', label: 'COMPLIANCE' },
+  { id: 'cobros', label: 'Cobros' },
+  { id: 'compliance', label: 'Compliance' },
   { id: 'dof', label: 'DOF' },
 ];
 

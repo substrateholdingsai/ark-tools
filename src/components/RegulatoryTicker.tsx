@@ -10,6 +10,7 @@ import { ShieldCheck, ExternalLink, X, Radio, Sparkles, ChevronRight, Info } fro
 import type { ToolId } from '@/App';
 import { CATALOGO_2026, VALORES_POR_ID } from '@/data/valores-vigentes/catalogo';
 import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
+import { Button, Chip } from './ds';
 
 export interface RegulatoryEventItem {
   id: string;
@@ -232,18 +233,16 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
   };
 
   const renderBadge = (variant: 'emerald' | 'gold' | 'blue' | 'rose', text: string) => {
-    let classes = 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
-    if (variant === 'gold') classes = 'bg-amber-950/80 text-amber-300 border-amber-700/60';
-    if (variant === 'blue') classes = 'bg-blue-950/80 text-blue-300 border-blue-700/60';
-    if (variant === 'rose') classes = 'bg-rose-950/80 text-rose-300 border-rose-700/60';
+    const classes =
+      variant === 'rose'
+        ? 'text-ds-error'
+        : variant === 'gold'
+          ? 'text-ds-warning'
+          : variant === 'blue'
+            ? 'text-ds-primary'
+            : 'text-ds-success';
 
-    return (
-      <span
-        className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${classes}`}
-      >
-        {text}
-      </span>
-    );
+    return <Chip className={classes}>{text}</Chip>;
   };
 
   const renderItemsList = (isClone: boolean) => (
@@ -262,13 +261,11 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
             key={`${isClone ? 'clone' : 'orig'}-live-${ev.id}`}
             type="button"
             onClick={() => handleOpenEvent(ev)}
-            className="text-slate-300 group flex cursor-pointer items-center gap-2.5 text-left transition-colors hover:text-white"
+            className="group flex cursor-pointer items-center gap-2.5 text-left font-sans text-sm text-muted transition-colors hover:text-ink"
           >
             {renderBadge(badgeVar, `SENTINELA ${ev.channel.toUpperCase()}`)}
-            <span className="font-mono text-[11px] uppercase tracking-wide group-hover:underline">
-              {ev.title}
-            </span>
-            <span className="text-slate-600 font-mono text-[10px]">●</span>
+            <span className="text-xs group-hover:underline">{ev.title}</span>
+            <span className="text-xs text-muted">●</span>
           </button>
         );
       })}
@@ -279,13 +276,13 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
           key={`${isClone ? 'clone' : 'orig'}-g-${g.id}`}
           type="button"
           onClick={() => handleOpenGuarantee(g)}
-          className="text-slate-300 group flex cursor-pointer items-center gap-2.5 text-left transition-colors hover:text-white"
+          className="group flex cursor-pointer items-center gap-2.5 text-left font-sans text-sm text-muted transition-colors hover:text-ink"
         >
           {renderBadge(g.badgeVariant, g.badgeText)}
-          <span className="text-slate-200 font-mono text-[11px] uppercase tracking-wide transition-colors group-hover:text-gold-light">
-            <span className="text-slate-400 font-semibold">{g.label}:</span> {g.headline}
+          <span className="text-xs transition-colors group-hover:text-ds-primary">
+            <span className="font-semibold text-muted">{g.label}:</span> {g.headline}
           </span>
-          <span className="text-slate-600 font-mono text-[10px]">●</span>
+          <span className="text-xs text-muted">●</span>
         </button>
       ))}
     </div>
@@ -294,21 +291,21 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
   return (
     <>
       <div
-        className={`border-navy-800/80 text-slate-300 relative z-40 flex h-7 w-full select-none items-center overflow-hidden border-b bg-[#070b16] ${className}`}
+        className={`relative z-40 flex h-8 w-full select-none items-center overflow-hidden border-b border-ds-hairline bg-surface text-muted ${className}`}
         role="region"
         aria-label="Cinta de inteligencia regulatoria en vivo DOF y SAT"
       >
         {/* Pin izquierdo: Radar DOF / SAT en vivo con pulso LED */}
-        <div className="border-slate-800 z-10 flex h-full shrink-0 items-center gap-2 border-r bg-[#070b16] px-3.5 shadow-[4px_0_12px_rgba(0,0,0,0.5)]">
+        <div className="z-10 flex h-full shrink-0 items-center gap-2 border-r border-ds-hairline bg-surface px-3.5">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ds-success opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-ds-success" />
           </span>
-          <div className="flex items-center gap-1.5 font-orbitron text-[9.5px] font-black uppercase tracking-[0.14em] text-emerald-400">
-            <Radio size={11} className="animate-pulse text-emerald-400" />
+          <div className="flex items-center gap-1.5 font-sans text-xs font-semibold text-ds-success">
+            <Radio size={11} className="animate-pulse text-ds-success" />
             <span>RADAR REGTECH</span>
           </div>
-          <span className="border-slate-700/80 text-slate-400 hidden border-l pl-2 font-mono text-[9px] uppercase tracking-widest md:inline">
+          <span className="hidden border-l border-ds-hairline pl-2 font-sans text-xs text-muted md:inline">
             DOF · SAT EN VIVO
           </span>
         </div>
@@ -322,10 +319,10 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
         </div>
 
         {/* Pin derecho: Conteo de herramientas blindadas */}
-        <div className="border-slate-800 text-slate-300 z-10 hidden h-full shrink-0 items-center gap-1.5 border-l bg-[#070b16] px-3 font-mono text-[9.5px] tracking-wider shadow-[-4px_0_12px_rgba(0,0,0,0.5)] lg:flex">
-          <ShieldCheck size={12} className="text-emerald-400" />
-          <span className="font-bold text-emerald-400">{TOTAL_HERRAMIENTAS}</span>
-          <span className="text-slate-400 uppercase">HERRAMIENTAS EN SUITE</span>
+        <div className="z-10 hidden h-full shrink-0 items-center gap-1.5 border-l border-ds-hairline bg-surface px-3 font-sans text-xs text-muted lg:flex">
+          <ShieldCheck size={12} className="text-ds-success" />
+          <span className="font-semibold text-ds-success">{TOTAL_HERRAMIENTAS}</span>
+          <span>HERRAMIENTAS EN SUITE</span>
         </div>
       </div>
 
@@ -334,31 +331,27 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
         <div
           role="dialog"
           aria-modal="true"
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-navy-dark/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl border border-gold/40 bg-surface p-6 text-ink shadow-2xl"
+            className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg space-y-4 overflow-y-auto rounded-lg border border-ds-hairline bg-surface p-5 text-ink"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Cabecera del Modal */}
             <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 shadow-sm">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ds-canvas text-ds-success">
                   <ShieldCheck size={20} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-orbitron text-[10px] font-bold uppercase tracking-widest text-navy">
+                    <span className="font-sans text-xs font-semibold text-muted">
                       {selectedItem.source}
                     </span>
-                    {selectedItem.severity && (
-                      <span className="bg-slate-100 text-slate-700 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase">
-                        {selectedItem.severity}
-                      </span>
-                    )}
+                    {selectedItem.severity && <Chip>{selectedItem.severity}</Chip>}
                   </div>
-                  <h3 className="mt-0.5 font-playfair text-[18px] font-black leading-tight text-ink">
+                  <h3 className="mt-0.5 font-sans text-base font-semibold leading-snug text-ink">
                     {selectedItem.title}
                   </h3>
                 </div>
@@ -368,19 +361,19 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Cerrar ventana de alerta regulatoria"
-                className="rounded-lg p-1.5 text-muted transition-colors hover:bg-cream/40 hover:text-ink"
+                className="rounded-md p-2 text-muted transition-colors hover:bg-ds-canvas hover:text-ink"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Contenido */}
-            <div className="space-y-3 font-inter text-[13px] leading-relaxed text-muted">
+            <div className="space-y-3 font-sans text-sm leading-normal text-muted">
               <p className="font-medium text-ink">{selectedItem.summary}</p>
 
               {selectedItem.lawsAffected && selectedItem.lawsAffected.length > 0 && (
-                <div className="space-y-1 rounded-xl border border-navy/15 bg-navy/5 p-3">
-                  <span className="flex items-center gap-1.5 font-orbitron text-[10px] font-bold uppercase tracking-wider text-navy">
+                <div className="space-y-1 rounded-md border border-ds-hairline bg-ds-canvas p-3">
+                  <span className="flex items-center gap-1.5 font-sans text-xs font-semibold text-ink">
                     <Info size={12} />
                     Fundamento Jurídico / Leyes Afectadas:
                   </span>
@@ -388,7 +381,7 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
                     {selectedItem.lawsAffected.map((law, idx) => (
                       <span
                         key={idx}
-                        className="rounded-md border border-navy/20 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-navy"
+                        className="rounded-md border border-ds-hairline bg-surface px-2 py-1 font-sans text-xs font-medium text-ink"
                       >
                         {law}
                       </span>
@@ -398,17 +391,17 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
               )}
 
               {selectedItem.actionRequired && (
-                <div className="space-y-1 rounded-xl border border-gold/30 bg-gold/5 p-3">
-                  <span className="flex items-center gap-1.5 font-orbitron text-[10px] font-bold uppercase tracking-wider text-amber-900">
-                    <Sparkles size={12} className="text-amber-600" />
+                <div className="space-y-1 rounded-md border border-ds-warning bg-ds-canvas p-3">
+                  <span className="flex items-center gap-1.5 font-sans text-xs font-semibold text-ds-warning">
+                    <Sparkles size={12} />
                     Acción o Cobertura en la Suite:
                   </span>
-                  <p className="text-[12.5px] text-amber-950">{selectedItem.actionRequired}</p>
+                  <p className="text-sm text-ink">{selectedItem.actionRequired}</p>
                 </div>
               )}
 
               {selectedItem.date && (
-                <div className="text-right font-mono text-[11px] text-muted">
+                <div className="text-right font-sans text-xs text-muted">
                   Vigencia / Registro: {selectedItem.date}
                 </div>
               )}
@@ -421,7 +414,7 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
                   href={selectedItem.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ds-primary hover:underline"
                 >
                   <span>Consultar DOF / Fuente Oficial</span>
                   <ExternalLink size={13} />
@@ -432,27 +425,20 @@ export function RegulatoryTicker({ onSelectTool, className = '' }: RegulatoryTic
 
               <div className="flex items-center gap-2">
                 {selectedItem.toolId && onSelectTool && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
                     onClick={() => {
                       const tId = selectedItem.toolId!;
                       setSelectedItem(null);
                       onSelectTool(tId);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-navy px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-navy-dark"
                   >
                     <span>Abrir Herramienta</span>
                     <ChevronRight size={14} />
-                  </button>
+                  </Button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedItem(null)}
-                  className="rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-cream/40"
-                >
-                  Cerrar
-                </button>
+                <Button onClick={() => setSelectedItem(null)}>Cerrar</Button>
               </div>
             </div>
           </div>

@@ -24,6 +24,7 @@ import { cn } from '@/lib/cn';
 import { BrandLogo } from './brand';
 import { currentBrand } from '@/config/brand';
 import { TeamModal } from './team/TeamModal';
+import { Button, Chip } from './ds';
 
 export interface NavItem {
   id: string;
@@ -43,11 +44,11 @@ interface HeaderProps {
 }
 
 const defaultNavItems: NavItem[] = [
-  { id: 'todas', label: 'HERRAMIENTAS' },
-  { id: 'fiscal', label: 'FISCAL' },
+  { id: 'todas', label: 'Herramientas' },
+  { id: 'fiscal', label: 'Fiscal' },
   { id: 'sat', label: 'SAT' },
-  { id: 'cobros', label: 'COBROS' },
-  { id: 'docs', label: 'DOCS' },
+  { id: 'cobros', label: 'Cobros' },
+  { id: 'docs', label: 'Docs' },
 ];
 
 export function Header({
@@ -158,10 +159,7 @@ export function Header({
 
   return (
     <header
-      className={cn(
-        'sticky top-0 z-50 border-b border-line bg-white/80 backdrop-blur-xl',
-        className
-      )}
+      className={cn('sticky top-0 z-50 border-b border-ds-hairline bg-surface', className)}
       style={{ paddingTop: 'var(--safe-area-inset-top)' }}
     >
       <div className="mx-auto flex min-h-[64px] max-w-[1280px] items-center justify-between gap-2 px-4 md:min-h-[68px] md:gap-4 md:px-10 2xl:max-w-[1536px]">
@@ -186,7 +184,7 @@ export function Header({
         {/* Nav (desktop) */}
         <nav
           aria-label="Categorías de herramientas"
-          className="hidden items-center gap-3 text-[11px] font-semibold tracking-[0.14em] text-muted 2xl:flex"
+          className="hidden items-center gap-3 font-sans text-sm font-medium text-muted 2xl:flex"
         >
           {navItems.map((item) => (
             <button
@@ -194,8 +192,8 @@ export function Header({
               type="button"
               onClick={() => onNavigate?.(item.id)}
               className={cn(
-                'rounded-sm transition hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold',
-                activeTool === item.id && 'text-navy'
+                'min-h-10 rounded-md px-2 transition hover:bg-ds-canvas hover:text-ink',
+                activeTool === item.id && 'text-ds-primary'
               )}
               aria-pressed={activeTool === item.id}
             >
@@ -208,19 +206,17 @@ export function Header({
               <button
                 type="button"
                 onClick={() => onNavigate?.('back')}
-                className="inline-flex items-center gap-1 rounded-sm text-navy hover:text-gold-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="inline-flex min-h-10 items-center gap-1 rounded-md px-2 text-ds-primary hover:bg-ds-primary-tint"
               >
                 <ArrowLeft size={13} />
                 Catálogo
               </button>
-              <span className="max-w-[160px] truncate text-navy" title={currentToolLabel}>
+              <span className="max-w-[160px] truncate text-ink" title={currentToolLabel}>
                 {currentToolLabel}
               </span>
             </>
           ) : (
-            <span className="rounded-full border border-navy/15 bg-navy/5 px-3 py-1 text-[10px] font-bold tracking-wider text-navy">
-              TABLAS 2026
-            </span>
+            <Chip>TABLAS 2026</Chip>
           )}
         </nav>
 
@@ -232,7 +228,7 @@ export function Header({
             aria-label={navOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
             aria-expanded={navOpen}
             aria-controls="header-mobile-nav"
-            className="rounded-lg border border-line p-2 text-navy 2xl:hidden"
+            className="min-h-10 rounded-md border border-ds-border-input p-2 text-ink 2xl:hidden"
           >
             {navOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -240,38 +236,30 @@ export function Header({
             href={currentBrand.whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-100/70 xl:inline-flex"
+            className="hidden min-h-10 items-center gap-1.5 rounded-md border border-ds-hairline bg-surface px-3 py-2 font-sans text-sm font-medium text-ds-success transition hover:bg-ds-canvas xl:inline-flex"
             title={`Soporte y atención directa por WhatsApp (${currentBrand.supportPhone})`}
           >
-            <MessageSquare size={13} className="text-emerald-600" />
+            <MessageSquare size={13} />
             <span>Soporte</span>
           </a>
 
           <SignedOut>
             <div className="flex items-center gap-1.5">
-              <div className="hidden items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-1 text-[10px] font-bold text-muted sm:flex">
+              <Chip className="hidden sm:inline-flex">
                 <Crown className="h-3 w-3 text-muted" />
                 <span>GRATIS</span>
-              </div>
-              <button
-                onClick={() => onOpenAuthModal?.()}
-                className="rounded-full bg-navy px-4 py-1.5 font-orbitron text-[11px] font-semibold tracking-wider text-white shadow-sm transition hover:bg-navy-dark"
-              >
+              </Chip>
+              <Button variant="primary" onClick={() => onOpenAuthModal?.()}>
                 ACCESO DESPACHOS
-              </button>
+              </Button>
             </div>
           </SignedOut>
 
           <SignedIn>
             <div className="flex items-center gap-1.5 sm:gap-3">
               {/* Plan Badge Pro/Gratis */}
-              <div
-                className={cn(
-                  'hidden items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold xl:flex',
-                  billingStatus?.isPro
-                    ? 'border border-gold/40 bg-gold/10 text-navy'
-                    : 'border border-line bg-surface-2 text-muted'
-                )}
+              <Chip
+                className="hidden xl:inline-flex"
                 title={
                   billingStatus?.isPro && billingStatus?.currentPeriodEnd
                     ? `Renueva/caduca: ${billingStatus.currentPeriodEnd}`
@@ -284,19 +272,19 @@ export function Header({
                   className={cn('h-3 w-3', billingStatus?.isPro ? 'text-gold-dark' : 'text-muted')}
                 />
                 <span>{billingStatus?.isPro ? 'PRO' : 'GRATIS'}</span>
-              </div>
+              </Chip>
               {/* D1 Cloud Status */}
-              <div className="hidden items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-800 xl:flex">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              <Chip className="hidden text-ds-success xl:inline-flex">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ds-success" />
                 <span>D1 Nube Activa</span>
-              </div>
+              </Chip>
 
               {/* Selector Multi-Tenant (Despacho / Empresa) */}
               <div className="relative" ref={orgRef}>
                 <button
                   type="button"
                   onClick={() => setOrgOpen(!orgOpen)}
-                  className="flex max-w-[110px] items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2 py-1.5 text-[11px] font-semibold text-navy transition hover:bg-cream/40 sm:max-w-[200px] sm:gap-2 sm:px-3 sm:text-[12px]"
+                  className="flex min-h-10 max-w-[110px] items-center gap-1.5 rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm font-medium text-ink transition hover:bg-ds-canvas sm:max-w-[200px] sm:gap-2"
                   title="Cambiar de despacho o crear nuevo"
                   aria-label="Cambiar de despacho o crear nuevo"
                   aria-expanded={orgOpen}
@@ -310,16 +298,16 @@ export function Header({
                 </button>
 
                 {orgOpen && (
-                  <div className="fixed inset-x-4 top-[64px] z-50 mt-2 rounded-xl border border-line bg-white p-2 shadow-dome sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:w-64">
+                  <div className="fixed inset-x-4 top-[64px] z-50 mt-2 rounded-lg border border-ds-hairline bg-surface p-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:w-64">
                     {actionError && (
                       <p
                         role="alert"
-                        className="mb-2 rounded-lg bg-rose-50 p-2 text-[11px] text-rose-700"
+                        className="mb-2 rounded-md bg-ds-canvas p-2 text-xs text-ds-error"
                       >
                         {actionError}
                       </p>
                     )}
-                    <div className="mb-1 border-b border-line/60 px-3 py-1.5 font-orbitron text-[10px] font-bold uppercase tracking-wider text-muted">
+                    <div className="mb-1 border-b border-ds-hairline px-3 py-1.5 font-sans text-xs font-medium text-muted">
                       Espacio de Trabajo / Despacho
                     </div>
 
@@ -335,14 +323,14 @@ export function Header({
                               setOrgOpen(false);
                             }}
                             className={cn(
-                              'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[12px] transition',
+                              'flex min-h-10 w-full items-center justify-between rounded-md px-3 py-2 text-left font-sans text-sm transition',
                               isCurrent
-                                ? 'bg-navy/5 font-bold text-navy'
-                                : 'text-ink hover:bg-surface-2'
+                                ? 'bg-ds-primary-tint font-semibold text-ds-primary'
+                                : 'text-ink hover:bg-ds-canvas'
                             )}
                           >
                             <span className="truncate">{t.name}</span>
-                            {isCurrent && <Check size={14} className="shrink-0 text-gold-dark" />}
+                            {isCurrent && <Check size={14} className="shrink-0 text-ds-primary" />}
                           </button>
                         );
                       })}
@@ -355,7 +343,7 @@ export function Header({
                           setOrgOpen(false);
                           setTeamModalOpen(true);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold text-navy transition hover:bg-cream/40"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 font-sans text-sm font-medium text-ink transition hover:bg-ds-canvas"
                       >
                         <Users size={14} className="text-gold-dark" />
                         <span>Equipo y Colaboradores</span>
@@ -365,7 +353,7 @@ export function Header({
                         <button
                           type="button"
                           onClick={() => setIsCreatingTenant(true)}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold text-navy transition hover:bg-cream/40"
+                          className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 font-sans text-sm font-medium text-ink transition hover:bg-ds-canvas"
                         >
                           <Plus size={14} className="text-gold-dark" />
                           <span>Crear Nuevo Despacho</span>
@@ -378,19 +366,19 @@ export function Header({
                             placeholder="Nombre del despacho..."
                             value={newTenantName}
                             onChange={(e) => setNewTenantName(e.target.value)}
-                            className="w-full rounded-md border border-line bg-surface-2 px-2.5 py-1.5 text-[11px] outline-none focus:border-navy"
+                            className="h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 font-sans text-sm outline-none focus:border-ds-primary"
                           />
                           <div className="flex gap-1.5">
                             <button
                               type="submit"
-                              className="flex-1 rounded-md bg-navy px-2 py-1 text-[10px] font-bold text-white transition hover:bg-navy-dark"
+                              className="min-h-10 flex-1 rounded-md border border-ds-primary bg-ds-primary px-3 py-2 font-sans text-sm font-semibold text-white transition hover:bg-ds-primary-hover"
                             >
                               Guardar
                             </button>
                             <button
                               type="button"
                               onClick={() => setIsCreatingTenant(false)}
-                              className="rounded-md border border-line px-2 py-1 text-[10px] text-muted transition hover:bg-surface-2"
+                              className="min-h-10 rounded-md border border-ds-border-input px-3 py-2 font-sans text-sm text-muted transition hover:bg-ds-canvas"
                             >
                               Cancelar
                             </button>
@@ -410,10 +398,10 @@ export function Header({
                   type="button"
                   onClick={() => onNavigate?.('admin')}
                   className={cn(
-                    'flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold tracking-wide shadow-sm transition',
+                    'flex min-h-10 items-center gap-1.5 rounded-md border px-3 py-2 font-sans text-sm font-semibold transition',
                     activeTool === 'admin'
-                      ? 'border-gold bg-gold/20 text-navy'
-                      : 'border-gold/40 bg-gradient-to-r from-amber-50 to-white text-navy hover:border-gold hover:bg-amber-100/50'
+                      ? 'border-ds-primary bg-ds-primary-tint text-ds-primary'
+                      : 'border-ds-hairline bg-surface text-ink hover:bg-ds-canvas'
                   )}
                   title={
                     currentBrand.id === 'canaco_merida' ||
@@ -423,7 +411,7 @@ export function Header({
                   }
                 >
                   <Crown size={13} className="text-gold" />
-                  <span className="font-orbitron text-[10px] font-black tracking-wider">
+                  <span className="font-sans text-xs font-semibold">
                     {currentBrand.id === 'canaco_merida' ||
                     user?.email?.toLowerCase() === 'horus.i2d@gmail.com'
                       ? 'PADRÓN'
@@ -437,7 +425,7 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-navy font-orbitron text-[11px] font-bold text-gold shadow-sm transition hover:ring-2 hover:ring-gold/30"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-ds-primary bg-ds-primary font-sans text-sm font-semibold text-white transition hover:bg-ds-primary-hover"
                   title={user?.email || 'Perfil'}
                   aria-label="Abrir menú de usuario"
                   aria-expanded={userMenuOpen}
@@ -446,19 +434,19 @@ export function Header({
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-line bg-white p-2 shadow-dome">
-                    <div className="border-b border-line/60 px-3 py-2">
+                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-lg border border-ds-hairline bg-surface p-2">
+                    <div className="border-b border-ds-hairline px-3 py-2">
                       <div className="flex items-center justify-between gap-1">
-                        <div className="truncate text-[12px] font-bold text-ink">
+                        <div className="truncate text-sm font-semibold text-ink">
                           {user?.fullName || 'Contador'}
                         </div>
                         {platformRole === 'super_admin' && (
-                          <span className="py-0.2 rounded bg-gold/20 px-1 text-[9px] font-black text-navy">
+                          <span className="rounded bg-ds-primary-tint px-1 text-xs font-semibold text-ds-primary">
                             ADMIN
                           </span>
                         )}
                       </div>
-                      <div className="truncate text-[10px] text-muted">{user?.email}</div>
+                      <div className="truncate text-xs text-muted">{user?.email}</div>
                     </div>
 
                     <div className="space-y-0.5 pt-1">
@@ -469,7 +457,7 @@ export function Header({
                             setUserMenuOpen(false);
                             onNavigate?.('admin');
                           }}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[11px] font-bold text-navy transition hover:bg-amber-50"
+                          className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm font-medium text-ink transition hover:bg-ds-canvas"
                         >
                           <Crown size={13} className="text-gold" />
                           <span>Consola Super Admin</span>
@@ -482,7 +470,7 @@ export function Header({
                           setUserMenuOpen(false);
                           setTeamModalOpen(true);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-navy transition hover:bg-surface-2"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm font-medium text-ink transition hover:bg-ds-canvas"
                       >
                         <Users size={13} className="text-gold-dark" />
                         <span>Equipo del Despacho</span>
@@ -491,14 +479,14 @@ export function Header({
                       <button
                         type="button"
                         onClick={() => void handleSignOut()}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50"
+                        className="flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm font-medium text-ds-error transition hover:bg-ds-canvas"
                       >
                         <LogOut size={13} />
                         <span>Cerrar Sesión</span>
                       </button>
                     </div>
                     {actionError && (
-                      <p role="alert" className="px-3 pt-2 text-[11px] text-rose-700">
+                      <p role="alert" className="px-3 pt-2 text-xs text-ds-error">
                         {actionError}
                       </p>
                     )}
@@ -522,7 +510,7 @@ export function Header({
                 onNavigate?.('back');
                 setNavOpen(false);
               }}
-              className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1.5 text-[11px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="inline-flex min-h-10 items-center gap-1 rounded-md bg-ds-primary px-3 py-2 font-sans text-sm font-semibold text-white"
             >
               <ArrowLeft size={13} />
               Catálogo
@@ -537,10 +525,10 @@ export function Header({
                 setNavOpen(false);
               }}
               className={cn(
-                'rounded-full border px-3 py-1.5 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold',
+                'min-h-10 rounded-md border px-3 py-2 font-sans text-sm font-medium transition',
                 activeTool === item.id
-                  ? 'border-navy bg-navy/5 text-navy'
-                  : 'border-line bg-white text-muted'
+                  ? 'border-ds-primary bg-ds-primary-tint text-ds-primary'
+                  : 'border-ds-border-input bg-surface text-muted'
               )}
               aria-pressed={activeTool === item.id}
             >
