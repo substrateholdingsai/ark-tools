@@ -1,14 +1,8 @@
-import { Copy, Check, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
-import {
-  GlassButton,
-  LiquidGlassDome,
-  BadgeGold,
-  GoldDivider,
-  TextMagnified,
-} from '@/components/ui';
-import { formatearFactor, formatearMXN, generarResumenTexto } from '../lib/calcularSBC';
+import { AlertTriangle, Check, CheckCircle2, Copy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Button, Card, SummaryRow, TotalBlock, Chip } from '@/components/ds';
 import { CONSTANTES_IMSS } from '../data/uma';
+import { formatearFactor, formatearMXN, generarResumenTexto } from '../lib/calcularSBC';
 import type { ParametrosSBC, ResultadoSBC as ResultadoSBCType } from '../types';
 
 interface ResultadoSBCProps {
@@ -20,11 +14,12 @@ export function ResultadoSBC({ parametros, resultado }: ResultadoSBCProps) {
   const [copiado, setCopiado] = useState(false);
   const timerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
+    },
+    []
+  );
 
   const handleCopiar = async () => {
     const texto = generarResumenTexto(parametros, resultado);
@@ -48,120 +43,73 @@ export function ResultadoSBC({ parametros, resultado }: ResultadoSBCProps) {
   const zonaLabel = resultado.zona === 'frontera' ? 'ZLFN' : 'zona general';
 
   return (
-    <LiquidGlassDome padding="lg" radius="dome">
-      <div className="mb-4 flex items-start justify-between gap-3">
+    <Card>
+      <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <div className="font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-            SBC 2026
-          </div>
-          <div className="mt-1 font-playfair text-[18px] font-black leading-tight text-ink">
-            Resultado
-          </div>
+          <div className="font-sans text-xs font-medium text-muted">SBC 2026</div>
+          <h2 className="mt-0.5 font-sans text-xl font-semibold text-ink">Resultado</h2>
         </div>
-        <BadgeGold size="md">Factor {formatearFactor(resultado.factor)}</BadgeGold>
+        <Chip>Factor {formatearFactor(resultado.factor)}</Chip>
       </div>
 
-      <GoldDivider spacing="md" />
+      <SummaryRow label="SBC bruto" value={formatearMXN(resultado.sbcBruto)} />
+      <SummaryRow label="Salario diario" value={formatearMXN(parametros.salarioDiario)} />
+      <SummaryRow label="Factor" value={`× ${formatearFactor(resultado.factor)}`} />
 
-      <div className="space-y-3 font-inter text-[13px]">
-        <div className="flex items-baseline justify-between">
-          <span className="text-muted">SBC bruto</span>
-          <span className="font-orbitron font-semibold tabular-nums text-ink">
-            {formatearMXN(resultado.sbcBruto)}
-          </span>
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-muted">Salario diario</span>
-          <span className="font-orbitron font-semibold tabular-nums text-ink">
-            {formatearMXN(parametros.salarioDiario)}
-          </span>
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-muted">Factor</span>
-          <span className="font-orbitron font-bold tabular-nums text-navy">
-            × {formatearFactor(resultado.factor)}
-          </span>
-        </div>
-      </div>
-
-      <GoldDivider spacing="md" />
-
-      <div className="py-2 text-center">
-        <div className="mb-3 font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
-          SBC final IMSS
-        </div>
-        <TextMagnified size="xl" className="text-navy">
-          {formatearMXN(resultado.sbcFinal)}
-        </TextMagnified>
-        <div className="mt-3 font-orbitron text-[10px] font-semibold tracking-[0.16em] text-muted">
-          {resultado.tipoTope === null
+      <TotalBlock
+        label="SBC final IMSS"
+        value={formatearMXN(resultado.sbcFinal)}
+        formula={
+          resultado.tipoTope === null
             ? '✓ Dentro de rango IMSS'
             : resultado.tipoTope === 'max'
               ? '⚑ Tope 25 UMAs aplicado'
-              : `⚑ Mínimo de ${zonaLabel} aplicado`}
-        </div>
-      </div>
+              : `⚑ Mínimo de ${zonaLabel} aplicado`
+        }
+      />
 
       {resultado.tipoTope !== null && (
-        <>
-          <GoldDivider spacing="md" />
-          <div
-            className={`flex gap-2.5 rounded-[12px] border p-3 ${
-              resultado.tipoTope === 'max'
-                ? 'border-amber-200 bg-amber-50'
-                : 'border-blue-200 bg-blue-50'
-            }`}
-          >
-            <AlertTriangle
-              size={16}
-              strokeWidth={2.5}
-              className={`mt-0.5 shrink-0 ${resultado.tipoTope === 'max' ? 'text-amber-600' : 'text-blue-700'}`}
-            />
-            <div className="text-[11px] leading-[1.5]">
-              {resultado.tipoTope === 'max' ? (
-                <>
-                  <strong className="text-amber-700">Tope de 25 UMAs aplicado:</strong> El SBC bruto
-                  ({formatearMXN(resultado.sbcBruto)}) supera el tope de{' '}
-                  {formatearMXN(CONSTANTES_IMSS.topePesos)}. El IMSS cotiza sobre el tope (LSS Art.
-                  28).
-                </>
-              ) : (
-                <>
-                  <strong className="text-blue-700">Límite inferior aplicado:</strong> El SBC bruto
-                  ({formatearMXN(resultado.sbcBruto)}) es menor al salario mínimo de la {zonaLabel}{' '}
-                  ({formatearMXN(resultado.salarioMinimoAplicado)}). Se ajusta al mínimo de zona
-                  (LSS Art. 28).
-                </>
-              )}
-            </div>
+        <div className="mt-3 flex gap-2.5 rounded-md border border-ds-warning bg-ds-canvas p-3 font-sans text-xs leading-normal text-ds-warning">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+          <div>
+            {resultado.tipoTope === 'max' ? (
+              <>
+                <strong>Tope de 25 UMAs aplicado:</strong> El SBC bruto (
+                {formatearMXN(resultado.sbcBruto)}) supera el tope de{' '}
+                {formatearMXN(CONSTANTES_IMSS.topePesos)}. El IMSS cotiza sobre el tope (LSS Art.
+                28).
+              </>
+            ) : (
+              <>
+                <strong>Límite inferior aplicado:</strong> El SBC bruto (
+                {formatearMXN(resultado.sbcBruto)}) es menor al salario mínimo de la {zonaLabel} (
+                {formatearMXN(resultado.salarioMinimoAplicado)}). Se ajusta al mínimo de zona (LSS
+                Art. 28).
+              </>
+            )}
           </div>
-        </>
+        </div>
       )}
 
-      <div className="mt-6">
-        <GlassButton
-          variant={copiado ? 'default' : 'primary'}
-          size="lg"
-          fullWidth
-          onClick={handleCopiar}
-        >
+      <div className="mt-4">
+        <Button variant="primary" fullWidth onClick={handleCopiar}>
           {copiado ? (
             <>
               <Check size={16} strokeWidth={3} />
-              COPIADO
+              Copiado
             </>
           ) : (
             <>
               <Copy size={16} strokeWidth={2.5} />
-              COPIAR RESUMEN
+              Copiar resumen
             </>
           )}
-        </GlassButton>
-        <div className="mt-3 flex items-center justify-center gap-1.5 text-center font-orbitron text-[10px] tracking-[0.12em] text-muted">
-          <CheckCircle2 size={10} strokeWidth={2.5} />
+        </Button>
+        <div className="mt-3 flex items-center justify-center gap-1.5 text-center font-sans text-xs text-muted">
+          <CheckCircle2 size={11} />
           Cálculo conforme LSS Arts. 27 y 28
         </div>
       </div>
-    </LiquidGlassDome>
+    </Card>
   );
 }

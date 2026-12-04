@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import {
@@ -80,21 +81,17 @@ export function CalculadoraSBC({ onBack }: CalculadoraSBCProps) {
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-10 md:px-10">
       {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-6 inline-flex items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-[0.16em] text-muted transition hover:text-navy"
-        >
+        <Button onClick={onBack} className="mb-6">
           <ArrowLeft size={14} strokeWidth={2.5} />
           Volver al dashboard
-        </button>
+        </Button>
       )}
 
       <header className="mb-6">
-        <h1 className="font-playfair text-[36px] font-black leading-[0.95] tracking-[-0.03em] text-ink md:text-[44px]">
+        <h1 className="font-sans text-2xl font-semibold leading-tight text-ink">
           Calculadora SBC 2026
         </h1>
-        <p className="inter mt-3 max-w-[64ch] font-inter text-[14px] leading-[1.6] text-muted">
+        <p className="mt-1 max-w-[64ch] font-sans text-sm leading-normal text-muted">
           Salario Base de Cotización con factor de integración, tope 25 UMAs ($2,932.75) y límite
           inferior por zona salarial (LSS Arts. 27 y 28). Zona general por defecto.
         </p>
@@ -109,7 +106,7 @@ export function CalculadoraSBC({ onBack }: CalculadoraSBCProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)]">
         <div className="min-w-0 space-y-6">
           <ParametrosCard parametros={parametros} onChange={handleChange} resultado={resultado} />
           <RangoVisual resultado={resultado} />
@@ -121,7 +118,7 @@ export function CalculadoraSBC({ onBack }: CalculadoraSBCProps) {
         </div>
       </div>
 
-      <div className="mt-8 max-w-[760px] rounded-[16px] border border-line bg-surface-2 p-4 text-[11px] leading-[1.5] text-muted">
+      <div className="mt-8 max-w-[760px] rounded-lg border border-ds-hairline bg-ds-canvas p-4 font-sans text-xs leading-normal text-muted">
         <strong className="text-ink">Nota:</strong> Cálculo informativo conforme a LSS Arts. 27 y
         28, LFT Arts. 76, 80 y 87. UMA 2026 $117.31; SMG zona general $315.04; SMG ZLFN $440.87
         (DOF). Verifica con tu área contable antes de presentar ante el IMSS.

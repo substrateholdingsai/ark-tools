@@ -1,5 +1,6 @@
-import { formatearMXN } from '../lib/calcularSBC';
+import { Card } from '@/components/ds';
 import { CONSTANTES_IMSS } from '../data/uma';
+import { formatearMXN } from '../lib/calcularSBC';
 import type { ResultadoSBC } from '../types';
 
 interface RangoVisualProps {
@@ -11,52 +12,41 @@ export function RangoVisual({ resultado }: RangoVisualProps) {
   const porcentajeMinimo = (salarioMinimoAplicado / CONSTANTES_IMSS.topePesos) * 100;
 
   return (
-    <div className="rounded-[20px] border border-line bg-surface p-5 md:p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
-          Posición en el rango IMSS
-        </h3>
-        <span className="font-mono text-[10px] tabular-nums text-muted">
-          {porcentajeDelTope.toFixed(1)}% del tope
-        </span>
-      </div>
-
-      <div className="mb-2 flex justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+    <Card title="Posición en el rango IMSS">
+      <div className="mb-2 flex flex-wrap justify-between gap-2 font-sans text-xs text-muted">
         <span>Mín zona {formatearMXN(salarioMinimoAplicado)}</span>
         <span>25 UMA {formatearMXN(CONSTANTES_IMSS.topePesos)}</span>
       </div>
-
-      <div className="relative h-3.5 overflow-hidden rounded-full border border-line bg-surface-2 p-[3px]">
+      <div className="relative h-3 overflow-hidden rounded-full border border-ds-hairline bg-ds-canvas">
         <div
-          className="h-full rounded-full bg-navy transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-ds-primary transition-all duration-500 ease-out"
           style={{ width: `${porcentajeDelTope}%` }}
         />
         <div
-          className="absolute bottom-0 top-0 w-[2px] bg-gold/60"
+          className="absolute bottom-0 top-0 w-0.5 bg-ds-warning"
           style={{ left: `${porcentajeMinimo}%` }}
           aria-label="Salario mínimo de zona"
         />
         {sbcFinal > 0 && (
           <div
-            className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-white bg-gold shadow-sm transition-all duration-500"
+            className="absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-surface bg-ds-primary"
             style={{ left: `calc(${Math.min(100, Math.max(0, porcentajeDelTope))}% - 6px)` }}
             aria-label="SBC actual"
           />
         )}
       </div>
-
-      <div className="mt-3 flex flex-wrap justify-between gap-2 text-[11px]">
+      <div className="mt-3 flex flex-wrap justify-between gap-2 font-sans text-xs">
         <span className="text-muted">
           {sbcFinal > 0
             ? `${porcentajeDelTope.toFixed(1)}% del tope`
             : 'Ingresa un salario para ver la posición'}
         </span>
         {sbcFinal > 0 && (
-          <span className="font-orbitron font-semibold tabular-nums text-navy">
+          <span className="font-medium tabular-nums text-ink">
             {formatearMXN(CONSTANTES_IMSS.topePesos - sbcFinal)} restantes
           </span>
         )}
       </div>
-    </div>
+    </Card>
   );
 }
