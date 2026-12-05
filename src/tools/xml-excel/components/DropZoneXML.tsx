@@ -5,6 +5,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import { UploadCloud, FileCode, AlertCircle } from 'lucide-react';
+import { Chip } from '@/components/ds';
 
 interface DropZoneXMLProps {
   onFilesSelected: (files: File[]) => void;
@@ -122,8 +123,8 @@ export const DropZoneXML: React.FC<DropZoneXMLProps> = ({
         onDrop={handleDrop}
         className={`relative flex cursor-pointer select-none flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition-all md:p-12 ${
           isDragOver
-            ? 'scale-[1.01] border-gold bg-gold/10 shadow-lg shadow-gold/10'
-            : 'bg-surface-raised/40 hover:bg-surface-raised/70 border-white/15 hover:border-gold/60'
+            ? 'border-ds-primary bg-ds-primary-tint'
+            : 'border-ds-border-input bg-surface hover:border-ds-primary hover:bg-ds-canvas'
         } ${isLoading ? 'pointer-events-none cursor-not-allowed opacity-60' : ''}`}
       >
         <input
@@ -136,14 +137,14 @@ export const DropZoneXML: React.FC<DropZoneXMLProps> = ({
           disabled={isLoading}
         />
 
-        <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-gold/30 bg-gold/15 text-gold shadow-inner">
-          <UploadCloud className="h-8 w-8 stroke-[1.75]" />
-          <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-gold/40 bg-navy text-[10px] font-bold text-gold">
+        <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-ds-hairline bg-ds-primary-tint text-ds-primary">
+          <UploadCloud className="h-8 w-8" />
+          <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-ds-hairline bg-surface text-xs font-bold text-ds-primary">
             XML
           </span>
         </div>
 
-        <h3 className="font-playfair text-xl font-bold text-ink md:text-2xl">
+        <h3 className="font-sans text-xl font-bold text-ink md:text-2xl">
           {isLoading
             ? 'Extrayendo datos de comprobantes CFDI...'
             : 'Arrastra tus archivos XML aquí'}
@@ -151,32 +152,28 @@ export const DropZoneXML: React.FC<DropZoneXMLProps> = ({
 
         <p className="mt-2 max-w-md text-sm text-muted">
           O haz clic para explorar en tu equipo. Acepta hasta{' '}
-          <strong className="font-semibold text-gold">200 comprobantes</strong> CFDI 4.0 o 3.3.
+          <strong className="font-semibold text-ink">200 comprobantes</strong> CFDI 4.0 o 3.3.
           {maxFileSizeLabel && (
             <>
               {' '}
-              Máximo <strong className="font-semibold text-gold">{maxFileSizeLabel}</strong> por
+              Máximo <strong className="font-semibold text-ink">{maxFileSizeLabel}</strong> por
               archivo.
             </>
           )}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-muted/80">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-surface px-3 py-1">
-            <FileCode className="h-3.5 w-3.5 text-gold" />
+          <Chip className="gap-1.5">
+            <FileCode className="h-3.5 w-3.5 text-ds-primary" />
             CFDI 4.0 / 3.3
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-surface px-3 py-1">
-            🔒 Lectura local en navegador
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-surface px-3 py-1">
-            ⚡ {maxFileSizeBytes ? 'CSV compatible con Excel' : 'Lectura local de XML'}
-          </span>
+          </Chip>
+          <Chip>🔒 Lectura local en navegador</Chip>
+          <Chip>⚡ {maxFileSizeBytes ? 'CSV compatible con Excel' : 'Lectura local de XML'}</Chip>
         </div>
       </div>
 
       {errorTamano.length > 0 && (
-        <div className="flex flex-col gap-1 rounded-xl border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">
+        <div className="flex flex-col gap-1 rounded-lg border border-ds-hairline bg-ds-canvas p-3 text-xs text-ink">
           {errorTamano.map((mensaje) => (
             <span key={mensaje}>{mensaje}</span>
           ))}
@@ -184,8 +181,8 @@ export const DropZoneXML: React.FC<DropZoneXMLProps> = ({
       )}
 
       {errorLimite && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">
-          <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+        <div className="flex items-center gap-2 rounded-lg border border-ds-hairline bg-ds-canvas p-3 text-xs text-ink">
+          <AlertCircle className="h-4 w-4 shrink-0 text-ds-primary" />
           <span>{errorLimite}</span>
         </div>
       )}

@@ -9,6 +9,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { ArrowLeft, FileSpreadsheet, Check, Sparkles, ShieldCheck, Cpu } from 'lucide-react';
+import { Button, Chip } from '@/components/ds';
 import { DropZoneXML, ResumenLoteCard, TablaFacturas } from './components';
 import {
   parsearCFDI,
@@ -177,7 +178,7 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
       {onBack && (
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-muted transition-colors hover:text-gold"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-muted transition-colors hover:text-ds-primary"
         >
           <ArrowLeft className="h-4 w-4" />
           VOLVER AL DASHBOARD
@@ -185,16 +186,14 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
       )}
 
       {/* Encabezado Principal */}
-      <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-6 border-b border-ds-hairline pb-8 md:flex-row md:items-end">
         <div>
           <div className="flex items-center gap-2">
-            <span className="orbitron font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-              CFDI 4.0 & 3.3
-            </span>
-            <span className="text-white/20">•</span>
+            <Chip>CFDI 4.0 & 3.3</Chip>
+            <span className="text-muted">•</span>
             <span className="text-xs text-muted">Procesamiento Masivo</span>
           </div>
-          <h1 className="mt-2 font-playfair text-3xl font-black tracking-tight text-ink md:text-5xl">
+          <h1 className="mt-2 font-sans text-3xl font-bold text-ink md:text-5xl">
             Conversor XML → CSV para Excel
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -206,14 +205,15 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
 
         {/* Botón de Ejemplos si está vacío */}
         {facturas.length === 0 && (
-          <button
+          <Button
+            variant="primary"
             onClick={handleCargarEjemplos}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 text-xs font-semibold text-gold transition-all hover:scale-[1.02] hover:bg-gold/20 md:self-auto"
+            className="self-start md:self-auto"
           >
             <Sparkles className="h-4 w-4" />
             Cargar 3 XMLs de muestra
-          </button>
+          </Button>
         )}
       </div>
 
@@ -231,7 +231,7 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
 
       <aside
         role="note"
-        className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs text-amber-100"
+        className="rounded-lg border border-ds-hairline bg-ds-canvas p-4 text-xs text-ink"
       >
         La carga desde esta pantalla se procesa localmente y no sube el XML. El Preview del conector
         envía el XML al Worker de Ark para extraer los datos y no persiste el contenido.
@@ -240,7 +240,7 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
       {(archivosDuplicados.length > 0 || archivosExcedidos.length > 0) && (
         <div
           aria-live="polite"
-          className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-sm text-amber-100"
+          className="rounded-lg border border-ds-hairline bg-ds-canvas p-4 text-sm text-ink"
         >
           <p className="font-semibold">Archivos omitidos</p>
           {archivosDuplicados.length > 0 && (
@@ -272,7 +272,7 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
           {/* Tabla Interactiva de Comprobantes */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-playfair text-xl font-bold text-ink md:text-2xl">
+              <h2 className="font-sans text-xl font-bold text-ink md:text-2xl">
                 Detalle de Comprobantes
               </h2>
             </div>
@@ -286,25 +286,25 @@ export function ConversorXML({ onBack }: ConversorXMLProps) {
       )}
 
       {/* Badges de Garantía y Privacidad */}
-      <div className="flex flex-wrap items-center justify-center gap-6 border-t border-white/5 pt-4 text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-6 border-t border-ds-hairline pt-4 text-xs text-muted">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <ShieldCheck className="h-4 w-4 text-ds-primary" />
           <span>La carga interactiva se procesa en el navegador</span>
         </div>
         <div className="flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-gold" />
+          <Cpu className="h-4 w-4 text-ds-primary" />
           <span>Parseo nativo ultra rápido</span>
         </div>
         <div className="flex items-center gap-2">
-          <FileSpreadsheet className="h-4 w-4 text-gold" />
+          <FileSpreadsheet className="h-4 w-4 text-ds-primary" />
           <span>Formato CSV UTF-8 con BOM para Excel</span>
         </div>
       </div>
 
       {/* Toast flotante */}
       {toast && (
-        <div className="animate-fadeIn fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl border border-gold/50 bg-navy px-4 py-3 text-xs font-medium text-ink shadow-2xl shadow-gold/20">
-          <Check className="h-4 w-4 text-emerald-400" />
+        <div className="animate-fadeIn fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-lg border border-ds-hairline bg-surface px-4 py-3 text-xs font-medium text-ink shadow-lg">
+          <Check className="h-4 w-4 text-ds-primary" />
           <span>{toast}</span>
         </div>
       )}

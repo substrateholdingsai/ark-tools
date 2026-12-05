@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Receipt, Download, Trash2 } from 'lucide-react';
-import { LiquidGlassDome, TextMagnified, BadgeGold, GlassButton } from '@/components/ui';
+import { Button, Card, Chip } from '@/components/ds';
 import { formatearMXN } from '../lib/parserCFDI';
 import type { ResumenLoteXML } from '../types';
 
@@ -21,20 +21,20 @@ export const ResumenLoteCard: React.FC<ResumenLoteCardProps> = ({
   onLimpiar,
 }) => {
   return (
-    <LiquidGlassDome padding="lg" radius="dome" className="w-full">
+    <Card className="w-full">
       <div className="flex flex-col gap-6">
         {/* Cabecera del Resumen */}
-        <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 border-b border-ds-hairline pb-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/20 text-gold">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-ds-hairline bg-ds-primary-tint text-ds-primary">
               <Receipt className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-playfair text-xl font-bold text-ink">Consolidado del Lote</h3>
-                <BadgeGold size="sm">
+                <h3 className="font-sans text-xl font-bold text-ink">Consolidado del Lote</h3>
+                <Chip>
                   {resumen.totalValidos} / {resumen.totalArchivos} CFDI
-                </BadgeGold>
+                </Chip>
               </div>
               <p className="text-xs text-muted">
                 {resumen.totalConError > 0
@@ -45,59 +45,50 @@ export const ResumenLoteCard: React.FC<ResumenLoteCardProps> = ({
           </div>
 
           {/* Botones de acción */}
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={onLimpiar}
-              title="Limpiar comprobantes cargados"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-muted transition-colors hover:border-red-500/20 hover:bg-red-950/20 hover:text-red-400"
-            >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button onClick={onLimpiar} title="Limpiar comprobantes cargados">
               <Trash2 className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Limpiar</span>
-            </button>
-            <GlassButton
-              variant="primary"
-              size="md"
-              onClick={onDescargarExcel}
-              className="shadow-lg shadow-gold/20"
-            >
+              <span>Limpiar</span>
+            </Button>
+            <Button variant="primary" onClick={onDescargarExcel}>
               <Download className="h-4 w-4 stroke-[2.2]" />
               DESCARGAR CSV PARA EXCEL
-            </GlassButton>
+            </Button>
           </div>
         </div>
 
         {/* Cifra Clave: Total Consolidado */}
-        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-white/5 bg-surface/60 p-6 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 rounded-lg border border-ds-hairline bg-ds-canvas p-6 md:flex-row md:items-end">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            <span className="text-sm font-semibold text-muted">
               Gran Total Facturado (IVA e Impuestos incluidos)
             </span>
-            <TextMagnified size="2xl" className="mt-1">
+            <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
               {formatearMXN(resumen.sumaTotal)}
-            </TextMagnified>
+            </p>
           </div>
 
           {/* Desglose de Comprobantes por tipo */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/40 px-3 py-1.5 text-xs font-medium text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-ds-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink">
+              <span className="h-2 w-2 rounded-full bg-ds-primary" />
               {resumen.conteoIngresos} Ingreso
             </span>
             {resumen.conteoEgresos > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-950/40 px-3 py-1.5 text-xs font-medium text-amber-300">
-                <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-ds-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink">
+                <span className="h-2 w-2 rounded-full bg-ds-primary" />
                 {resumen.conteoEgresos} Egreso
               </span>
             )}
             {resumen.conteoNomina > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-950/40 px-3 py-1.5 text-xs font-medium text-sky-300">
-                <span className="h-2 w-2 rounded-full bg-sky-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-ds-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink">
+                <span className="h-2 w-2 rounded-full bg-ds-primary" />
                 {resumen.conteoNomina} Nómina
               </span>
             )}
             {resumen.conteoOtros > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-purple-500/30 bg-purple-950/40 px-3 py-1.5 text-xs font-medium text-purple-300">
-                <span className="h-2 w-2 rounded-full bg-purple-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-ds-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink">
+                <span className="h-2 w-2 rounded-full bg-ds-primary" />
                 {resumen.conteoOtros} Pago/Otro
               </span>
             )}
@@ -106,43 +97,35 @@ export const ResumenLoteCard: React.FC<ResumenLoteCardProps> = ({
 
         {/* Matriz de Importes Detallados */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-white/5 bg-surface/40 p-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
-              Subtotal
-            </span>
-            <p className="mt-1 text-lg font-semibold text-ink">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
+            <span className="text-xs font-semibold text-muted">Subtotal</span>
+            <p className="mt-1 text-lg font-semibold tabular-nums text-ink">
               {formatearMXN(resumen.sumaSubtotal)}
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/5 bg-surface/40 p-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
-              Descuentos
-            </span>
-            <p className="mt-1 text-lg font-semibold text-ink">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
+            <span className="text-xs font-semibold text-muted">Descuentos</span>
+            <p className="mt-1 text-lg font-semibold tabular-nums text-ink">
               {formatearMXN(resumen.sumaDescuento)}
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/5 bg-surface/40 p-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
-              IVA 16% Trasladado
-            </span>
-            <p className="mt-1 text-lg font-semibold text-gold">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
+            <span className="text-xs font-semibold text-muted">IVA 16% Trasladado</span>
+            <p className="mt-1 text-lg font-semibold tabular-nums text-ink">
               {formatearMXN(resumen.sumaIVA16)}
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/5 bg-surface/40 p-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
-              Retenciones (ISR / IVA)
-            </span>
-            <p className="mt-1 text-lg font-semibold text-red-300">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
+            <span className="text-xs font-semibold text-muted">Retenciones (ISR / IVA)</span>
+            <p className="mt-1 text-lg font-semibold tabular-nums text-ink">
               {formatearMXN(resumen.sumaImpuestosRetenidos)}
             </p>
           </div>
         </div>
       </div>
-    </LiquidGlassDome>
+    </Card>
   );
 };

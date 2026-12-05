@@ -62,31 +62,31 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
     switch (tipo) {
       case 'I':
         return (
-          <span className="inline-flex items-center rounded border border-emerald-500/30 bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+          <span className="inline-flex items-center rounded border border-ds-hairline bg-ds-canvas px-2 py-0.5 text-xs font-bold text-ink">
             Ingreso (I)
           </span>
         );
       case 'E':
         return (
-          <span className="inline-flex items-center rounded border border-amber-500/30 bg-amber-950/60 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+          <span className="inline-flex items-center rounded border border-ds-hairline bg-ds-canvas px-2 py-0.5 text-xs font-bold text-ink">
             Egreso (E)
           </span>
         );
       case 'N':
         return (
-          <span className="inline-flex items-center rounded border border-sky-500/30 bg-sky-950/60 px-2 py-0.5 text-[10px] font-bold text-sky-300">
+          <span className="inline-flex items-center rounded border border-ds-hairline bg-ds-canvas px-2 py-0.5 text-xs font-bold text-ink">
             Nómina (N)
           </span>
         );
       case 'P':
         return (
-          <span className="inline-flex items-center rounded border border-purple-500/30 bg-purple-950/60 px-2 py-0.5 text-[10px] font-bold text-purple-300">
+          <span className="inline-flex items-center rounded border border-ds-hairline bg-ds-canvas px-2 py-0.5 text-xs font-bold text-ink">
             Pago (P)
           </span>
         );
       default:
         return (
-          <span className="bg-slate-800 text-slate-300 inline-flex items-center rounded border border-white/10 px-2 py-0.5 text-[10px] font-bold">
+          <span className="inline-flex items-center rounded border border-ds-hairline bg-ds-canvas px-2 py-0.5 text-xs font-bold text-ink">
             {tipo}
           </span>
         );
@@ -105,7 +105,7 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por RFC, Razón Social, UUID o Folio..."
-            className="bg-surface-raised w-full rounded-xl border border-white/10 py-2.5 pl-10 pr-4 text-xs text-ink transition-colors placeholder:text-muted/60 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+            className="w-full rounded-lg border border-ds-border-input bg-surface py-2.5 pl-10 pr-4 text-xs text-ink transition-colors placeholder:text-muted focus:border-ds-primary focus:outline-none focus:ring-1 focus:ring-ds-primary"
           />
           {busqueda && (
             <button
@@ -134,8 +134,8 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
               onClick={() => setFiltroTipo(t.id)}
               className={`rounded-lg px-3 py-1.5 font-medium transition-all ${
                 filtroTipo === t.id
-                  ? 'bg-gold font-bold text-navy shadow-sm'
-                  : 'hover:bg-surface-raised border border-white/5 bg-surface text-muted hover:text-ink'
+                  ? 'border border-ds-primary bg-ds-primary-tint font-bold text-ds-primary'
+                  : 'border border-ds-hairline bg-surface text-muted hover:bg-ds-canvas hover:text-ink'
               }`}
             >
               {t.label}
@@ -153,48 +153,68 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
       </div>
 
       {/* Tabla Responsiva */}
-      <div className="bg-surface-raised/40 overflow-x-auto rounded-2xl border border-white/10 shadow-xl backdrop-blur-sm">
+      <div className="overflow-x-auto rounded-lg border border-ds-hairline bg-surface">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 bg-surface/80 text-[11px] font-bold uppercase tracking-wider text-muted">
-              <th className="px-4 py-3">Estado</th>
-              <th className="px-4 py-3">UUID / Folio</th>
-              <th className="px-4 py-3">Fecha</th>
-              <th className="px-4 py-3">Tipo</th>
-              <th className="px-4 py-3">Emisor</th>
-              <th className="px-4 py-3">Receptor</th>
-              <th className="px-4 py-3 text-right">Subtotal</th>
-              <th className="px-4 py-3 text-right">IVA 16%</th>
-              <th className="px-4 py-3 text-right">Retenciones</th>
-              <th className="px-4 py-3 text-right">Total</th>
-              <th className="px-3 py-3 text-center"></th>
+            <tr className="border-b border-ds-hairline bg-ds-canvas text-xs font-bold text-muted">
+              <th scope="col" className="px-4 py-3">
+                Estado
+              </th>
+              <th scope="col" className="px-4 py-3">
+                UUID / Folio
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Fecha
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Tipo
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Emisor
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Receptor
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Subtotal
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                IVA 16%
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Retenciones
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Total
+              </th>
+              <th scope="col" className="px-3 py-3 text-center"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-ds-hairline">
             {facturasFiltradas.length === 0 ? (
               <tr>
                 <td colSpan={11} className="py-12 text-center text-muted">
                   <FileText className="mx-auto mb-2 h-8 w-8 text-muted/40" />
                   <p className="font-medium">No se encontraron comprobantes con el filtro actual</p>
-                  <p className="mt-1 text-[11px] text-muted/70">
+                  <p className="mt-1 text-xs text-muted">
                     Prueba cambiando el término de búsqueda o seleccionando &quot;Todos&quot;.
                   </p>
                 </td>
               </tr>
             ) : (
               facturasFiltradas.map((f) => (
-                <tr key={f.id} className="group transition-colors hover:bg-white/[0.02]">
+                <tr key={f.id} className="group transition-colors hover:bg-ds-canvas">
                   {/* Estado */}
                   <td className="whitespace-nowrap px-4 py-3">
                     {f.estado === 'valido' ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                        <span className="h-1.5 w-1.5 rounded-full bg-ds-primary" />
                         Válido
                       </span>
                     ) : f.estado === 'advertencia' ? (
                       <span
                         title={f.mensajeError}
-                        className="inline-flex cursor-help items-center gap-1 text-[10px] font-semibold text-amber-400"
+                        className="inline-flex cursor-help items-center gap-1 text-xs font-semibold text-ink"
                       >
                         <AlertCircle className="h-3 w-3" />
                         Alerta
@@ -202,7 +222,7 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
                     ) : (
                       <span
                         title={f.mensajeError}
-                        className="inline-flex cursor-help items-center gap-1 text-[10px] font-semibold text-red-400"
+                        className="inline-flex cursor-help items-center gap-1 text-xs font-semibold text-ink"
                       >
                         <AlertCircle className="h-3 w-3" />
                         Error
@@ -214,7 +234,7 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="cursor-pointer select-all font-mono text-[11px] text-gold hover:underline"
+                        className="cursor-pointer select-all font-mono text-xs text-ds-primary hover:underline"
                         title={f.uuid}
                         onClick={() => handleCopiarUUID(f.uuid, f.id)}
                       >
@@ -224,18 +244,18 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
                       </span>
                       <button
                         onClick={() => handleCopiarUUID(f.uuid, f.id)}
-                        className="rounded p-0.5 text-muted transition-colors hover:text-gold"
+                        className="rounded p-0.5 text-muted transition-colors hover:text-ds-primary"
                         title="Copiar UUID completo"
                       >
                         {copiadoId === f.id ? (
-                          <Check className="h-3 w-3 text-emerald-400" />
+                          <Check className="h-3 w-3 text-ds-primary" />
                         ) : (
                           <Copy className="h-3 w-3" />
                         )}
                       </button>
                     </div>
                     {(f.serie || f.folio) && (
-                      <span className="mt-0.5 block text-[10px] text-muted">
+                      <span className="mt-0.5 block text-xs text-muted">
                         {f.serie ? `${f.serie}-` : ''}
                         {f.folio}
                       </span>
@@ -243,7 +263,7 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
                   </td>
 
                   {/* Fecha */}
-                  <td className="whitespace-nowrap px-4 py-3 text-[11px] text-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
                     {f.fecha ? f.fecha.slice(0, 10) : '—'}
                   </td>
 
@@ -252,46 +272,43 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
 
                   {/* Emisor */}
                   <td className="max-w-[160px] px-4 py-3">
-                    <span className="block font-mono text-[11px] font-semibold text-ink">
+                    <span className="block font-mono text-xs font-semibold text-ink">
                       {f.rfcEmisor || '—'}
                     </span>
-                    <span className="block truncate text-[10px] text-muted" title={f.nombreEmisor}>
+                    <span className="block truncate text-xs text-muted" title={f.nombreEmisor}>
                       {f.nombreEmisor || '—'}
                     </span>
                   </td>
 
                   {/* Receptor */}
                   <td className="max-w-[160px] px-4 py-3">
-                    <span className="block font-mono text-[11px] font-semibold text-ink">
+                    <span className="block font-mono text-xs font-semibold text-ink">
                       {f.rfcReceptor || '—'}
                     </span>
-                    <span
-                      className="block truncate text-[10px] text-muted"
-                      title={f.nombreReceptor}
-                    >
+                    <span className="block truncate text-xs text-muted" title={f.nombreReceptor}>
                       {f.nombreReceptor || '—'}
                     </span>
                   </td>
 
                   {/* Subtotal */}
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums text-muted">
                     {formatearMXN(f.subtotal)}
                   </td>
 
                   {/* IVA 16% */}
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-muted">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums text-muted">
                     {f.iva16 > 0 ? formatearMXN(f.iva16) : '—'}
                   </td>
 
                   {/* Retenciones */}
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-red-300">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums text-ink">
                     {f.totalImpuestosRetenidos > 0
                       ? `-${formatearMXN(f.totalImpuestosRetenidos)}`
                       : '—'}
                   </td>
 
                   {/* Total */}
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-bold text-gold">
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-bold tabular-nums text-ink">
                     {formatearMXN(f.total)}
                   </td>
 
@@ -299,7 +316,7 @@ export const TablaFacturas: React.FC<TablaFacturasProps> = ({
                   <td className="px-3 py-3 text-center">
                     <button
                       onClick={() => onEliminarFactura(f.id)}
-                      className="rounded p-1 text-muted/60 transition-colors hover:text-red-400"
+                      className="rounded p-1 text-muted transition-colors hover:text-ds-primary"
                       title="Eliminar de la lista"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
