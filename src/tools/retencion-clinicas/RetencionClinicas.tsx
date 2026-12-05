@@ -9,7 +9,7 @@ import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import { ESTADOS } from '@/tools/isn/data/estados';
 import { formatearMXN } from '@/tools/isn/lib/calcularISN';
-import { Button, Card, Chip, SegmentedControl } from '@/components/ds';
+import { Button, Card, Chip, Select } from '@/components/ds';
 import { calcularRetencionClinicas, MENSAJE_SOLO_YUCATAN } from './lib/calcularRetencionClinicas';
 import {
   descargarAafy30,
@@ -231,19 +231,23 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-sm font-medium text-ink">
+                <label
+                  htmlFor="retencion-entidad"
+                  className="mb-1 block text-sm font-medium text-ink"
+                >
                   Entidad Federativa
                 </label>
-                <SegmentedControl
-                  label="Entidad Federativa"
+                <Select
+                  id="retencion-entidad"
                   value={estadoId}
-                  onChange={setEstadoId}
-                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-                  options={ESTADOS.map((est) => ({
-                    value: est.id,
-                    label: `${est.nombre} (${est.id})`,
-                  }))}
-                />
+                  onChange={(e) => setEstadoId(e.target.value)}
+                >
+                  {ESTADOS.map((est) => (
+                    <option key={est.id} value={est.id}>
+                      {est.nombre} ({est.id})
+                    </option>
+                  ))}
+                </Select>
               </div>
 
               <div>
@@ -367,17 +371,20 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-ink">Tipo de Persona</label>
-                <SegmentedControl<TipoPersonaRetencion>
-                  label="Tipo de Persona"
+                <label
+                  htmlFor="retencion-persona"
+                  className="mb-1 block text-sm font-medium text-ink"
+                >
+                  Tipo de Persona
+                </label>
+                <Select
+                  id="retencion-persona"
                   value={prestadorTipo}
-                  onChange={setPrestadorTipo}
-                  className="flex flex-wrap gap-2"
-                  options={[
-                    { value: 'fisica', label: 'Persona Física' },
-                    { value: 'moral', label: 'Persona Moral' },
-                  ]}
-                />
+                  onChange={(e) => setPrestadorTipo(e.target.value as TipoPersonaRetencion)}
+                >
+                  <option value="fisica">Persona Física</option>
+                  <option value="moral">Persona Moral</option>
+                </Select>
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-ink">

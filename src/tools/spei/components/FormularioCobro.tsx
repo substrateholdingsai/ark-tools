@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { DollarSign, FileText, User, Phone, Tag, Calendar, Sparkles, Loader2 } from 'lucide-react';
-import { Button, Checkbox, SegmentedControl } from '@/components/ds';
+import { Button, Checkbox, SegmentedControl, Select } from '@/components/ds';
 import type { ClipCheckoutPayload } from '../types';
 
 interface FormularioCobroProps {
@@ -183,23 +183,24 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
         </div>
 
         <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          <label
+            htmlFor="spei-vigencia"
+            className="flex items-center gap-1.5 text-sm font-medium text-ink"
+          >
             <Calendar className="h-3.5 w-3.5 text-ds-primary" />
             Vigencia del Enlace
           </label>
-          <SegmentedControl
-            label="Vigencia del Enlace"
-            value={String(diasExpiracion)}
-            onChange={(valor) => setDiasExpiracion(Number(valor))}
-            className="flex flex-wrap gap-2"
-            options={[
-              { value: '1', label: 'Expira en 24 horas' },
-              { value: '3', label: 'Expira en 3 días' },
-              { value: '7', label: 'Expira en 7 días (Recomendado)' },
-              { value: '30', label: 'Expira en 30 días' },
-              { value: '0', label: 'Sin expiración automática' },
-            ]}
-          />
+          <Select
+            id="spei-vigencia"
+            value={diasExpiracion}
+            onChange={(e) => setDiasExpiracion(Number(e.target.value))}
+          >
+            <option value={1}>Expira en 24 horas</option>
+            <option value={3}>Expira en 3 días</option>
+            <option value={7}>Expira en 7 días (Recomendado)</option>
+            <option value={30}>Expira en 30 días</option>
+            <option value={0}>Sin expiración automática</option>
+          </Select>
         </div>
       </div>
 

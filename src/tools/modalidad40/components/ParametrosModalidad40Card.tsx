@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DollarSign, Calendar, Clock, HelpCircle, UserCheck } from 'lucide-react';
-import { Button, Card, Checkbox, SegmentedControl } from '@/components/ds';
+import { Button, Card, Checkbox, Select } from '@/components/ds';
 import type { ParametrosModalidad40 } from '../types';
 import { VALORES_OFICIALES_M40 } from '../lib/calcularModalidad40';
 import {
@@ -160,26 +160,27 @@ export function ParametrosModalidad40Card({ params, onChange }: Props) {
 
         {/* Meses a Aportar */}
         <div>
-          <label className="block text-sm font-medium text-ink">
+          <label htmlFor="m40-meses" className="block text-sm font-medium text-ink">
             Meses a Cotizar en Modalidad 40 *
           </label>
-          <div className="mt-1.5">
-            <Calendar size={16} className="mb-1 text-muted" />
-            <SegmentedControl
-              label="Meses a Cotizar en Modalidad 40"
-              value={String(params.mesesAportacion)}
-              onChange={(valor) =>
-                onChange({ ...params, mesesAportacion: parseInt(valor, 10) || 12 })
+          <div className="relative mt-1.5">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted">
+              <Calendar size={16} />
+            </span>
+            <Select
+              id="m40-meses"
+              value={params.mesesAportacion}
+              onChange={(e) =>
+                onChange({ ...params, mesesAportacion: parseInt(e.target.value, 10) || 12 })
               }
-              className="flex flex-col gap-2"
-              options={[
-                { value: '12', label: '12 Meses (1 Año · ~52 Semanas)' },
-                { value: '24', label: '24 Meses (2 Años · ~104 Semanas)' },
-                { value: '36', label: '36 Meses (3 Años · ~156 Semanas)' },
-                { value: '48', label: '48 Meses (4 Años · ~208 Semanas)' },
-                { value: '60', label: '60 Meses (5 Años · 250 Semanas Completas)' },
-              ]}
-            />
+              className="pl-10"
+            >
+              <option value={12}>12 Meses (1 Año · ~52 Semanas)</option>
+              <option value={24}>24 Meses (2 Años · ~104 Semanas)</option>
+              <option value={36}>36 Meses (3 Años · ~156 Semanas)</option>
+              <option value={48}>48 Meses (4 Años · ~208 Semanas)</option>
+              <option value={60}>60 Meses (5 Años · 250 Semanas Completas)</option>
+            </Select>
           </div>
           <span className="mt-1 block text-xs text-muted">
             El promedio de pensión toma las últimas 250 semanas
@@ -188,23 +189,24 @@ export function ParametrosModalidad40Card({ params, onChange }: Props) {
 
         {/* Edad de Retiro */}
         <div>
-          <label className="block text-sm font-medium text-ink">
+          <label htmlFor="m40-edad" className="block text-sm font-medium text-ink">
             Edad Proyectada de Jubilación *
           </label>
-          <SegmentedControl
-            label="Edad Proyectada de Jubilación"
-            value={String(params.edadJubilacion)}
-            onChange={(valor) => onChange({ ...params, edadJubilacion: parseInt(valor, 10) || 65 })}
-            className="mt-1.5 flex flex-col gap-2"
-            options={[
-              { value: '60', label: '60 Años (75% de Cuantía)' },
-              { value: '61', label: '61 Años (80% de Cuantía)' },
-              { value: '62', label: '62 Años (85% de Cuantía)' },
-              { value: '63', label: '63 Años (90% de Cuantía)' },
-              { value: '64', label: '64 Años (95% de Cuantía)' },
-              { value: '65', label: '65 Años o más (100% de Cuantía Plena)' },
-            ]}
-          />
+          <Select
+            id="m40-edad"
+            value={params.edadJubilacion}
+            onChange={(e) =>
+              onChange({ ...params, edadJubilacion: parseInt(e.target.value, 10) || 65 })
+            }
+            className="mt-1.5"
+          >
+            <option value={60}>60 Años (75% de Cuantía)</option>
+            <option value={61}>61 Años (80% de Cuantía)</option>
+            <option value={62}>62 Años (85% de Cuantía)</option>
+            <option value={63}>63 Años (90% de Cuantía)</option>
+            <option value={64}>64 Años (95% de Cuantía)</option>
+            <option value={65}>65 Años o más (100% de Cuantía Plena)</option>
+          </Select>
         </div>
 
         {/* Asignación Familiar */}
