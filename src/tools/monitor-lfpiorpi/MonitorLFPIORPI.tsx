@@ -23,7 +23,7 @@ import {
   Printer,
   Trash2,
 } from 'lucide-react';
-import { GlassButton } from '@/components/ui/GlassButton';
+import { Button, Chip } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { useOptionalAuth } from '@/context/AuthContext';
 import { PapelDeTrabajoModal } from '@/components/PapelDeTrabajoModal';
@@ -187,23 +187,16 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
         <div className="flex items-center gap-4">
           {onBack && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface-2 text-ink transition-colors hover:bg-surface-2/80"
-              title="Volver al dashboard"
-            >
+            <Button onClick={onBack} className="h-10 w-10 px-0" title="Volver al dashboard">
               <ArrowLeft size={18} />
-            </button>
+            </Button>
           )}
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-playfair text-2xl font-black tracking-tight text-ink sm:text-3xl">
                 Monitor de Actividades Vulnerables LFPIORPI
               </h1>
-              <span className="rounded-full border border-gold/30 bg-gold/15 px-2.5 py-0.5 font-orbitron text-[11px] font-bold tracking-wide text-navy">
-                HERRAMIENTA #17 · COMPLIANCE
-              </span>
+              <Chip>HERRAMIENTA #17 · COMPLIANCE</Chip>
             </div>
             <p className="mt-1 text-xs text-muted sm:text-sm">
               Motor determinista contra topes en UMA 2026 con regla de acumulación móvil de 6 meses
@@ -214,27 +207,18 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
 
         {/* Acciones de Plantilla */}
         <div className="flex flex-wrap items-center gap-2">
-          <GlassButton
-            type="button"
-            variant="default"
-            size="sm"
-            onClick={handleDescargarPlantilla}
-            className="text-xs"
-          >
-            <ArrowDownToLine size={14} className="mr-1.5 text-navy" />
+          <Button onClick={handleDescargarPlantilla}>
+            <ArrowDownToLine size={14} className="text-ds-primary" />
             Descargar Plantilla CSV
-          </GlassButton>
-          <GlassButton
-            type="button"
-            variant="primary"
-            size="sm"
+          </Button>
+          <Button
+            variant={evaluacion ? 'secondary' : 'primary'}
             disabled={isProcessing}
             onClick={handleCargarEjemplo}
-            className="text-xs font-bold"
           >
-            <Sparkles size={14} className="mr-1.5 text-gold-dark" />
+            <Sparkles size={14} className={evaluacion ? 'text-ds-primary' : undefined} />
             Cargar Muestra 1-Click
-          </GlassButton>
+          </Button>
         </div>
       </div>
 
@@ -260,9 +244,9 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
             };
             reader.readAsText(file);
           }}
-          className="relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-surface-2/40 p-10 text-center transition-all hover:border-navy/40 hover:bg-surface-2/70"
+          className="relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-ds-hairline bg-ds-canvas p-10 text-center transition-colors hover:border-ds-primary"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-navy/20 bg-navy/5 text-navy">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-ds-hairline bg-surface text-ds-primary">
             <UploadCloud size={32} />
           </div>
           <h3 className="mt-4 font-playfair text-xl font-bold text-ink">
@@ -282,22 +266,17 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
           />
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <GlassButton
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-            >
+            <Button onClick={() => fileInputRef.current?.click()}>
               <FileSpreadsheet size={15} className="mr-2" />
               Seleccionar Archivo CSV
-            </GlassButton>
-            <GlassButton type="button" variant="default" size="sm" onClick={handleCargarEjemplo}>
-              <Sparkles size={14} className="mr-1.5 text-navy" />
+            </Button>
+            <Button onClick={handleCargarEjemplo}>
+              <Sparkles size={14} className="text-ds-primary" />
               Probar con Datos de Ejemplo
-            </GlassButton>
+            </Button>
           </div>
 
-          <div className="mt-4 font-mono text-[11px] text-muted">
+          <div className="mt-4 font-mono text-xs text-muted">
             Columnas requeridas: <strong>ID Cliente/RFC</strong>, <strong>Fecha de Pago</strong>,{' '}
             <strong>Monto Cobrado</strong>, <strong>Concepto</strong>.
           </div>
@@ -306,9 +285,9 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
 
       {/* ═══ MENSAJES DE ERROR O ADVERTENCIA ═══ */}
       {errores.length > 0 && (
-        <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-xs text-rose-900">
+        <div className="rounded-lg border border-ds-error bg-surface p-4 text-xs text-ds-error">
           <div className="flex items-center gap-2 font-bold">
-            <AlertTriangle size={15} className="text-rose-600" />
+            <AlertTriangle size={15} />
             <span>Errores de importación:</span>
           </div>
           <ul className="mt-1 list-inside list-disc space-y-0.5">
@@ -320,12 +299,12 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
       )}
 
       {advertencias.length > 0 && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
+        <div className="rounded-lg border border-ds-warning bg-surface p-4 text-xs text-ink">
           <div className="flex items-center gap-2 font-bold">
-            <AlertTriangle size={15} className="text-amber-600" />
+            <AlertTriangle size={15} className="text-ds-warning" />
             <span>Avisos de validación ({advertencias.length}):</span>
           </div>
-          <ul className="mt-1 max-h-28 list-inside list-disc space-y-0.5 overflow-y-auto text-[11px]">
+          <ul className="mt-1 max-h-28 list-inside list-disc space-y-0.5 overflow-y-auto text-xs">
             {advertencias.map((adv, idx) => (
               <li key={idx}>{adv}</li>
             ))}
@@ -339,24 +318,18 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
           {/* Barra de estado con resumen y botón de reset */}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="font-orbitron text-xs font-bold uppercase tracking-wider text-navy">
-                Resultados del Monitoreo
-              </span>
-              <span className="rounded-full bg-navy/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-navy">
+              <span className="text-sm font-semibold text-ink">Resultados del Monitoreo</span>
+              <Chip>
                 {evaluacion.resumen.totalOperaciones} pagos agrupados en{' '}
                 {evaluacion.resumen.totalClientes} clientes
-              </span>
+              </Chip>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleLimpiarDatos}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 font-inter text-xs text-muted hover:border-rose-300 hover:text-rose-600"
-              >
+              <Button onClick={handleLimpiarDatos} className="text-ds-error">
                 <Trash2 size={13} />
                 Limpiar datos
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -367,56 +340,47 @@ export function MonitorLFPIORPI({ onBack }: MonitorLFPIORPIProps) {
           <TablaMonitorLFPIORPI clientes={evaluacion.clientes} />
 
           {/* Sello SHA-256 y Barra de Expediente Único */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-navy/20 bg-gradient-to-r from-navy/5 to-surface-2 p-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-ds-hairline bg-ds-canvas p-4 text-xs">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-navy">
-                <ShieldCheck size={16} className="text-gold-dark" />
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-ink">
+                <ShieldCheck size={16} className="text-ds-primary" />
                 <span>FOLIO DE INTEGRIDAD (SHA-256):</span>
               </div>
-              <div className="break-all font-mono text-[10px] text-muted">
+              <div className="break-all font-mono text-xs text-muted">
                 {evaluacion.resumen.hashAuditoria}
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {archivedRecord && (
-                <GlassButton
-                  type="button"
-                  variant="default"
-                  size="sm"
-                  onClick={() => setShowPapelModal(true)}
-                  className="text-xs"
-                >
-                  <Printer size={14} className="mr-1.5 text-navy" />
+                <Button onClick={() => setShowPapelModal(true)}>
+                  <Printer size={14} className="text-ds-primary" />
                   Ver Papel de Trabajo Oficial
-                </GlassButton>
+                </Button>
               )}
 
               {activeClient ? (
-                <GlassButton
-                  type="button"
-                  variant={archivedRecord ? 'default' : 'primary'}
-                  size="sm"
+                <Button
+                  variant={archivedRecord ? 'secondary' : 'primary'}
                   disabled={isArchiving || Boolean(archivedRecord)}
                   onClick={handleArchivarEnExpediente}
-                  className="text-xs font-bold"
                 >
                   {archivedRecord ? (
                     <>
-                      <Check size={14} className="mr-1.5 text-emerald-600" />
+                      <Check size={14} className="text-ds-success" />
                       Archivado en Expediente
                     </>
                   ) : isArchiving ? (
                     'Archivando...'
                   ) : (
                     <>
-                      <FolderKanban size={14} className="mr-1.5 text-gold-dark" />
+                      <FolderKanban size={14} />
                       Archivar Dictamen en {activeClient.nombre.slice(0, 20)}
                     </>
                   )}
-                </GlassButton>
+                </Button>
               ) : (
-                <span className="text-[11px] italic text-muted">
+                <span className="text-xs italic text-muted">
                   Selecciona un cliente arriba para archivar el dictamen en su expediente.
                 </span>
               )}

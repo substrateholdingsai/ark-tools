@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { Scale, Info, ShieldAlert } from 'lucide-react';
+import { Card, Chip, Select } from '@/components/ds';
 import type { FraccionLFPIORPI, ActividadVulnerable } from '../types';
 import { CATALOGO_ACTIVIDADES_VULNERABLES } from '../lib/evaluadorActividadesVulnerables';
 
@@ -26,27 +27,26 @@ export const PanelFiltrosVulnerables: React.FC<Props> = ({
   const umbralAvMXN = actividadActual.umbralAvisoUMA * umaDiaria;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+    <Card className="p-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         {/* Selector de Giro / Fracción */}
         <div className="flex-1 space-y-3">
-          <label className="flex items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-wider text-navy">
-            <Scale size={16} className="text-gold-dark" />
+          <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Scale size={16} className="text-ds-primary" />
             <span>Tipo de Actividad Vulnerable (Art. 17 LFPIORPI)</span>
           </label>
-          <select
+          <Select
             value={fraccionSeleccionada}
             onChange={(e) => onCambiarFraccion(e.target.value as FraccionLFPIORPI)}
-            className="w-full rounded-xl border border-line bg-surface-2 px-4 py-3 font-inter text-[14px] font-semibold text-ink transition focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/20"
           >
             {CATALOGO_ACTIVIDADES_VULNERABLES.map((act) => (
               <option key={act.fraccion} value={act.fraccion}>
                 {act.nombre} — {act.descripcionCorta}
               </option>
             ))}
-          </select>
-          <div className="flex items-center gap-2 text-[12px] text-muted">
-            <Info size={14} className="shrink-0 text-navy" />
+          </Select>
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <Info size={14} className="shrink-0 text-ds-primary" />
             <span>
               Fundamento: <strong className="text-ink">{actividadActual.fundamentoLegal}</strong>.
               Regla de acumulación obligatoria: <strong>6 meses continuos</strong>.
@@ -57,53 +57,51 @@ export const PanelFiltrosVulnerables: React.FC<Props> = ({
         {/* Cajas de Umbrales Legales */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:w-[460px]">
           {/* Umbral Identificación */}
-          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 transition-all">
+          <div className="rounded-lg border border-ds-warning bg-surface p-4">
             <div className="flex items-center justify-between">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                1. Identificación
-              </span>
-              <span className="rounded-full bg-amber-200/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-900">
+              <span className="text-xs font-semibold text-ink">1. Identificación</span>
+              <Chip className="text-ds-warning">
                 {actividadActual.umbralIdentificacionUMA.toLocaleString('es-MX')} UMA
-              </span>
+              </Chip>
             </div>
-            <div className="mt-2 font-mono text-xl font-black text-amber-950">
+            <div className="mt-2 font-mono text-xl font-bold tabular-nums text-ink">
               $
               {umbralIdMXN.toLocaleString('es-MX', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{' '}
-              <span className="text-xs font-semibold text-amber-700">MXN</span>
+              <span className="text-xs font-semibold text-muted">MXN</span>
             </div>
-            <p className="mt-1 text-[11px] leading-tight text-amber-800">
+            <p className="mt-1 text-xs leading-tight text-muted">
               Obligación: Integrar expediente único de identificación del cliente.
             </p>
           </div>
 
           {/* Umbral Aviso UIF */}
-          <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-4 transition-all">
+          <div className="rounded-lg border border-ds-error bg-surface p-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1 font-orbitron text-[10px] font-bold uppercase tracking-wider text-rose-800">
-                <ShieldAlert size={12} className="text-rose-600" />
+              <div className="flex items-center gap-1 text-xs font-semibold text-ink">
+                <ShieldAlert size={12} className="text-ds-error" />
                 <span>2. Aviso SAT / UIF</span>
               </div>
-              <span className="rounded-full bg-rose-200/80 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-900">
+              <Chip className="text-ds-error">
                 {actividadActual.umbralAvisoUMA.toLocaleString('es-MX')} UMA
-              </span>
+              </Chip>
             </div>
-            <div className="mt-2 font-mono text-xl font-black text-rose-950">
+            <div className="mt-2 font-mono text-xl font-bold tabular-nums text-ink">
               $
               {umbralAvMXN.toLocaleString('es-MX', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{' '}
-              <span className="text-xs font-semibold text-rose-700">MXN</span>
+              <span className="text-xs font-semibold text-muted">MXN</span>
             </div>
-            <p className="mt-1 text-[11px] leading-tight text-rose-800">
+            <p className="mt-1 text-xs leading-tight text-muted">
               Obligación: Presentar reporte en el Portal Antilavado (SPPLD).
             </p>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };

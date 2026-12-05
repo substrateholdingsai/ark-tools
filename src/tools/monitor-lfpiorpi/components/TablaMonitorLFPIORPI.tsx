@@ -12,6 +12,7 @@ import {
   ArrowUpDown,
 } from 'lucide-react';
 import type { ResultadoCliente, NivelRiesgo } from '../types';
+import { Button, Card, Chip, SegmentedControl } from '@/components/ds';
 
 interface Props {
   clientes: ResultadoCliente[];
@@ -21,6 +22,10 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
   const [busqueda, setBusqueda] = useState('');
   const [filtroRiesgo, setFiltroRiesgo] = useState<NivelRiesgo | 'TODOS'>('TODOS');
   const [ordenAsc, setOrdenAsc] = useState(false);
+  const opcionesRiesgo = (['TODOS', 'ROJO', 'AMARILLO', 'VERDE'] as const).map((nivel) => ({
+    value: nivel,
+    label: nivel === 'TODOS' ? 'Todos' : nivel,
+  }));
 
   const clientesFiltrados = useMemo(() => {
     let res = [...clientes];
@@ -48,32 +53,31 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
     switch (nivel) {
       case 'ROJO':
         return (
-          <span className="shadow-xs inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-100 px-2.5 py-1 font-orbitron text-[10px] font-black uppercase tracking-wider text-rose-900">
-            <ShieldAlert size={13} className="text-rose-600" />
+          <Chip className="text-ds-error">
+            <ShieldAlert size={13} className="mr-1" />
             AVISO UIF
-          </span>
+          </Chip>
         );
       case 'AMARILLO':
         return (
-          <span className="shadow-xs inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 font-orbitron text-[10px] font-black uppercase tracking-wider text-amber-900">
-            <AlertTriangle size={13} className="text-amber-700" />
+          <Chip className="text-ds-warning">
+            <AlertTriangle size={13} className="mr-1" />
             IDENTIFICACIÓN
-          </span>
+          </Chip>
         );
       case 'VERDE':
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-orbitron text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-            <CheckCircle2 size={13} className="text-emerald-600" />
+          <Chip className="text-ds-success">
+            <CheckCircle2 size={13} className="mr-1" />
             POR DEBAJO
-          </span>
+          </Chip>
         );
     }
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-sm">
-      {/* Barra de Filtros y Búsqueda */}
+    <Card className="space-y-4 p-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         {/* Búsqueda por RFC / ID */}
         <div className="relative flex-1 sm:max-w-xs">
@@ -83,54 +87,53 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por RFC o ID..."
-            className="w-full rounded-xl border border-line bg-surface-2 py-2 pl-9 pr-3 font-inter text-[13px] text-ink transition focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy"
+            className="h-10 w-full rounded-md border border-ds-border-input bg-surface py-2 pl-9 pr-3 text-sm text-ink transition focus:border-ds-primary focus:outline-none"
           />
         </div>
 
         {/* Filtros de Riesgo */}
         <div className="flex flex-wrap items-center gap-2">
-          {(['TODOS', 'ROJO', 'AMARILLO', 'VERDE'] as const).map((nivel) => (
-            <button
-              key={nivel}
-              type="button"
-              onClick={() => setFiltroRiesgo(nivel)}
-              className={`rounded-lg px-3 py-1.5 font-orbitron text-[10px] font-bold uppercase transition ${
-                filtroRiesgo === nivel
-                  ? 'shadow-xs bg-navy text-white'
-                  : 'border border-line bg-surface-2 text-muted hover:border-navy/30 hover:text-ink'
-              }`}
-            >
-              {nivel === 'TODOS' ? 'Todos' : nivel}
-            </button>
-          ))}
+          <SegmentedControl
+            label={String(opcionesRiesgo[0]?.label)}
+            value={filtroRiesgo}
+            onChange={setFiltroRiesgo}
+            options={opcionesRiesgo}
+            className="grid grid-cols-2 gap-2 lg:flex"
+          />
 
-          {/* Toggle de ordenamiento */}
-          <button
-            type="button"
-            onClick={() => setOrdenAsc(!ordenAsc)}
-            className="flex items-center gap-1 rounded-lg border border-line bg-surface-2 px-3 py-1.5 font-inter text-[11px] font-semibold text-muted hover:text-ink"
-            title="Ordenar por monto acumulado"
-          >
+          <Button onClick={() => setOrdenAsc(!ordenAsc)} title="Ordenar por monto acumulado">
             <ArrowUpDown size={13} />
             <span>{ordenAsc ? 'Monto ↑' : 'Monto ↓'}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Tabla de Resultados */}
-      <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="w-full border-collapse text-left font-inter text-[12px]">
+      <div className="overflow-x-auto rounded-lg border border-ds-hairline">
+        <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-line bg-surface-2 font-orbitron text-[10px] font-bold uppercase tracking-wider text-muted">
-              <th className="px-4 py-3">Cliente / RFC</th>
-              <th className="px-4 py-3">Ventana 6 Meses</th>
-              <th className="px-4 py-3 text-right">Monto Acumulado (6M)</th>
-              <th className="px-4 py-3">Semáforo LFPIORPI</th>
-              <th className="px-4 py-3">Avance vs Umbrales</th>
-              <th className="px-4 py-3">Acción Legal Inmediata</th>
+            <tr className="border-b border-ds-hairline bg-ds-canvas font-semibold text-muted">
+              <th scope="col" className="px-4 py-3">
+                Cliente / RFC
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Ventana 6 Meses
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Monto Acumulado (6M)
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Semáforo LFPIORPI
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Avance vs Umbrales
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Acción Legal Inmediata
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line/70">
+          <tbody className="divide-y divide-ds-hairline">
             {clientesFiltrados.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-8 text-center text-muted">
@@ -139,38 +142,29 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
               </tr>
             ) : (
               clientesFiltrados.map((cliente) => (
-                <tr
-                  key={cliente.idCliente}
-                  className={`hover:bg-black/2 transition ${
-                    cliente.nivelRiesgo === 'ROJO'
-                      ? 'bg-rose-50/20'
-                      : cliente.nivelRiesgo === 'AMARILLO'
-                        ? 'bg-amber-50/20'
-                        : ''
-                  }`}
-                >
+                <tr key={cliente.idCliente} className="transition-colors hover:bg-ds-canvas">
                   {/* Cliente / RFC */}
                   <td className="px-4 py-3.5">
                     <div className="font-mono font-bold text-ink">{cliente.idCliente}</div>
-                    <div className="text-[11px] text-muted">
+                    <div className="text-xs text-muted">
                       {cliente.operacionesCount} operación(es) registrada(s)
                     </div>
                   </td>
 
                   {/* Fechas de la ventana */}
-                  <td className="px-4 py-3.5 font-mono text-[11px] text-muted">
+                  <td className="px-4 py-3.5 font-mono text-xs text-muted">
                     <div>{cliente.primeraOperacion || 'N/A'}</div>
-                    <div className="text-[10px]">hasta {cliente.ultimaOperacion || 'N/A'}</div>
+                    <div className="text-xs">hasta {cliente.ultimaOperacion || 'N/A'}</div>
                   </td>
 
                   {/* Monto Acumulado */}
-                  <td className="px-4 py-3.5 text-right font-mono text-[13px] font-bold text-ink">
+                  <td className="px-4 py-3.5 text-right font-mono text-sm font-semibold tabular-nums text-ink">
                     $
                     {cliente.totalAcumulado6Meses.toLocaleString('es-MX', {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}{' '}
-                    <span className="text-[10px] font-normal text-muted">MXN</span>
+                    <span className="text-xs font-normal text-muted">MXN</span>
                   </td>
 
                   {/* Semáforo */}
@@ -179,7 +173,7 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
                   {/* Barra de Avance */}
                   <td className="min-w-[180px] px-4 py-3.5">
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[10px]">
+                      <div className="flex justify-between text-xs">
                         <span className="text-muted">Aviso (3,210 UMA):</span>
                         <span className="font-mono font-bold text-ink">
                           {cliente.porcentajeAviso}%
@@ -203,13 +197,13 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
                   {/* Acción Requerida */}
                   <td className="px-4 py-3.5">
                     {cliente.nivelRiesgo === 'ROJO' ? (
-                      <div className="flex items-center gap-1.5 font-semibold text-rose-800">
-                        <FileText size={14} className="shrink-0 text-rose-600" />
+                      <div className="flex items-center gap-1.5 font-semibold text-ds-error">
+                        <FileText size={14} className="shrink-0" />
                         <span>Presentar Aviso SPPLD</span>
                       </div>
                     ) : cliente.nivelRiesgo === 'AMARILLO' ? (
-                      <div className="flex items-center gap-1.5 font-semibold text-amber-800">
-                        <FileText size={14} className="shrink-0 text-amber-600" />
+                      <div className="flex items-center gap-1.5 font-semibold text-ds-warning">
+                        <FileText size={14} className="shrink-0" />
                         <span>Integrar Expediente de Cliente</span>
                       </div>
                     ) : (
@@ -222,6 +216,6 @@ export const TablaMonitorLFPIORPI: React.FC<Props> = ({ clientes }) => {
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 };
