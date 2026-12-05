@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { CheckCircle2, Copy, Check, ExternalLink, MessageCircle, Share2, Info } from 'lucide-react';
-import { BadgeGold } from '@/components/ui';
+import { Button, Card, Chip } from '@/components/ds';
 import { generarMensajeWhatsApp, formatearMXN } from '../lib/clipClient';
 import type { ClipCheckoutResult } from '../types';
 
@@ -40,17 +40,17 @@ export const LinkGeneradoCard: React.FC<LinkGeneradoCardProps> = ({
   });
 
   return (
-    <div className="bg-surface-raised/80 space-y-6 rounded-2xl border-2 border-gold/40 p-6 shadow-2xl shadow-gold/15 md:p-8">
+    <Card className="space-y-6">
       {/* Cabecera */}
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 border-b border-ds-hairline pb-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/20 text-emerald-400 shadow-inner">
+          <div className="flex h-12 w-12 items-center justify-center rounded-md bg-ds-canvas text-ds-success">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-playfair text-xl font-bold text-ink">¡Link de Pago Generado!</h3>
-              <BadgeGold size="sm">ACTIVO</BadgeGold>
+              <h3 className="font-sans text-xl font-semibold text-ink">¡Link de Pago Generado!</h3>
+              <Chip>Activo</Chip>
             </div>
             <p className="text-xs text-muted">
               Listo para enviar a tu cliente por WhatsApp, correo o mensaje
@@ -59,8 +59,8 @@ export const LinkGeneradoCard: React.FC<LinkGeneradoCardProps> = ({
         </div>
 
         <div className="text-right">
-          <span className="block text-[10px] font-bold uppercase text-muted">Monto a cobrar</span>
-          <span className="font-mono text-xl font-black text-gold">
+          <span className="block text-xs font-medium text-muted">Monto a cobrar</span>
+          <span className="font-sans text-xl font-bold text-ink">
             {formatearMXN(resultado.amount)}
           </span>
         </div>
@@ -68,18 +68,15 @@ export const LinkGeneradoCard: React.FC<LinkGeneradoCardProps> = ({
 
       {/* URL para Copiar */}
       <div className="space-y-2">
-        <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-          <Share2 className="h-3.5 w-3.5 text-gold" />
+        <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          <Share2 className="h-3.5 w-3.5 text-ds-primary" />
           Enlace Clip Checkout
         </label>
         <div className="flex items-center gap-2">
-          <div className="flex-1 select-all overflow-x-auto rounded-xl border border-white/10 bg-surface p-3 font-mono text-xs text-ink">
+          <div className="min-w-0 flex-1 select-all overflow-x-auto rounded-md border border-ds-hairline bg-surface p-3 font-sans text-xs text-ink">
             {resultado.payment_request_url}
           </div>
-          <button
-            onClick={handleCopiar}
-            className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gold px-4 py-3 text-xs font-bold text-navy shadow-md transition-all hover:bg-gold/90"
-          >
+          <Button onClick={handleCopiar} className="shrink-0">
             {copiado ? (
               <>
                 <Check className="h-4 w-4" />
@@ -91,7 +88,7 @@ export const LinkGeneradoCard: React.FC<LinkGeneradoCardProps> = ({
                 Copiar
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -101,34 +98,34 @@ export const LinkGeneradoCard: React.FC<LinkGeneradoCardProps> = ({
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-center text-xs font-bold text-white shadow-lg shadow-emerald-950/40 transition-colors hover:bg-emerald-500"
+          className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md border border-ds-border-input bg-surface px-4 py-2 text-center font-sans text-sm font-semibold text-ink hover:bg-ds-canvas"
         >
           <MessageCircle className="h-4 w-4" />
-          ENVIAR POR WHATSAPP AHORA
+          Enviar por WhatsApp ahora
         </a>
 
         <a
           href={resultado.payment_request_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-surface-raised inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-3.5 text-center text-xs font-semibold text-ink transition-colors hover:bg-surface"
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-ds-border-input bg-surface px-4 py-2 font-sans text-sm font-semibold text-ink hover:bg-ds-canvas"
         >
-          <ExternalLink className="h-4 w-4 text-gold" />
+          <ExternalLink className="h-4 w-4 text-ds-primary" />
           Probar Link en Clip
         </a>
       </div>
 
       {/* Aviso de Modo o Certificación */}
       {resultado.is_mock && (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-950/30 p-3.5 text-xs text-amber-200/90">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+        <div className="flex items-start gap-2 rounded-md border border-ds-warning bg-surface p-3 text-xs text-ink">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-ds-warning" />
           <div>
-            <strong className="font-semibold text-amber-300">Modo de Demostración:</strong>{' '}
+            <strong className="font-semibold text-ds-warning">Modo de Demostración:</strong>{' '}
             {resultado.notice ||
               'Agrega CLIP_API_KEY y CLIP_API_SECRET en tus variables de Cloudflare para conectar directo con tu cuenta Clip.'}
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 };

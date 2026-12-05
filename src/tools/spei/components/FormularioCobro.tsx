@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { DollarSign, FileText, User, Phone, Tag, Calendar, Sparkles, Loader2 } from 'lucide-react';
-import { GlassButton } from '@/components/ui';
+import { Button, Checkbox, SegmentedControl } from '@/components/ds';
 import type { ClipCheckoutPayload } from '../types';
 
 interface FormularioCobroProps {
@@ -78,8 +78,8 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
     <form onSubmit={handleSubmit} className="w-full space-y-6">
       {/* Monto */}
       <div className="space-y-2">
-        <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-          <DollarSign className="h-3.5 w-3.5 text-gold" />
+        <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          <DollarSign className="h-3.5 w-3.5 text-ds-primary" />
           Monto a cobrar (MXN)
         </label>
         <div className="relative">
@@ -94,39 +94,35 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
             required
             value={montoStr}
             onChange={(e) => handleMontoInputChange(e.target.value)}
-            className="bg-surface-raised w-full rounded-2xl border border-white/10 py-3.5 pl-9 pr-4 font-mono text-xl font-bold text-ink transition-colors placeholder:text-muted/40 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+            className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface py-2 pl-9 pr-4 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
             placeholder="0.00"
           />
         </div>
 
         {/* Botones rápidos de monto */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="mr-1 text-[10px] font-bold uppercase text-muted">Rápidos:</span>
-          {PRESETS_MONTO.map((p) => (
-            <button
-              type="button"
-              key={p}
-              onClick={() => handlePresetClick(p)}
-              className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
-                parseFloat(montoStr) === p
-                  ? 'border-gold/40 bg-gold/20 font-bold text-gold'
-                  : 'hover:bg-surface-raised border-white/5 bg-surface text-muted'
-              }`}
-            >
-              ${p.toLocaleString('es-MX')}
-            </button>
-          ))}
+          <span className="mr-1 text-xs font-medium text-muted">Rápidos:</span>
+          <SegmentedControl
+            label="Rápidos"
+            className="flex flex-wrap gap-2"
+            value={String(parseFloat(montoStr))}
+            onChange={(valor) => handlePresetClick(Number(valor))}
+            options={PRESETS_MONTO.map((p) => ({
+              value: String(p),
+              label: `$${p.toLocaleString('es-MX')}`,
+            }))}
+          />
         </div>
       </div>
 
       {/* Concepto / Descripción */}
       <div className="space-y-2">
-        <label className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted">
+        <label className="flex items-center justify-between text-sm font-medium text-ink">
           <span className="flex items-center gap-1.5">
-            <FileText className="h-3.5 w-3.5 text-gold" />
+            <FileText className="h-3.5 w-3.5 text-ds-primary" />
             Concepto del Cobro
           </span>
-          <span className="text-[10px] text-muted">{concepto.length}/250</span>
+          <span className="text-xs text-muted">{concepto.length}/250</span>
         </label>
         <input
           type="text"
@@ -135,15 +131,15 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
           value={concepto}
           onChange={(e) => setConcepto(e.target.value)}
           placeholder="Ej. Honorarios Contables Mensuales Marzo 2026"
-          className="bg-surface-raised w-full rounded-xl border border-white/10 px-4 py-3 text-xs text-ink transition-colors placeholder:text-muted/50 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+          className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
         />
       </div>
 
       {/* Cliente y Teléfono WhatsApp */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-            <User className="h-3.5 w-3.5 text-gold" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <User className="h-3.5 w-3.5 text-ds-primary" />
             Nombre del Cliente (Opcional)
           </label>
           <input
@@ -151,13 +147,13 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
             value={cliente}
             onChange={(e) => setCliente(e.target.value)}
             placeholder="Ej. Juan Pérez / Empresa SA"
-            className="bg-surface-raised w-full rounded-xl border border-white/10 px-4 py-3 text-xs text-ink transition-colors placeholder:text-muted/50 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+            className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-            <Phone className="h-3.5 w-3.5 text-emerald-400" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <Phone className="h-3.5 w-3.5 text-ds-primary" />
             WhatsApp del Cliente (Opcional)
           </label>
           <input
@@ -165,7 +161,7 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
             value={telefono}
             onChange={(e) => setTelefono(e.target.value)}
             placeholder="Ej. 5512345678"
-            className="bg-surface-raised w-full rounded-xl border border-white/10 px-4 py-3 text-xs text-ink transition-colors placeholder:text-muted/50 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+            className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
           />
         </div>
       </div>
@@ -173,8 +169,8 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
       {/* Referencia interna y Expiración */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-            <Tag className="h-3.5 w-3.5 text-gold" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <Tag className="h-3.5 w-3.5 text-ds-primary" />
             Folio o Referencia Interna
           </label>
           <input
@@ -182,106 +178,81 @@ export const FormularioCobro: React.FC<FormularioCobroProps> = ({
             value={referencia}
             onChange={(e) => setReferencia(e.target.value)}
             placeholder="Ej. FAC-2026-088"
-            className="bg-surface-raised w-full rounded-xl border border-white/10 px-4 py-3 text-xs text-ink transition-colors placeholder:text-muted/50 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+            className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-            <Calendar className="h-3.5 w-3.5 text-gold" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <Calendar className="h-3.5 w-3.5 text-ds-primary" />
             Vigencia del Enlace
           </label>
-          <select
-            value={diasExpiracion}
-            onChange={(e) => setDiasExpiracion(Number(e.target.value))}
-            className="bg-surface-raised w-full cursor-pointer rounded-xl border border-white/10 px-4 py-3 text-xs text-ink transition-colors focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
-          >
-            <option value={1}>Expira en 24 horas</option>
-            <option value={3}>Expira en 3 días</option>
-            <option value={7}>Expira en 7 días (Recomendado)</option>
-            <option value={30}>Expira en 30 días</option>
-            <option value={0}>Sin expiración automática</option>
-          </select>
+          <SegmentedControl
+            label="Vigencia del Enlace"
+            value={String(diasExpiracion)}
+            onChange={(valor) => setDiasExpiracion(Number(valor))}
+            className="flex flex-wrap gap-2"
+            options={[
+              { value: '1', label: 'Expira en 24 horas' },
+              { value: '3', label: 'Expira en 3 días' },
+              { value: '7', label: 'Expira en 7 días (Recomendado)' },
+              { value: '30', label: 'Expira en 30 días' },
+              { value: '0', label: 'Sin expiración automática' },
+            ]}
+          />
         </div>
       </div>
 
       {/* Meses Sin Intereses */}
       <div className="space-y-2">
-        <label className="block text-xs font-bold uppercase tracking-wider text-muted">
+        <label className="block text-sm font-medium text-ink">
           Plazo / Meses Sin Intereses (MSI)
         </label>
-        <div className="grid grid-cols-5 gap-2">
-          {[
-            { m: 0, label: 'Contado' },
-            { m: 3, label: '3 MSI' },
-            { m: 6, label: '6 MSI' },
-            { m: 9, label: '9 MSI' },
-            { m: 12, label: '12 MSI' },
-          ].map((item) => (
-            <button
-              type="button"
-              key={item.m}
-              onClick={() => handleMsiChange(item.m)}
-              className={`rounded-xl border px-1 py-2 text-center text-xs font-medium transition-colors ${
-                msi === item.m
-                  ? 'border-gold bg-gold font-bold text-navy shadow-md'
-                  : 'hover:bg-surface-raised border-white/10 bg-surface text-muted'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Plazo / Meses Sin Intereses (MSI)"
+          value={String(msi)}
+          onChange={(valor) => handleMsiChange(Number(valor))}
+          className="flex flex-wrap gap-2"
+          options={[
+            { value: '0', label: 'Contado' },
+            { value: '3', label: '3 MSI' },
+            { value: '6', label: '6 MSI' },
+            { value: '9', label: '9 MSI' },
+            { value: '12', label: '12 MSI' },
+          ]}
+        />
       </div>
 
       {/* Toggle OXXO */}
-      <div className="bg-surface-raised/40 flex items-center justify-between rounded-xl border border-white/5 p-4">
-        <div>
-          <span className="block text-xs font-semibold text-ink">
-            Aceptar Pagos en Efectivo en OXXO®
-          </span>
-          <span className="text-[11px] text-muted">
-            Permite al cliente generar un código de barras para liquidar en cualquier tienda OXXO.
-          </span>
-        </div>
-        <label className="relative inline-flex cursor-pointer items-center">
-          <input
-            type="checkbox"
-            checked={enableOxxo}
-            onChange={(e) => setEnableOxxo(e.target.checked)}
-            className="peer sr-only"
-          />
-          <div className="bg-slate-700 peer h-6 w-11 rounded-full after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-gold peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none"></div>
-        </label>
+      <div className="rounded-md border border-ds-hairline bg-ds-canvas p-4">
+        <Checkbox
+          checked={enableOxxo}
+          onChange={(e) => setEnableOxxo(e.target.checked)}
+          label="Aceptar Pagos en Efectivo en OXXO®"
+          help="Permite al cliente generar un código de barras para liquidar en cualquier tienda OXXO."
+        />
       </div>
 
       {errorValidacion && (
-        <div className="rounded-xl border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">
+        <div className="rounded-md border border-ds-error bg-surface p-3 text-sm text-ds-error">
           {errorValidacion}
         </div>
       )}
 
       {/* Botón de Generación */}
-      <GlassButton
-        type="submit"
-        variant="primary"
-        size="lg"
-        fullWidth
-        disabled={isLoading}
-        className="shadow-xl shadow-gold/25"
-      >
+      <Button type="submit" variant="primary" fullWidth disabled={isLoading}>
         {isLoading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            GENERANDO CHECKOUT EN CLIP...
+            Generando checkout en Clip...
           </>
         ) : (
           <>
             <Sparkles className="h-4 w-4" />
-            GENERAR LINK DE PAGO CLIP
+            Generar link de pago Clip
           </>
         )}
-      </GlassButton>
+      </Button>
     </form>
   );
 };

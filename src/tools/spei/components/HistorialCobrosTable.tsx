@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { History, Copy, Check, ExternalLink, Trash2 } from 'lucide-react';
+import { Button, Card } from '@/components/ds';
 import { formatearMXN } from '../lib/clipClient';
 import type { LinkCobroGuardado } from '../types';
 
@@ -31,17 +32,17 @@ export const HistorialCobrosTable: React.FC<HistorialCobrosTableProps> = ({
   if (links.length === 0) return null;
 
   return (
-    <div className="w-full space-y-4">
+    <Card className="w-full space-y-4">
       <div className="flex items-center gap-2">
-        <History className="h-4 w-4 text-gold" />
-        <h3 className="font-playfair text-xl font-bold text-ink">Enlaces de Cobro Recientes</h3>
+        <History className="h-4 w-4 text-ds-primary" />
+        <h3 className="font-sans text-xl font-semibold text-ink">Enlaces de Cobro Recientes</h3>
         <span className="text-xs text-muted">({links.length})</span>
       </div>
 
-      <div className="bg-surface-raised/40 overflow-x-auto rounded-2xl border border-white/10 shadow-xl">
+      <div className="overflow-x-auto rounded-md border border-ds-hairline">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-white/10 bg-surface/80 text-[11px] font-bold uppercase tracking-wider text-muted">
+            <tr className="border-b border-ds-hairline bg-ds-canvas text-xs font-semibold text-muted">
               <th className="px-4 py-3">Fecha</th>
               <th className="px-4 py-3">Concepto</th>
               <th className="px-4 py-3">Cliente</th>
@@ -50,10 +51,10 @@ export const HistorialCobrosTable: React.FC<HistorialCobrosTableProps> = ({
               <th className="px-3 py-3 text-center"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-ds-hairline">
             {links.map((item) => (
-              <tr key={item.id} className="transition-colors hover:bg-white/[0.02]">
-                <td className="whitespace-nowrap px-4 py-3 text-[11px] text-muted">
+              <tr key={item.id} className="transition-colors hover:bg-ds-canvas">
+                <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
                   {new Date(item.fecha).toLocaleDateString('es-MX', {
                     day: '2-digit',
                     month: 'short',
@@ -65,19 +66,15 @@ export const HistorialCobrosTable: React.FC<HistorialCobrosTableProps> = ({
                   {item.concepto}
                 </td>
                 <td className="px-4 py-3 text-muted">{item.cliente || '—'}</td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-bold text-gold">
+                <td className="whitespace-nowrap px-4 py-3 text-right font-sans font-semibold text-ink">
                   {formatearMXN(item.monto)}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleCopiar(item.url, item.id)}
-                      className="hover:bg-surface-raised inline-flex items-center gap-1 rounded-lg border border-white/10 bg-surface px-2.5 py-1 text-[11px] text-muted transition-colors hover:text-gold"
-                      title="Copiar link"
-                    >
+                    <Button onClick={() => handleCopiar(item.url, item.id)} title="Copiar link">
                       {copiadoId === item.id ? (
                         <>
-                          <Check className="h-3 w-3 text-emerald-400" />
+                          <Check className="h-3 w-3 text-ds-success" />
                           Copiado
                         </>
                       ) : (
@@ -86,7 +83,7 @@ export const HistorialCobrosTable: React.FC<HistorialCobrosTableProps> = ({
                           Copiar Link
                         </>
                       )}
-                    </button>
+                    </Button>
                     <a
                       href={item.url}
                       target="_blank"
@@ -101,7 +98,7 @@ export const HistorialCobrosTable: React.FC<HistorialCobrosTableProps> = ({
                 <td className="px-3 py-3 text-center">
                   <button
                     onClick={() => onEliminar(item.id)}
-                    className="rounded p-1 text-muted/60 transition-colors hover:text-red-400"
+                    className="rounded p-1 text-muted transition-colors hover:text-ds-error"
                     title="Eliminar del historial"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -112,6 +109,6 @@ export const HistorialCobrosTable: React.FC<HistorialCobrosTableProps> = ({
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 };

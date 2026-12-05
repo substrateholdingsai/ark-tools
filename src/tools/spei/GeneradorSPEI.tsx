@@ -11,6 +11,7 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { ArrowLeft, Check, Zap, Lock, Globe } from 'lucide-react';
+import { Card } from '@/components/ds';
 import {
   DesgloseComisionCard,
   FormularioCobro,
@@ -128,24 +129,24 @@ export function GeneradorSPEI({ onBack }: GeneradorSPEIProps) {
       {onBack && (
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-muted transition-colors hover:text-gold"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
-          VOLVER AL DASHBOARD
+          Volver al dashboard
         </button>
       )}
 
       {/* Encabezado Principal */}
-      <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-6 border-b border-ds-hairline pb-8 md:flex-row md:items-end">
         <div>
           <div className="flex items-center gap-2">
-            <span className="orbitron font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-              CLIP DEVELOPERS API
+            <span className="font-sans text-xs font-semibold text-ds-primary">
+              Clip Developers API
             </span>
-            <span className="text-white/20">•</span>
+            <span className="text-muted">•</span>
             <span className="text-xs text-muted">Checkout Redireccionado v2</span>
           </div>
-          <h1 className="mt-2 font-playfair text-3xl font-black tracking-tight text-ink md:text-5xl">
+          <h1 className="mt-2 font-sans text-3xl font-bold text-ink md:text-4xl">
             Generador de Links de Pago
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -170,14 +171,14 @@ export function GeneradorSPEI({ onBack }: GeneradorSPEIProps) {
       {/* Grid de Formulario y Desglose */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         {/* Formulario */}
-        <section className="bg-surface-raised/40 rounded-2xl border border-white/10 p-6 shadow-xl md:p-8 lg:col-span-7">
-          <h2 className="mb-6 font-playfair text-xl font-bold text-ink">Configuración del Cobro</h2>
+        <Card className="lg:col-span-7">
+          <h2 className="mb-6 font-sans text-xl font-semibold text-ink">Configuración del Cobro</h2>
           <FormularioCobro
             onGenerarLink={handleGenerarLink}
             onMontoChange={handleMontoChange}
             isLoading={isLoading}
           />
-        </section>
+        </Card>
 
         {/* Desglose de Comisión en tiempo real */}
         <section className="space-y-6 lg:col-span-5">
@@ -197,25 +198,25 @@ export function GeneradorSPEI({ onBack }: GeneradorSPEIProps) {
       )}
 
       {/* Badges de Garantía */}
-      <div className="flex flex-wrap items-center justify-center gap-6 border-t border-white/5 pt-4 text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-6 border-t border-ds-hairline pt-4 text-xs text-muted">
         <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-emerald-400" />
+          <Lock className="h-4 w-4 text-ds-success" />
           <span>Cumplimiento PCI DSS Nivel 1 & 3D Secure</span>
         </div>
         <div className="flex items-center gap-2">
-          <Globe className="h-4 w-4 text-gold" />
+          <Globe className="h-4 w-4 text-ds-primary" />
           <span>Infraestructura Backend Cloudflare Workers</span>
         </div>
         <div className="flex items-center gap-2">
-          <Zap className="h-4 w-4 text-gold" />
+          <Zap className="h-4 w-4 text-ds-primary" />
           <span>Depósito garantizado en tu cuenta bancaria</span>
         </div>
       </div>
 
       {/* Toast */}
       {toast && (
-        <div className="animate-fadeIn fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl border border-gold/50 bg-navy px-4 py-3 text-xs font-medium text-ink shadow-2xl shadow-gold/20">
-          <Check className="h-4 w-4 text-emerald-400" />
+        <div className="animate-fadeIn fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-md border border-ds-hairline bg-surface px-4 py-3 text-xs font-medium text-ink shadow-lg">
+          <Check className="h-4 w-4 text-ds-success" />
           <span>{toast}</span>
         </div>
       )}
