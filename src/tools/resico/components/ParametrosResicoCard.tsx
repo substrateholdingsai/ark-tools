@@ -1,5 +1,5 @@
 import { Building2, Calculator, Calendar, Percent, User } from 'lucide-react';
-import { Button, Card, Field, MoneyInput, Select } from '@/components/ds';
+import { Button, Card, Field, MoneyInput, SegmentedControl, Select } from '@/components/ds';
 import type { EntradaResicoPF, EntradaResicoPM, TipoPersonaResico, MesFiscal } from '../types';
 import { NOMBRES_MESES } from '../data/tablasResico';
 
@@ -28,32 +28,32 @@ export function ParametrosResicoCard({
         <div className="mb-2 font-sans text-sm font-medium text-ds-body-strong">
           Modalidad de Contribuyente
         </div>
-        <div className="grid grid-cols-2 gap-2 rounded-md bg-ds-canvas p-1.5">
-          <button
-            type="button"
-            onClick={() => onTipoPersonaChange('fisica')}
-            className={`flex min-h-10 items-center justify-center gap-2 rounded-md border px-3 py-2 font-sans text-sm font-medium transition-colors ${
-              tipoPersona === 'fisica'
-                ? 'border-ds-primary bg-ds-primary-tint text-ds-primary'
-                : 'border-transparent text-muted hover:bg-surface'
-            }`}
-          >
-            <User className="h-4 w-4" />
-            <span>Persona Física (113-E)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onTipoPersonaChange('moral')}
-            className={`flex min-h-10 items-center justify-center gap-2 rounded-md border px-3 py-2 font-sans text-sm font-medium transition-colors ${
-              tipoPersona === 'moral'
-                ? 'border-ds-primary bg-ds-primary-tint text-ds-primary'
-                : 'border-transparent text-muted hover:bg-surface'
-            }`}
-          >
-            <Building2 className="h-4 w-4" />
-            <span>Persona Moral (206)</span>
-          </button>
-        </div>
+        <SegmentedControl
+          label="Modalidad de Contribuyente"
+          className="grid grid-cols-2 gap-2"
+          value={tipoPersona}
+          onChange={onTipoPersonaChange}
+          options={[
+            {
+              value: 'fisica',
+              label: (
+                <>
+                  <User className="h-4 w-4" />
+                  <span>Persona Física (113-E)</span>
+                </>
+              ),
+            },
+            {
+              value: 'moral',
+              label: (
+                <>
+                  <Building2 className="h-4 w-4" />
+                  <span>Persona Moral (206)</span>
+                </>
+              ),
+            },
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

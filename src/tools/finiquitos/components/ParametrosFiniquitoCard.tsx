@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Card, Checkbox, Field, MoneyInput } from '@/components/ds';
+import { Button, Card, Checkbox, Field, MoneyInput, SegmentedControl } from '@/components/ds';
 import type { EntradaFiniquito, TipoBaja } from '../types';
 
 export const FACTOR_INTEGRACION_MINIMO = 1.049315;
@@ -70,18 +70,16 @@ export function ParametrosFiniquitoCard({
 
       <section className="mt-6">
         <div className="mb-2 font-sans text-xs font-medium text-muted">Tipo de Cálculo</div>
-        <div className="grid grid-cols-2 gap-2 rounded-md bg-ds-canvas p-1">
-          {(['finiquito', 'liquidacion'] as TipoBaja[]).map((tipo) => (
-            <Button
-              key={tipo}
-              variant={entrada.tipoBaja === tipo ? 'primary' : 'secondary'}
-              onClick={() => actualizar('tipoBaja', tipo)}
-              aria-pressed={entrada.tipoBaja === tipo}
-            >
-              {tipo === 'finiquito' ? 'Finiquito' : 'Liquidación'}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Tipo de Cálculo"
+          className="grid grid-cols-2 gap-2"
+          value={entrada.tipoBaja}
+          onChange={(tipo) => actualizar('tipoBaja', tipo)}
+          options={(['finiquito', 'liquidacion'] as TipoBaja[]).map((tipo) => ({
+            value: tipo,
+            label: tipo === 'finiquito' ? 'Finiquito' : 'Liquidación',
+          }))}
+        />
         <p className="mt-2 font-sans text-xs text-muted">
           {esLiquidacion
             ? 'Incluye indemnización constitucional y 20 días por año (despido injustificado).'

@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { Button, Card, Checkbox, Field, MoneyInput } from '@/components/ds';
+import { Button, Card, Checkbox, Field, MoneyInput, SegmentedControl } from '@/components/ds';
 import {
   PRESETS_SALARIO,
   TABLA_VACACIONES_LFT,
@@ -22,6 +22,7 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
   const diasNoCoinciden = diasTabla !== null && parametros.diasVacaciones !== diasTabla;
   const sliderMin = menorDeUnAnio ? 0 : 12;
   const presetAnios = [1, 2, 3, 4, 5, 6, 10, 11, 15, 20, 25, 30, 31];
+  const selectedPreset = 'border-ds-primary bg-ds-primary-tint text-ds-primary';
 
   return (
     <Card>
@@ -35,29 +36,24 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
           label="Zona salarial (límite inferior, LSS Art. 28)"
           help="Default: General (resto del país). ZLFN solo si aplica zona fronteriza norte."
         >
-          <div className="flex gap-2">
-            {[
+          <SegmentedControl
+            label="Zona salarial (límite inferior, LSS Art. 28)"
+            value={parametros.zona ?? 'general'}
+            onChange={(zona) => onChange('zona', zona)}
+            options={[
               {
-                v: 'general' as ZonaSalarial,
+                value: 'general' as ZonaSalarial,
                 label: `General ($${CONSTANTES_IMSS.salarioMinimoGeneral})`,
+                id: 'zona-general',
+                testId: 'zona-general',
               },
               {
-                v: 'frontera' as ZonaSalarial,
+                value: 'frontera' as ZonaSalarial,
                 label: `ZLFN ($${CONSTANTES_IMSS.salarioMinimoFrontera})`,
+                testId: 'zona-frontera',
               },
-            ].map((opt) => (
-              <Button
-                id={opt.v === 'general' ? 'zona-general' : undefined}
-                key={opt.v}
-                data-testid={`zona-${opt.v}`}
-                variant={(parametros.zona ?? 'general') === opt.v ? 'primary' : 'secondary'}
-                className="flex-1"
-                onClick={() => onChange('zona', opt.v)}
-              >
-                {opt.label}
-              </Button>
-            ))}
-          </div>
+            ]}
+          />
         </Field>
 
         <Field
@@ -80,8 +76,8 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
             {PRESETS_SALARIO.map((preset) => (
               <Button
                 key={preset.label}
-                variant={parametros.salarioDiario === preset.valor ? 'primary' : 'secondary'}
-                className="min-h-8 px-3 py-1 text-xs"
+                aria-pressed={parametros.salarioDiario === preset.valor}
+                className={`min-h-8 px-3 py-1 text-xs ${parametros.salarioDiario === preset.valor ? selectedPreset : ''}`}
                 onClick={() => onChange('salarioDiario', preset.valor)}
                 title={preset.label}
               >
@@ -179,8 +175,8 @@ export function ParametrosCard({ parametros, onChange, resultado }: ParametrosCa
                 <Button
                   key={preset.label}
                   data-testid={`preset-vac-${preset.anios}`}
-                  variant={!menorDeUnAnio && anios === preset.anios ? 'primary' : 'secondary'}
-                  className="min-h-8 px-3 py-1 text-xs"
+                  aria-pressed={!menorDeUnAnio && anios === preset.anios}
+                  className={`min-h-8 px-3 py-1 text-xs ${!menorDeUnAnio && anios === preset.anios ? selectedPreset : ''}`}
                   onClick={() => onChange('aniosAntiguedad', preset.anios)}
                 >
                   {preset.label}: {preset.dias}d

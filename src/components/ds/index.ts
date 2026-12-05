@@ -5,6 +5,7 @@ export { Chip } from './Chip';
 export { DataTile } from './DataTile';
 export { Field } from './Field';
 export { MoneyInput } from './MoneyInput';
+export { SegmentedControl } from './SegmentedControl';
 export { Select } from './Select';
 export { SummaryRow } from './SummaryRow';
 export { TotalBlock } from './TotalBlock';
