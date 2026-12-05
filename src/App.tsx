@@ -541,7 +541,7 @@ export function App() {
               </div>
             )}
 
-            <main>
+            <main className="pb-24 lg:pb-0">
               {activeTool === 'dashboard' && activeNavFilter === 'dof' ? (
                 <section className="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
                   <h1 className="font-playfair text-3xl font-bold text-ink">Avisos DOF</h1>
@@ -704,7 +704,7 @@ export function App() {
                   </div>
                 )}
 
-                <main>
+                <main className="pb-24 lg:pb-0">
                   {activeTool === 'dashboard' && activeNavFilter === 'dof' ? (
                     <section className="mx-auto max-w-[1280px] px-6 py-8 md:px-10">
                       <h1 className="font-playfair text-3xl font-bold text-ink">Avisos DOF</h1>
