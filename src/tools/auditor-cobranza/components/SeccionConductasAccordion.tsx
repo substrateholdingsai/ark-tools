@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CONDUCTAS_COBRANZA } from '@/data/conductas-cobranza';
+import { Button, Card, Checkbox, Chip } from '@/components/ds';
 
 interface SeccionConductasAccordionProps {
   conductasDetectadas: string[];
@@ -27,15 +28,15 @@ const SECCIONES: SeccionData[] = [
 function obtenerColorRiesgo(riesgo: string): string {
   switch (riesgo) {
     case 'CRITICO':
-      return 'bg-red-50 border-red-200 text-red-700';
+      return 'text-ds-error';
     case 'ALTO':
-      return 'bg-orange-50 border-orange-200 text-orange-700';
+      return 'text-ds-warning';
     case 'MEDIO':
-      return 'bg-amber-50 border-amber-200 text-amber-700';
+      return 'text-ds-warning';
     case 'BAJO':
-      return 'bg-emerald-50 border-emerald-200 text-emerald-700';
+      return 'text-ds-success';
     default:
-      return 'bg-[var(--cream)] border-[var(--line)] text-[var(--muted)]';
+      return 'text-muted';
   }
 }
 
@@ -54,23 +55,17 @@ export function SeccionConductasAccordion({
   const totalDetectadas = conductasDetectadas.length;
 
   return (
-    <div className="rounded-[24px] border border-[var(--line)] bg-white p-5 sm:p-6">
-      {/* Header */}
+    <Card>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-playfair text-[20px] font-bold leading-none text-[var(--ink)]">
-            Conductas Detectadas
-          </h2>
-          <p className="mt-1 font-inter text-[11px] text-[var(--muted)]">
+          <h2 className="text-lg font-semibold text-ink">Conductas Detectadas</h2>
+          <p className="mt-1 text-xs text-muted">
             Secciones I–VII • Marque las conductas observadas
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--navy)] px-3 py-1.5 font-inter text-[11px] font-bold text-white">
-          {totalDetectadas} detectadas
-        </span>
+        <Chip>{totalDetectadas} detectadas</Chip>
       </div>
 
-      {/* Secciones */}
       <div className="space-y-3">
         {SECCIONES.map((seccion) => {
           const conductasSeccion = CONDUCTAS_COBRANZA.filter((c) => c.seccion === seccion.id);
@@ -80,112 +75,70 @@ export function SeccionConductasAccordion({
           const estaAbierta = seccionesAbiertas.includes(seccion.id);
 
           return (
-            <div
-              key={seccion.id}
-              className="overflow-hidden rounded-[16px] border border-[var(--line)]"
-            >
-              {/* Header de sección */}
-              <button
-                type="button"
+            <div key={seccion.id} className="overflow-hidden rounded-lg border border-ds-hairline">
+              <Button
                 onClick={() => toggleSeccion(seccion.id)}
-                className="flex w-full items-center justify-between bg-[var(--cream)] px-4 py-3.5 text-left transition-colors hover:bg-[var(--parchment)]"
+                fullWidth
+                className="justify-between rounded-none border-0 px-4 py-3.5"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[8px] bg-[var(--navy)] font-orbitron text-[11px] font-bold text-white">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-ds-canvas font-sans text-xs font-semibold text-ds-primary">
                     {seccion.id}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-inter text-[13px] font-semibold leading-tight text-[var(--ink)]">
+                    <p className="truncate text-sm font-semibold leading-tight text-ink">
                       {seccion.titulo}
                     </p>
-                    <p className="font-orbitron text-[9px] tracking-widest text-[var(--muted)]">
+                    <p className="text-xs text-muted">
                       [{seccion.rango}] • {conductasSeccion.length} conductas
                     </p>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {detectadasSeccion > 0 && (
-                    <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 font-inter text-[10px] font-bold text-red-700">
-                      {detectadasSeccion}
-                    </span>
+                    <Chip className="text-ds-error">{detectadasSeccion}</Chip>
                   )}
                   <span
-                    className={`text-[var(--muted)] transition-transform ${estaAbierta ? 'rotate-180' : ''}`}
+                    className={`text-muted transition-transform ${estaAbierta ? 'rotate-180' : ''}`}
                   >
                     ⌄
                   </span>
                 </div>
-              </button>
+              </Button>
 
-              {/* Contenido */}
               {estaAbierta && (
-                <div className="space-y-2 px-4 py-3">
+                <div className="space-y-2 border-t border-ds-hairline px-4 py-3">
                   {conductasSeccion.map((conducta) => {
                     const detectada = conductasDetectadas.includes(conducta.id);
                     return (
-                      <label
+                      <div
                         key={conducta.id}
-                        className={`flex cursor-pointer items-start gap-3 rounded-[12px] border px-3 py-2.5 transition-all ${
+                        className={`rounded-md border p-3 ${
                           detectada
-                            ? 'border-[var(--navy)] bg-[var(--navy)] text-white'
-                            : 'hover:border-[var(--navy)]/30 border-[var(--line)] bg-white'
+                            ? 'border-ds-primary bg-ds-primary-tint'
+                            : 'border-ds-hairline bg-surface'
                         }`}
                       >
-                        <input
-                          type="checkbox"
+                        <Checkbox
+                          id={conducta.id}
                           checked={detectada}
                           onChange={() => onToggleConducta(conducta.id)}
-                          className="sr-only"
+                          label={
+                            <>
+                              {conducta.id} — {conducta.titulo}
+                            </>
+                          }
+                          help={conducta.descripcion}
                         />
-                        <span
-                          className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border ${
-                            detectada
-                              ? 'border-white bg-white text-[var(--navy)]'
-                              : 'border-[var(--line)]'
-                          }`}
-                        >
-                          {detectada && (
-                            <svg
-                              width="10"
-                              height="10"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
+                        <div className="ml-7 mt-2 flex flex-wrap items-center gap-2">
+                          <Chip className={obtenerColorRiesgo(conducta.riesgo)}>
+                            {conducta.riesgo}
+                          </Chip>
+                          {conducta.fundamento && (
+                            <span className="text-xs text-muted">{conducta.fundamento}</span>
                           )}
-                        </span>
-                        <div className="min-w-0">
-                          <p
-                            className={`font-inter text-[12px] font-semibold leading-tight ${detectada ? 'text-white' : 'text-[var(--ink)]'}`}
-                          >
-                            {conducta.id} — {conducta.titulo}
-                          </p>
-                          <p
-                            className={`mt-0.5 font-inter text-[10px] leading-[1.3] ${detectada ? 'text-white/70' : 'text-[var(--muted)]'}`}
-                          >
-                            {conducta.descripcion}
-                          </p>
-                          <div className="mt-1 flex items-center gap-1.5">
-                            <span
-                              className={`rounded-full border px-1.5 py-0.5 font-inter text-[8px] font-bold ${detectada ? 'border-white/20 bg-white/15 text-white' : obtenerColorRiesgo(conducta.riesgo)}`}
-                            >
-                              {conducta.riesgo}
-                            </span>
-                            {conducta.fundamento && (
-                              <span
-                                className={`font-inter text-[9px] ${detectada ? 'text-white/60' : 'text-[var(--muted)]'}`}
-                              >
-                                {conducta.fundamento}
-                              </span>
-                            )}
-                          </div>
                         </div>
-                      </label>
+                      </div>
                     );
                   })}
                 </div>
@@ -194,6 +147,6 @@ export function SeccionConductasAccordion({
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 }

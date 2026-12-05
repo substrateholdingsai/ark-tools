@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { Download, FileText, Copy, RotateCcw, ShieldCheck, Check } from 'lucide-react';
 import { useAuth } from '@/hooks';
 import { apiClient } from '@/lib/apiClient';
+import { Button, Card, Chip } from '@/components/ds';
 import { COMPARADORES_CONTRATO_CRM } from '@/data/comparadores-contrato-crm';
 import { calcularDictamenCobranza } from './lib/calcularDictamen';
 import { descargarCSV, descargarTXT, copiarTXT } from './lib/exportarDictamenCobranza';
@@ -14,7 +15,6 @@ import {
   SeccionConductasAccordion,
   ListaDetallesDictamen,
 } from './components';
-import { GlassButton } from '@/components/ui';
 
 interface AuditorCobranzaProps {
   onBack?: () => void;
@@ -125,150 +125,118 @@ export default function AuditorCobranza({ onBack }: AuditorCobranzaProps) {
   }, [tenantId, cliente, conductasDetectadas, dictamen.resumen.nivel, dictamen.resumen.criticos]);
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
-      {/* Botón de regreso en el header */}
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 font-inter text-[12px] font-semibold text-[var(--ink)] transition hover:bg-[var(--cream)]"
-        >
-          ← Volver al dashboard
-        </button>
-      )}
+    <main className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      {onBack && <Button onClick={onBack}>← Volver al dashboard</Button>}
 
-      {/* Header */}
-      <header className="mb-8">
-        <div className="mb-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-[var(--navy)] px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-white">
-            Fase D • Compliance
-          </span>
-          <span className="rounded-full border border-[var(--line)] bg-white px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
-            Auditoría de Cobranza
-          </span>
-          <span className="rounded-full border border-[var(--line)] bg-[var(--cream)] px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
-            12 Comparadores + 43 Conductas
-          </span>
+      <header className="space-y-3 border-b border-ds-hairline pb-6">
+        <div className="flex flex-wrap gap-2">
+          <Chip>Fase D • Compliance</Chip>
+          <Chip>Auditoría de Cobranza</Chip>
+          <Chip>12 Comparadores + 43 Conductas</Chip>
         </div>
-
-        <h1 className="font-playfair text-[32px] font-black leading-[0.95] tracking-[-0.03em] text-[var(--ink)] sm:text-[42px]">
+        <h1 className="font-sans text-3xl font-bold text-ink md:text-5xl">
           Auditoría Legal de Cobranza
         </h1>
-
-        <p className="mt-3 max-w-[640px] font-inter text-[14px] leading-[1.6] text-[var(--muted)]">
+        <p className="max-w-[640px] text-sm leading-6 text-muted">
           Evalúe la consistencia entre contrato y CRM, detecte conductas de riesgo y genere un
           dictamen exportable con fundamento legal.
         </p>
       </header>
 
-      {/* Grid principal */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        {/* Columna izquierda: Resumen + Datos + Acciones */}
         <div className="space-y-6">
-          {/* Datos del auditor */}
-          <div className="rounded-[20px] border border-[var(--line)] bg-white p-5">
-            <h3 className="mb-4 font-inter text-[12px] font-bold tracking-[0.15em] text-[var(--ink)]">
-              DATOS DEL AUDITOR
-            </h3>
+          <Card>
+            <h3 className="mb-4 font-sans text-base font-semibold text-ink">DATOS DEL AUDITOR</h3>
             <div className="space-y-3">
               <input
                 type="text"
                 value={cliente}
                 onChange={(e) => setCliente(e.target.value)}
                 placeholder="Cliente / Empresa auditada"
-                className="focus:ring-[var(--navy)]/20 h-10 w-full rounded-[12px] border border-[var(--line)] bg-[var(--cream)] px-3 font-inter text-[13px] text-[var(--ink)] outline-none transition focus:border-[var(--navy)] focus:ring-2"
+                className="h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 text-sm text-ink focus:border-ds-primary focus:outline-none"
               />
               <input
                 type="text"
                 value={revisor}
                 onChange={(e) => setRevisor(e.target.value)}
                 placeholder="Nombre del revisor"
-                className="focus:ring-[var(--navy)]/20 h-10 w-full rounded-[12px] border border-[var(--line)] bg-[var(--cream)] px-3 font-inter text-[13px] text-[var(--ink)] outline-none transition focus:border-[var(--navy)] focus:ring-2"
+                className="h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 text-sm text-ink focus:border-ds-primary focus:outline-none"
               />
               <textarea
                 value={notasAuditor}
                 onChange={(e) => setNotasAuditor(e.target.value)}
                 placeholder="Notas generales del auditor..."
                 rows={3}
-                className="focus:ring-[var(--navy)]/20 w-full resize-none rounded-[12px] border border-[var(--line)] bg-[var(--cream)] px-3 py-2 font-inter text-[12px] text-[var(--ink)] outline-none transition focus:border-[var(--navy)] focus:ring-2"
+                className="w-full resize-none rounded-md border border-ds-border-input bg-surface px-3 py-2 text-sm text-ink focus:border-ds-primary focus:outline-none"
               />
             </div>
-          </div>
+          </Card>
 
-          {/* Resumen */}
           <ResumenAuditoriaDome resumen={dictamen.resumen} cliente={cliente} revisor={revisor} />
 
-          {/* Acciones */}
           <div className="flex flex-wrap gap-2">
-            <GlassButton onClick={() => descargarCSV(dictamen)} className="flex-1">
+            <Button onClick={() => descargarCSV(dictamen)} className="flex-1">
               <Download size={14} />
               CSV
-            </GlassButton>
-            <GlassButton onClick={() => descargarTXT(dictamen)} className="flex-1">
+            </Button>
+            <Button onClick={() => descargarTXT(dictamen)} className="flex-1">
               <FileText size={14} />
               TXT
-            </GlassButton>
-            <GlassButton onClick={handleCopiar} className="flex-1">
+            </Button>
+            <Button onClick={handleCopiar} className="flex-1">
               <Copy size={14} />
               {copiado ? 'Copiado' : 'Copiar'}
-            </GlassButton>
+            </Button>
           </div>
 
-          <GlassButton
+          <Button
             variant="primary"
             onClick={handleGuardarLedger}
             disabled={guardandoLedger}
-            className="w-full bg-navy text-white hover:bg-navy-dark"
+            fullWidth
           >
-            <ShieldCheck size={14} className="text-gold" />
+            <ShieldCheck size={14} />
             {guardandoLedger ? 'Registrando en D1...' : 'Registrar en Ledger (D1)'}
-          </GlassButton>
+          </Button>
 
           {errorLedger && (
             <p
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+              className="rounded-md border border-ds-error bg-surface p-3 text-xs text-ds-error"
             >
               {errorLedger}
             </p>
           )}
 
           {hashGenerado && (
-            <div className="animate-fadeIn rounded-[14px] border border-emerald-300 bg-emerald-50 p-3.5 font-mono text-[11px] text-emerald-900 shadow-sm">
-              <div className="mb-1.5 flex items-center gap-1.5 font-inter text-[12px] font-bold text-emerald-950">
-                <Check size={14} className="text-emerald-600" />
+            <Card className="animate-fadeIn border-ds-success font-mono text-xs">
+              <div className="mb-2 flex items-center gap-2 font-sans text-sm font-semibold text-ink">
+                <Check size={14} className="text-ds-success" />
                 <span>Dictamen Registrado en Ledger ({tenantName})</span>
               </div>
-              <div className="break-all rounded border border-emerald-200 bg-white/80 p-2 text-[10px] text-emerald-800">
+              <div className="break-all rounded-md border border-ds-hairline bg-ds-canvas p-2 text-ds-success">
                 SHA-256: {hashGenerado}
               </div>
-            </div>
+            </Card>
           )}
 
-          <GlassButton onClick={handleReset} className="w-full">
+          <Button onClick={handleReset} fullWidth>
             <RotateCcw size={14} />
             Reiniciar Evaluación
-          </GlassButton>
+          </Button>
         </div>
 
-        {/* Columna derecha: Comparadores + Conductas */}
         <div className="space-y-6">
-          {/* Comparadores */}
-          <div className="rounded-[24px] border border-[var(--line)] bg-white p-5 sm:p-6">
+          <Card>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-playfair text-[20px] font-bold leading-none text-[var(--ink)]">
-                  Contrato vs CRM
-                </h2>
-                <p className="mt-1 font-inter text-[11px] text-[var(--muted)]">
+                <h2 className="font-sans text-lg font-semibold text-ink">Contrato vs CRM</h2>
+                <p className="mt-1 text-xs text-muted">
                   12 comparadores • Sección VIII — Eje de Gravedad
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 font-inter text-[10px] font-bold text-red-700">
-                CRÍTICO
-              </span>
+              <Chip className="text-ds-error">CRÍTICO</Chip>
             </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               {COMPARADORES_CONTRATO_CRM.map((comp) => (
                 <ComparadorCard
@@ -288,15 +256,13 @@ export default function AuditorCobranza({ onBack }: AuditorCobranzaProps) {
                 />
               ))}
             </div>
-          </div>
+          </Card>
 
-          {/* Conductas */}
           <SeccionConductasAccordion
             conductasDetectadas={conductasDetectadas}
             onToggleConducta={handleToggleConducta}
           />
 
-          {/* Tabla de detalles */}
           <ListaDetallesDictamen detalles={dictamen.detalles} />
         </div>
       </div>

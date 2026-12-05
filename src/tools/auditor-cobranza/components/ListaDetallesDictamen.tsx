@@ -1,6 +1,7 @@
 // src/tools/auditor-cobranza/components/ListaDetallesDictamen.tsx
 
 import type { DetalleDictamen } from '../types';
+import { Card, Chip } from '@/components/ds';
 
 interface ListaDetallesDictamenProps {
   detalles: DetalleDictamen[];
@@ -9,47 +10,45 @@ interface ListaDetallesDictamenProps {
 function obtenerColorRiesgo(riesgo: string): string {
   switch (riesgo) {
     case 'CRITICO':
-      return 'bg-red-50 border-red-200 text-red-700';
+      return 'text-ds-error';
     case 'ALTO':
-      return 'bg-orange-50 border-orange-200 text-orange-700';
+      return 'text-ds-warning';
     case 'MEDIO':
-      return 'bg-amber-50 border-amber-200 text-amber-700';
+      return 'text-ds-warning';
     case 'BAJO':
-      return 'bg-emerald-50 border-emerald-200 text-emerald-700';
+      return 'text-ds-success';
     default:
-      return 'bg-[var(--cream)] border-[var(--line)] text-[var(--muted)]';
+      return 'text-muted';
   }
 }
 
 function obtenerColorCategoria(categoria: string): string {
   switch (categoria) {
     case 'hallazgo':
-      return 'bg-red-50 text-red-700';
+      return 'text-ds-error';
     case 'observacion':
-      return 'bg-amber-50 text-amber-700';
+      return 'text-ds-warning';
     default:
-      return 'bg-[var(--cream)] text-[var(--muted)]';
+      return 'text-muted';
   }
 }
 
 export function ListaDetallesDictamen({ detalles }: ListaDetallesDictamenProps) {
   if (detalles.length === 0) {
     return (
-      <div className="rounded-[20px] border border-[var(--line)] bg-white p-6 text-center">
-        <p className="font-inter text-[13px] text-[var(--muted)]">
+      <Card className="p-6 text-center">
+        <p className="text-sm text-muted">
           No hay detalles para mostrar. Complete la evaluación de comparadores y conductas.
         </p>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-[var(--line)] bg-white">
-      <div className="border-b border-[var(--line)] bg-[var(--cream)] px-5 py-4">
-        <h3 className="font-playfair text-[16px] font-bold text-[var(--ink)]">
-          Detalles del Dictamen
-        </h3>
-        <p className="mt-0.5 font-inter text-[11px] text-[var(--muted)]">
+    <div className="overflow-hidden rounded-lg border border-ds-hairline bg-surface">
+      <div className="border-b border-ds-hairline bg-ds-canvas px-5 py-4">
+        <h3 className="text-base font-semibold text-ink">Detalles del Dictamen</h3>
+        <p className="mt-0.5 text-xs text-muted">
           {detalles.length} elementos ordenados por severidad
         </p>
       </div>
@@ -57,26 +56,26 @@ export function ListaDetallesDictamen({ detalles }: ListaDetallesDictamenProps) 
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-[var(--line)] bg-[var(--cream)]">
-              <th className="px-4 py-2.5 text-left font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+            <tr className="border-b border-ds-hairline bg-ds-canvas text-xs font-semibold text-muted">
+              <th scope="col" className="px-4 py-2.5 text-left">
                 TIPO
               </th>
-              <th className="px-4 py-2.5 text-left font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+              <th scope="col" className="px-4 py-2.5 text-left">
                 ID / CÓDIGO
               </th>
-              <th className="px-4 py-2.5 text-left font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+              <th scope="col" className="px-4 py-2.5 text-left">
                 TÍTULO
               </th>
-              <th className="px-4 py-2.5 text-left font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+              <th scope="col" className="px-4 py-2.5 text-left">
                 ESTADO
               </th>
-              <th className="px-4 py-2.5 text-left font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+              <th scope="col" className="px-4 py-2.5 text-left">
                 RIESGO
               </th>
-              <th className="px-4 py-2.5 text-right font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+              <th scope="col" className="px-4 py-2.5 text-right">
                 PUNTOS
               </th>
-              <th className="px-4 py-2.5 text-left font-inter text-[10px] font-bold tracking-widest text-[var(--muted)]">
+              <th scope="col" className="px-4 py-2.5 text-left">
                 FUNDAMENTO
               </th>
             </tr>
@@ -85,44 +84,34 @@ export function ListaDetallesDictamen({ detalles }: ListaDetallesDictamenProps) 
             {detalles.map((detalle) => (
               <tr
                 key={`${detalle.tipo}-${detalle.id}`}
-                className="hover:bg-[var(--cream)]/50 border-b border-[var(--line)] transition-colors"
+                className="border-b border-ds-hairline transition-colors hover:bg-ds-canvas"
               >
                 <td className="px-4 py-3">
-                  <span
-                    className={`inline-block rounded-full px-2 py-0.5 font-inter text-[9px] font-bold ${obtenerColorCategoria(detalle.categoria)}`}
-                  >
+                  <Chip className={obtenerColorCategoria(detalle.categoria)}>
                     {detalle.tipo.toUpperCase()}
-                  </span>
+                  </Chip>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="font-orbitron text-[10px] text-[var(--ink)]">
-                    {detalle.codigo ?? detalle.id}
-                  </span>
+                  <span className="font-mono text-xs text-ink">{detalle.codigo ?? detalle.id}</span>
                 </td>
                 <td className="px-4 py-3">
-                  <p className="max-w-[200px] truncate font-inter text-[12px] font-semibold leading-tight text-[var(--ink)]">
+                  <p className="max-w-[200px] truncate text-sm font-semibold leading-tight text-ink">
                     {detalle.titulo}
                   </p>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="font-inter text-[11px] text-[var(--muted)]">
-                    {detalle.estado ?? '—'}
-                  </span>
+                  <span className="text-xs text-muted">{detalle.estado ?? '—'}</span>
                 </td>
                 <td className="px-4 py-3">
-                  <span
-                    className={`inline-block rounded-full border px-2 py-0.5 font-inter text-[9px] font-bold ${obtenerColorRiesgo(detalle.riesgo)}`}
-                  >
-                    {detalle.riesgo}
-                  </span>
+                  <Chip className={obtenerColorRiesgo(detalle.riesgo)}>{detalle.riesgo}</Chip>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <span className="font-orbitron text-[12px] font-bold text-[var(--ink)]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-ink">
                     {detalle.puntos}
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="inline-block max-w-[150px] truncate font-inter text-[10px] text-[var(--muted)]">
+                  <span className="inline-block max-w-[150px] truncate text-xs text-muted">
                     {detalle.fundamento ?? '—'}
                   </span>
                 </td>
