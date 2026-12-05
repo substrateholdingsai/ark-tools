@@ -7,6 +7,7 @@
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { ArrowLeft, ShieldCheck, Check, Sparkles, Lock, FileSpreadsheet } from 'lucide-react';
+import { Button, Chip } from '@/components/ds';
 import { DropZoneXML } from '../xml-excel/components/DropZoneXML';
 import { ResumenAuditoriaCard, ListaDictamenes } from './components';
 import { validarCFDI, validarArchivosXML, calcularResumenAuditoria } from './lib/validadorCFDI';
@@ -150,7 +151,7 @@ export function ValidadorXML({ onBack }: ValidadorXMLProps) {
       {onBack && (
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-muted transition-colors hover:text-gold"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-muted transition-colors hover:text-ds-primary"
         >
           <ArrowLeft className="h-4 w-4" />
           VOLVER AL DASHBOARD
@@ -158,16 +159,14 @@ export function ValidadorXML({ onBack }: ValidadorXMLProps) {
       )}
 
       {/* Encabezado Principal */}
-      <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-6 border-b border-ds-hairline pb-8 md:flex-row md:items-end">
         <div>
           <div className="flex items-center gap-2">
-            <span className="orbitron font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-              REVISIÓN INTERNA CFDI
-            </span>
-            <span className="text-white/20">•</span>
+            <Chip>REVISIÓN INTERNA CFDI</Chip>
+            <span className="text-muted">•</span>
             <span className="text-xs text-muted">Formato y consistencia</span>
           </div>
-          <h1 className="mt-2 font-playfair text-3xl font-black tracking-tight text-ink md:text-5xl">
+          <h1 className="mt-2 font-sans text-3xl font-bold text-ink md:text-5xl">
             Validador de XMLs CFDI
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -178,19 +177,20 @@ export function ValidadorXML({ onBack }: ValidadorXMLProps) {
         </div>
 
         {dictamenes.length === 0 && (
-          <button
+          <Button
+            variant="primary"
             onClick={handleCargarEjemplos}
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-gold/30 bg-gold/10 px-4 py-2.5 text-xs font-semibold text-gold transition-all hover:scale-[1.02] hover:bg-gold/20 md:self-auto"
+            className="self-start md:self-auto"
           >
             <Sparkles className="h-4 w-4" />
             Cargar 3 casos de prueba
-          </button>
+          </Button>
         )}
       </div>
 
       <aside
         role="note"
-        className="space-y-2 rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs text-amber-100"
+        className="space-y-2 rounded-lg border border-ds-hairline bg-ds-canvas p-4 text-xs text-ink"
       >
         <p>
           La carga desde esta pantalla se procesa localmente y no sube el XML. El Preview del
@@ -224,7 +224,7 @@ export function ValidadorXML({ onBack }: ValidadorXMLProps) {
           {/* Lista Interactiva de Dictámenes */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-playfair text-xl font-bold text-ink md:text-2xl">
+              <h2 className="font-sans text-xl font-bold text-ink md:text-2xl">
                 Resultados de la Auditoría
               </h2>
             </div>
@@ -238,25 +238,25 @@ export function ValidadorXML({ onBack }: ValidadorXMLProps) {
       )}
 
       {/* Badges de Garantía */}
-      <div className="flex flex-wrap items-center justify-center gap-6 border-t border-white/5 pt-4 text-xs text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-6 border-t border-ds-hairline pt-4 text-xs text-muted">
         <div className="flex items-center gap-2">
-          <Lock className="h-4 w-4 text-emerald-400" />
+          <Lock className="h-4 w-4 text-ds-primary" />
           <span>Carga y validación local en navegador (no sube el XML)</span>
         </div>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-gold" />
+          <ShieldCheck className="h-4 w-4 text-ds-primary" />
           <span>{CODIGOS_REGLA_VALIDADOR.length} códigos internos de formato y consistencia</span>
         </div>
         <div className="flex items-center gap-2">
-          <FileSpreadsheet className="h-4 w-4 text-gold" />
+          <FileSpreadsheet className="h-4 w-4 text-ds-primary" />
           <span>CSV con reglas evaluadas y aviso de alcance</span>
         </div>
       </div>
 
       {/* Toast Flotante */}
       {toast && (
-        <div className="animate-fadeIn fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl border border-gold/50 bg-navy px-4 py-3 text-xs font-medium text-ink shadow-2xl shadow-gold/20">
-          <Check className="h-4 w-4 text-emerald-400" />
+        <div className="animate-fadeIn fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-lg border border-ds-hairline bg-surface px-4 py-3 text-xs font-medium text-ink shadow-lg">
+          <Check className="h-4 w-4 text-ds-primary" />
           <span>{toast}</span>
         </div>
       )}

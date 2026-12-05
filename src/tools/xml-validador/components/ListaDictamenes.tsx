@@ -70,22 +70,22 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
     switch (estatus) {
       case 'aprobado':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-950/60 px-2.5 py-1 text-[10px] font-bold text-emerald-300">
-            <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-ds-hairline bg-surface px-2.5 py-1 text-xs font-bold text-ds-success">
+            <CheckCircle2 className="h-3 w-3 text-ds-success" />
             Sin errores detectados
           </span>
         );
       case 'advertencia':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-950/60 px-2.5 py-1 text-[10px] font-bold text-amber-300">
-            <AlertTriangle className="h-3 w-3 text-amber-400" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-ds-hairline bg-surface px-2.5 py-1 text-xs font-bold text-ds-warning">
+            <AlertTriangle className="h-3 w-3 text-ds-warning" />
             Con advertencias
           </span>
         );
       case 'rechazado':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-950/60 px-2.5 py-1 text-[10px] font-bold text-red-300">
-            <XCircle className="h-3 w-3 text-red-400" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-ds-hairline bg-surface px-2.5 py-1 text-xs font-bold text-ds-error">
+            <XCircle className="h-3 w-3 text-ds-error" />
             Rechazado / Error
           </span>
         );
@@ -103,7 +103,7 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por RFC, Razón Social, UUID o archivo..."
-            className="bg-surface-raised w-full rounded-xl border border-white/10 py-2.5 pl-10 pr-4 text-xs text-ink transition-colors placeholder:text-muted/60 focus:border-gold/60 focus:outline-none focus:ring-1 focus:ring-gold/40"
+            className="w-full rounded-lg border border-ds-border-input bg-surface py-2.5 pl-10 pr-4 text-xs text-ink transition-colors placeholder:text-muted focus:border-ds-primary focus:outline-none focus:ring-1 focus:ring-ds-primary"
           />
         </div>
 
@@ -121,8 +121,8 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
               onClick={() => setFiltroEstatus(f.id)}
               className={`rounded-lg px-3 py-1.5 font-medium transition-all ${
                 filtroEstatus === f.id
-                  ? 'bg-gold font-bold text-navy shadow-sm'
-                  : 'hover:bg-surface-raised border border-white/5 bg-surface text-muted hover:text-ink'
+                  ? 'border border-ds-primary bg-ds-primary-tint font-bold text-ds-primary'
+                  : 'border border-ds-hairline bg-surface text-muted hover:bg-ds-canvas hover:text-ink'
               }`}
             >
               {f.label}
@@ -141,7 +141,7 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
       {/* Lista de Comprobantes con Auditoría */}
       <div className="space-y-3">
         {dictamenesFiltrados.length === 0 ? (
-          <div className="bg-surface-raised/40 rounded-2xl border border-white/10 p-12 text-center text-muted">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-12 text-center text-muted">
             <FileCheck className="mx-auto mb-2 h-8 w-8 text-muted/40" />
             <p className="font-medium">
               No se encontraron comprobantes con el criterio seleccionado
@@ -154,7 +154,7 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
             return (
               <div
                 key={d.id}
-                className="bg-surface-raised/50 overflow-hidden rounded-2xl border border-white/10 transition-all hover:border-gold/30"
+                className="overflow-hidden rounded-lg border border-ds-hairline bg-surface transition-colors hover:border-ds-primary"
               >
                 {/* Cabecera del Item */}
                 <div
@@ -167,7 +167,7 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-ink">{d.fileName}</span>
                         {getEstatusBadge(d.estatusGeneral)}
-                        <span className="rounded border border-gold/20 bg-gold/10 px-2 py-0.5 font-mono text-[10px] font-bold text-gold">
+                        <span className="rounded border border-ds-hairline bg-ds-canvas px-2 py-0.5 font-mono text-xs font-bold text-ink">
                           CFDI {d.version}
                         </span>
                       </div>
@@ -179,11 +179,11 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
                           </span>
                           <button
                             onClick={(e) => handleCopiarUUID(d.uuid, d.id, e)}
-                            className="rounded p-0.5 text-muted transition-colors hover:text-gold"
+                            className="rounded p-0.5 text-muted transition-colors hover:text-ds-primary"
                             title="Copiar UUID"
                           >
                             {copiadoId === d.id ? (
-                              <Check className="h-3 w-3 text-emerald-400" />
+                              <Check className="h-3 w-3 text-ds-success" />
                             ) : (
                               <Copy className="h-3 w-3" />
                             )}
@@ -202,12 +202,10 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
                   </div>
 
                   {/* Acciones y Chevron */}
-                  <div className="flex items-center justify-between gap-3 border-t border-white/5 pt-3 md:justify-end md:border-t-0 md:pt-0">
+                  <div className="flex items-center justify-between gap-3 border-t border-ds-hairline pt-3 md:justify-end md:border-t-0 md:pt-0">
                     <div className="text-right">
-                      <span className="block text-[10px] uppercase tracking-wider text-muted">
-                        Total Facturado
-                      </span>
-                      <span className="font-mono text-sm font-bold text-gold">
+                      <span className="block text-xs text-muted">Total Facturado</span>
+                      <span className="font-mono text-sm font-bold tabular-nums text-ink">
                         ${d.total.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -217,7 +215,7 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
                         e.stopPropagation();
                         onEliminarDictamen(d.id);
                       }}
-                      className="rounded-lg p-1.5 text-muted/60 transition-colors hover:text-red-400"
+                      className="rounded-lg p-1.5 text-muted transition-colors hover:text-ds-error"
                       title="Eliminar de la lista"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -235,9 +233,9 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
 
                 {/* Detalle Desplegable de Reglas */}
                 {isExpanded && (
-                  <div className="animate-fadeIn space-y-4 border-t border-white/10 bg-surface/80 p-5">
-                    <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-                      <Scale className="h-3.5 w-3.5 text-gold" />
+                  <div className="animate-fadeIn space-y-4 border-t border-ds-hairline bg-surface p-5">
+                    <h4 className="flex items-center gap-1.5 text-xs font-bold text-muted">
+                      <Scale className="h-3.5 w-3.5 text-ds-primary" />
                       Reglas internas de formato y consistencia
                     </h4>
 
@@ -245,35 +243,29 @@ export const ListaDictamenes: React.FC<ListaDictamenesProps> = ({
                       {d.reglas.map((regla, idx) => (
                         <div
                           key={idx}
-                          className={`flex items-start gap-3 rounded-xl border p-3 text-xs ${
-                            regla.severidad === 'exito'
-                              ? 'border-emerald-500/20 bg-emerald-950/20 text-emerald-200'
-                              : regla.severidad === 'advertencia'
-                                ? 'border-amber-500/30 bg-amber-950/25 text-amber-200'
-                                : 'border-red-500/40 bg-red-950/30 text-red-200'
-                          }`}
+                          className="flex items-start gap-3 rounded-xl border border-ds-hairline bg-ds-canvas p-3 text-xs text-ink"
                         >
                           <div className="mt-0.5 shrink-0">
                             {regla.severidad === 'exito' ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                              <CheckCircle2 className="h-4 w-4 text-ds-success" />
                             ) : regla.severidad === 'advertencia' ? (
-                              <AlertTriangle className="h-4 w-4 text-amber-400" />
+                              <AlertTriangle className="h-4 w-4 text-ds-warning" />
                             ) : (
-                              <XCircle className="h-4 w-4 text-red-400" />
+                              <XCircle className="h-4 w-4 text-ds-error" />
                             )}
                           </div>
                           <div className="flex-1 space-y-0.5">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[10px] font-bold opacity-75">
+                              <span className="font-mono text-xs font-bold opacity-75">
                                 [{regla.codigo}]
                               </span>
                               <span className="font-semibold text-ink">{regla.titulo}</span>
                             </div>
-                            <p className="text-[11px] leading-relaxed opacity-90">
+                            <p className="text-xs leading-relaxed opacity-90">
                               {regla.descripcion}
                             </p>
                             {regla.fundamentoLegal && (
-                              <span className="mt-1 inline-block text-[10px] font-medium italic text-gold/80">
+                              <span className="mt-1 inline-block text-xs font-medium italic text-ds-primary">
                                 Fundamento legal: {regla.fundamentoLegal}
                               </span>
                             )}

@@ -14,10 +14,10 @@ interface ScoreGaugeProps {
 export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 'md', showLabel = true }) => {
   const getColor = (val: number) => {
     if (val >= 90)
-      return { text: 'text-emerald-400', border: 'border-emerald-500/40', bg: 'bg-emerald-500/10' };
+      return { text: 'text-ds-success', border: 'border-ds-success', bg: 'bg-surface' };
     if (val >= 70)
-      return { text: 'text-amber-400', border: 'border-amber-500/40', bg: 'bg-amber-500/10' };
-    return { text: 'text-red-400', border: 'border-red-500/40', bg: 'bg-red-500/10' };
+      return { text: 'text-ds-warning', border: 'border-ds-warning', bg: 'bg-surface' };
+    return { text: 'text-ds-error', border: 'border-ds-error', bg: 'bg-surface' };
   };
 
   const colors = getColor(score);
@@ -31,15 +31,13 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 'md', show
   return (
     <div className="inline-flex items-center gap-3">
       <div
-        className={`flex items-center justify-center rounded-full border-2 font-mono ${colors.bg} ${colors.border} ${colors.text} ${dimensionClasses[size]} shadow-inner`}
+        className={`flex items-center justify-center rounded-full border-2 font-mono tabular-nums ${colors.bg} ${colors.border} ${colors.text} ${dimensionClasses[size]}`}
       >
         <span>{score}%</span>
       </div>
       {showLabel && (
         <div className="flex flex-col">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
-            Evaluación interna
-          </span>
+          <span className="text-xs font-bold text-muted">Evaluación interna</span>
           <span className={`text-xs font-semibold ${colors.text}`}>
             {score >= 90 ? 'Score alto' : score >= 70 ? 'Con observaciones' : 'Revisar resultado'}
           </span>
