@@ -15,6 +15,7 @@ import {
   ArrowRight,
   Filter,
 } from 'lucide-react';
+import { Card } from '@/components/ds';
 import type { ResultadoConciliacion } from '../types';
 
 interface TablaConciliacionProps {
@@ -76,16 +77,18 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
   }, [resultado.descartesMetadata, busqueda]);
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-surface p-6 shadow-sm">
+    <Card className="space-y-4">
       {/* Barra de Navegación entre Vistas y Filtros */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ds-hairline pb-4">
         {/* Pestañas */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface-2 p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-ds-hairline bg-ds-canvas p-1">
           <button
             type="button"
             onClick={() => setTabActiva('polizas')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-orbitron text-xs font-bold transition-all ${
-              tabActiva === 'polizas' ? 'shadow-xs bg-navy text-white' : 'text-muted hover:text-ink'
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-sans text-xs font-bold transition-all ${
+              tabActiva === 'polizas'
+                ? 'shadow-xs bg-ds-canvas text-ds-primary'
+                : 'text-muted hover:text-ink'
             }`}
           >
             <Layers size={13} />
@@ -95,9 +98,9 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
           <button
             type="button"
             onClick={() => setTabActiva('partidas')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-orbitron text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-sans text-xs font-bold transition-all ${
               tabActiva === 'partidas'
-                ? 'shadow-xs bg-navy text-white'
+                ? 'shadow-xs bg-ds-canvas text-ds-primary'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -108,9 +111,9 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
           <button
             type="button"
             onClick={() => setTabActiva('descartadas')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-orbitron text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-sans text-xs font-bold transition-all ${
               tabActiva === 'descartadas'
-                ? 'shadow-xs bg-red-600 text-white'
+                ? 'shadow-xs bg-ds-canvas text-ds-primary'
                 : 'text-muted hover:text-ink'
             }`}
           >
@@ -121,13 +124,15 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
 
         {/* Filtros rápidos y Buscador */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 text-[11px]">
+          <div className="flex items-center gap-1 text-xs">
             <Filter size={12} className="text-muted" />
             <button
               type="button"
               onClick={() => setFiltroTipo('TODOS')}
               className={`rounded-md px-2 py-1 font-semibold ${
-                filtroTipo === 'TODOS' ? 'bg-navy/10 text-navy' : 'text-muted hover:text-ink'
+                filtroTipo === 'TODOS'
+                  ? 'bg-ds-canvas text-ds-primary'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Todas
@@ -136,7 +141,9 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
               type="button"
               onClick={() => setFiltroTipo('CUADRADAS')}
               className={`rounded-md px-2 py-1 font-semibold ${
-                filtroTipo === 'CUADRADAS' ? 'bg-navy/10 text-navy' : 'text-muted hover:text-ink'
+                filtroTipo === 'CUADRADAS'
+                  ? 'bg-ds-canvas text-ds-primary'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               Cuadradas
@@ -146,7 +153,7 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
               onClick={() => setFiltroTipo('CON_RETENCION')}
               className={`rounded-md px-2 py-1 font-semibold ${
                 filtroTipo === 'CON_RETENCION'
-                  ? 'bg-navy/10 text-navy'
+                  ? 'bg-ds-canvas text-ds-primary'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -161,7 +168,7 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar UUID, folio, cuenta..."
-              className="w-full rounded-xl border border-line bg-white py-1.5 pl-9 pr-3 font-inter text-xs text-ink placeholder:text-muted focus:border-navy focus:outline-none focus:ring-1 focus:ring-navy"
+              className="w-full rounded-xl border border-ds-hairline bg-surface py-1.5 pl-9 pr-3 font-sans text-xs text-ink placeholder:text-muted focus:border-ds-primary focus:outline-none focus:ring-1 focus:ring-ds-primary"
             />
           </div>
         </div>
@@ -180,18 +187,18 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
             polizasFiltradas.map((poliza) => (
               <div
                 key={poliza.id}
-                className="shadow-2xs overflow-hidden rounded-xl border border-line bg-white transition-all hover:border-navy/40"
+                className="shadow-2xs overflow-hidden rounded-xl border border-ds-hairline bg-surface transition-all hover:border-ds-hairline"
               >
                 {/* Cabecera de la Póliza */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 bg-surface-2/60 px-5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ds-hairline bg-ds-canvas px-5 py-3">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-orbitron text-xs font-black uppercase tracking-wider text-navy">
+                    <span className="font-sans text-xs font-black text-ds-primary">
                       Póliza #{poliza.folio} ({poliza.tipo})
                     </span>
                     <span className="font-mono text-xs font-semibold text-muted">
                       {poliza.fecha}
                     </span>
-                    <span className="rounded-md border border-line bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
+                    <span className="rounded-md border border-ds-hairline bg-surface px-2 py-0.5 font-mono text-xs font-bold text-ink">
                       {poliza.cfdiFolio}
                     </span>
                     <span className="truncate text-xs font-semibold text-ink">
@@ -201,10 +208,10 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
 
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                         poliza.cuadrada
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-800'
+                          ? 'bg-ds-canvas text-ds-success'
+                          : 'bg-ds-canvas text-ds-error'
                       }`}
                     >
                       {poliza.cuadrada ? (
@@ -217,7 +224,7 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
                         </>
                       )}
                     </span>
-                    <span className="font-mono text-[10px] text-muted">
+                    <span className="font-mono text-xs text-muted">
                       UUID: {poliza.cfdiUuid.slice(0, 8)}...
                     </span>
                   </div>
@@ -225,21 +232,33 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
 
                 {/* Tabla de Movimientos / Partidas */}
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left font-inter text-xs">
+                  <table className="w-full text-left font-sans text-xs">
                     <thead>
-                      <tr className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
-                        <th className="px-5 py-2.5">Código SAT</th>
-                        <th className="px-5 py-2.5">No. Cuenta</th>
-                        <th className="px-5 py-2.5">Descripción de la Cuenta</th>
-                        <th className="px-5 py-2.5">Concepto Partida</th>
-                        <th className="px-5 py-2.5 text-right">Cargo (Debe)</th>
-                        <th className="px-5 py-2.5 text-right">Abono (Haber)</th>
+                      <tr className="border-b border-ds-hairline bg-surface text-xs font-bold text-muted">
+                        <th scope="col" className="px-5 py-2.5">
+                          Código SAT
+                        </th>
+                        <th scope="col" className="px-5 py-2.5">
+                          No. Cuenta
+                        </th>
+                        <th scope="col" className="px-5 py-2.5">
+                          Descripción de la Cuenta
+                        </th>
+                        <th scope="col" className="px-5 py-2.5">
+                          Concepto Partida
+                        </th>
+                        <th scope="col" className="px-5 py-2.5 text-right">
+                          Cargo (Debe)
+                        </th>
+                        <th scope="col" className="px-5 py-2.5 text-right">
+                          Abono (Haber)
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-line/60">
+                    <tbody className="divide-y divide-ds-hairline">
                       {poliza.partidas.map((partida) => (
-                        <tr key={partida.id} className="hover:bg-surface-2/40">
-                          <td className="whitespace-nowrap px-5 py-2 font-mono font-bold text-navy">
+                        <tr key={partida.id} className="hover:bg-ds-canvas">
+                          <td className="whitespace-nowrap px-5 py-2 font-mono font-bold text-ds-primary">
                             {partida.codigoAgrupador}
                           </td>
                           <td className="whitespace-nowrap px-5 py-2 font-mono text-muted">
@@ -251,24 +270,24 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
                           <td className="max-w-[280px] truncate px-5 py-2 text-muted">
                             {partida.concepto}
                           </td>
-                          <td className="whitespace-nowrap px-5 py-2 text-right font-mono font-semibold text-ink">
+                          <td className="whitespace-nowrap px-5 py-2 text-right font-mono font-semibold tabular-nums text-ink">
                             {partida.debe > 0 ? fmtMoneda(partida.debe) : '-'}
                           </td>
-                          <td className="whitespace-nowrap px-5 py-2 text-right font-mono font-semibold text-ink">
+                          <td className="whitespace-nowrap px-5 py-2 text-right font-mono font-semibold tabular-nums text-ink">
                             {partida.haber > 0 ? fmtMoneda(partida.haber) : '-'}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t border-line bg-surface-2/80 font-mono text-xs font-bold">
-                        <td colSpan={4} className="px-5 py-2 text-right uppercase text-muted">
+                      <tr className="border-t border-ds-hairline bg-ds-canvas font-mono text-xs font-bold">
+                        <td colSpan={4} className="px-5 py-2 text-right text-muted">
                           Sumas Iguales:
                         </td>
-                        <td className="px-5 py-2 text-right text-navy">
+                        <td className="px-5 py-2 text-right tabular-nums text-ds-primary">
                           {fmtMoneda(poliza.totalDebe)}
                         </td>
-                        <td className="px-5 py-2 text-right text-ink">
+                        <td className="px-5 py-2 text-right tabular-nums text-ink">
                           {fmtMoneda(poliza.totalHaber)}
                         </td>
                       </tr>
@@ -285,39 +304,53 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
           TAB 2: MATRIZ DETALLADA DE PARTIDAS (Concepto CFDI ➡️ Anexo 24)
          ═════════════════════════════════════════════════════════════════ */}
       {tabActiva === 'partidas' && (
-        <div className="shadow-2xs overflow-x-auto rounded-xl border border-line bg-white">
-          <table className="w-full text-left font-inter text-xs">
+        <div className="shadow-2xs overflow-x-auto rounded-xl border border-ds-hairline bg-surface">
+          <table className="w-full text-left font-sans text-xs">
             <thead>
-              <tr className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
-                <th className="px-4 py-3">CFDI / Folio</th>
-                <th className="px-4 py-3">Concepto CFDI</th>
-                <th className="px-4 py-3 text-center">
-                  <ArrowRight size={13} className="inline text-gold-dark" />
+              <tr className="border-b border-ds-hairline bg-surface text-xs font-bold text-muted">
+                <th scope="col" className="px-4 py-3">
+                  CFDI / Folio
                 </th>
-                <th className="px-4 py-3">Cód. Agrupador SAT</th>
-                <th className="px-4 py-3">No. Cuenta</th>
-                <th className="px-4 py-3">Cuenta Contable</th>
-                <th className="px-4 py-3 text-right">Debe</th>
-                <th className="px-4 py-3 text-right">Haber</th>
+                <th scope="col" className="px-4 py-3">
+                  Concepto CFDI
+                </th>
+                <th scope="col" className="px-4 py-3 text-center">
+                  <ArrowRight size={13} className="inline text-ds-primary" />
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Cód. Agrupador SAT
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  No. Cuenta
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Cuenta Contable
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Debe
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Haber
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line/60">
+            <tbody className="divide-y divide-ds-hairline">
               {partidasFiltradas.map((p) => (
-                <tr key={p.id} className="hover:bg-surface-2/40">
+                <tr key={p.id} className="hover:bg-ds-canvas">
                   <td className="whitespace-nowrap px-4 py-2 font-mono text-xs font-bold text-ink">
                     {p.cfdiFolio}
                   </td>
                   <td className="max-w-[260px] truncate px-4 py-2 text-ink">{p.concepto}</td>
                   <td className="px-4 py-2 text-center text-muted">➡️</td>
-                  <td className="whitespace-nowrap px-4 py-2 font-mono font-bold text-navy">
+                  <td className="whitespace-nowrap px-4 py-2 font-mono font-bold text-ds-primary">
                     {p.codigoAgrupador}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2 font-mono text-muted">{p.numCta}</td>
                   <td className="px-4 py-2 font-semibold text-ink">{p.nombreCuenta}</td>
-                  <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-semibold text-navy">
+                  <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-semibold tabular-nums text-ds-primary">
                     {p.debe > 0 ? fmtMoneda(p.debe) : '-'}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-semibold text-ink">
+                  <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-semibold tabular-nums text-ink">
                     {p.haber > 0 ? fmtMoneda(p.haber) : '-'}
                   </td>
                 </tr>
@@ -333,8 +366,8 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
       {tabActiva === 'descartadas' && (
         <div className="space-y-3">
           {descartadasFiltradas.length === 0 ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-8 text-center text-sm text-emerald-800">
-              <CheckCircle2 size={24} className="mx-auto mb-2 text-emerald-600" />
+            <div className="rounded-xl border border-ds-hairline bg-ds-canvas p-8 text-center text-sm text-ds-success">
+              <CheckCircle2 size={24} className="mx-auto mb-2 text-ds-success" />
               <p className="font-semibold">¡Auditoría Limpia!</p>
               <p className="text-xs text-muted">
                 Ninguna factura del lote coincide con estatus CANCELADO en el archivo de Metadata
@@ -342,22 +375,34 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
               </p>
             </div>
           ) : (
-            <div className="shadow-2xs overflow-x-auto rounded-xl border border-red-200 bg-white">
-              <table className="w-full text-left font-inter text-xs">
+            <div className="shadow-2xs overflow-x-auto rounded-xl border border-ds-hairline bg-surface">
+              <table className="w-full text-left font-sans text-xs">
                 <thead>
-                  <tr className="border-b border-red-100 bg-red-50/50 text-[10px] font-bold uppercase tracking-wider text-red-900">
-                    <th className="px-4 py-3">Folio Fiscal (UUID)</th>
-                    <th className="px-4 py-3">Folio</th>
-                    <th className="px-4 py-3">RFC Receptor</th>
-                    <th className="px-4 py-3 text-right">Importe Facturado</th>
-                    <th className="px-4 py-3">Estatus Metadata</th>
-                    <th className="px-4 py-3">Dictamen de Auditoría</th>
+                  <tr className="border-b border-ds-hairline bg-ds-canvas text-xs font-bold text-ds-error">
+                    <th scope="col" className="px-4 py-3">
+                      Folio Fiscal (UUID)
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Folio
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      RFC Receptor
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-right">
+                      Importe Facturado
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Estatus Metadata
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Dictamen de Auditoría
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line/60">
+                <tbody className="divide-y divide-ds-hairline">
                   {descartadasFiltradas.map((d) => (
-                    <tr key={d.uuid} className="bg-red-50/20 hover:bg-red-50/40">
-                      <td className="whitespace-nowrap px-4 py-2 font-mono text-[11px] font-bold text-red-700">
+                    <tr key={d.uuid} className="bg-ds-canvas hover:bg-ds-canvas">
+                      <td className="whitespace-nowrap px-4 py-2 font-mono text-xs font-bold text-ds-error">
                         {d.uuid}
                       </td>
                       <td className="whitespace-nowrap px-4 py-2 font-mono text-muted">
@@ -366,15 +411,15 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
                       <td className="whitespace-nowrap px-4 py-2 font-mono text-ink">
                         {d.rfcReceptor || '-'}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-bold text-red-700">
+                      <td className="whitespace-nowrap px-4 py-2 text-right font-mono font-bold tabular-nums text-ds-error">
                         {d.monto !== undefined ? fmtMoneda(d.monto) : '-'}
                       </td>
                       <td className="px-4 py-2">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 font-orbitron text-[9px] font-bold uppercase text-red-800">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-ds-canvas px-2 py-0.5 font-sans text-xs font-bold text-ds-error">
                           <Ban size={10} /> CANCELADO SAT
                         </span>
                       </td>
-                      <td className="px-4 py-2 text-xs font-semibold text-red-800">{d.razon}</td>
+                      <td className="px-4 py-2 text-xs font-semibold text-ds-error">{d.razon}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -383,6 +428,6 @@ export function TablaConciliacion({ resultado }: TablaConciliacionProps) {
           )}
         </div>
       )}
-    </div>
+    </Card>
   );
 }

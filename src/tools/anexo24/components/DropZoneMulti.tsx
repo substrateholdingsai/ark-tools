@@ -16,6 +16,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { Button } from '@/components/ds';
 import type { FacturaCFDI } from '@/tools/xml-excel/types';
 import type { CatalogoBalanzaAnexo24, MetadataParseResult } from '../types';
 import { parsearCFDI } from '@/tools/xml-excel/lib/parserCFDI';
@@ -174,30 +175,26 @@ export function DropZoneMulti({
       {/* Barra superior de acciones rápidas */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="font-orbitron text-[11px] font-bold uppercase tracking-wider text-muted">
+          <span className="font-sans text-xs font-bold text-muted">
             Fuentes de Ingesta Cliente-Side (100% Local y Privado)
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant={facturas.length > 0 ? 'secondary' : 'primary'}
             onClick={cargarDemo}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1.5 font-orbitron text-[11px] font-bold uppercase tracking-wider text-gold-dark hover:bg-gold/20"
           >
             <Sparkles size={13} />
             <span>Cargar Lote de Demostración</span>
-          </button>
+          </Button>
 
           {tieneDatos && (
-            <button
-              type="button"
-              onClick={onLimpiarTodo}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 font-orbitron text-[11px] font-bold uppercase tracking-wider text-muted hover:border-red-300 hover:text-red-700"
-            >
+            <Button type="button" onClick={onLimpiarTodo}>
               <Trash2 size={13} />
               <span>Limpiar Todo</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -219,10 +216,10 @@ export function DropZoneMulti({
           onClick={() => fileInputCfdiRef.current?.click()}
           className={`group relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 border-dashed p-6 transition-all ${
             arrastrandoCfdi
-              ? 'border-navy bg-navy/5 shadow-md'
+              ? 'border-ds-primary bg-ds-primary-tint shadow-md'
               : facturas.length > 0
-                ? 'border-emerald-300 bg-emerald-50/40'
-                : 'border-line bg-surface hover:border-navy/40 hover:bg-surface-2'
+                ? 'border-ds-success bg-ds-canvas'
+                : 'border-ds-hairline bg-surface hover:border-ds-primary hover:bg-ds-canvas'
           }`}
         >
           <input
@@ -238,27 +235,25 @@ export function DropZoneMulti({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy/10 text-navy">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ds-canvas text-ds-primary">
                 <FileCode size={20} />
               </div>
               {facturas.length > 0 && (
-                <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+                <span className="flex items-center gap-1 rounded-full bg-ds-canvas px-2.5 py-0.5 text-xs font-bold text-ds-success">
                   <CheckCircle2 size={12} /> {facturas.length} XMLs
                 </span>
               )}
             </div>
 
             <div>
-              <h3 className="font-playfair text-[17px] font-bold text-ink">
-                1. Facturas CFDI (XML)
-              </h3>
-              <p className="mt-1 font-inter text-xs leading-relaxed text-muted">
+              <h3 className="font-sans text-base font-bold text-ink">1. Facturas CFDI (XML)</h3>
+              <p className="mt-1 font-sans text-xs leading-relaxed text-muted">
                 Arrastra lote de facturas de ingresos emitidas (CFDI 4.0 o 3.3).
               </p>
             </div>
           </div>
 
-          <div className="mt-4 flex items-center gap-2 pt-2 text-[11px] font-semibold text-navy">
+          <div className="mt-4 flex items-center gap-2 pt-2 text-xs font-semibold text-ds-primary">
             <Upload size={13} />
             <span>{facturas.length > 0 ? 'Agregar más XMLs' : 'Seleccionar archivos XML'}</span>
           </div>
@@ -280,10 +275,10 @@ export function DropZoneMulti({
           onClick={() => fileInputMetaRef.current?.click()}
           className={`group relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 border-dashed p-6 transition-all ${
             arrastrandoMeta
-              ? 'border-navy bg-navy/5 shadow-md'
+              ? 'border-ds-primary bg-ds-primary-tint shadow-md'
               : metadata !== null
-                ? 'border-emerald-300 bg-emerald-50/40'
-                : 'border-line bg-surface hover:border-navy/40 hover:bg-surface-2'
+                ? 'border-ds-success bg-ds-canvas'
+                : 'border-ds-hairline bg-surface hover:border-ds-primary hover:bg-ds-canvas'
           }`}
         >
           <input
@@ -299,33 +294,31 @@ export function DropZoneMulti({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/15 text-gold-dark">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ds-canvas text-ds-primary">
                 <FileCheck2 size={20} />
               </div>
               {metadata !== null && (
-                <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+                <span className="flex items-center gap-1 rounded-full bg-ds-canvas px-2.5 py-0.5 text-xs font-bold text-ds-success">
                   <CheckCircle2 size={12} /> {metadata.totalRegistros} Folios
                 </span>
               )}
             </div>
 
             <div>
-              <h3 className="font-playfair text-[17px] font-bold text-ink">
-                2. Metadata del SAT (TXT)
-              </h3>
-              <p className="mt-1 font-inter text-xs leading-relaxed text-muted">
+              <h3 className="font-sans text-base font-bold text-ink">2. Metadata del SAT (TXT)</h3>
+              <p className="mt-1 font-sans text-xs leading-relaxed text-muted">
                 Archivo plano del portal SAT para filtrar y descartar facturas canceladas.
               </p>
             </div>
           </div>
 
           <div className="mt-4 flex items-center justify-between pt-2">
-            <div className="flex items-center gap-2 text-[11px] font-semibold text-navy">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ds-primary">
               <Upload size={13} />
               <span>{metadata ? 'Reemplazar TXT' : 'Seleccionar Metadata SAT'}</span>
             </div>
             {metadata && metadata.cancelados > 0 && (
-              <span className="text-[10px] font-bold text-red-600">
+              <span className="text-xs font-bold text-ds-error">
                 {metadata.cancelados} cancelados
               </span>
             )}
@@ -348,10 +341,10 @@ export function DropZoneMulti({
           onClick={() => fileInputCataRef.current?.click()}
           className={`group relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 border-dashed p-6 transition-all ${
             arrastrandoCata
-              ? 'border-navy bg-navy/5 shadow-md'
+              ? 'border-ds-primary bg-ds-primary-tint shadow-md'
               : catalogo !== null
-                ? 'border-emerald-300 bg-emerald-50/40'
-                : 'border-line bg-surface hover:border-navy/40 hover:bg-surface-2'
+                ? 'border-ds-success bg-ds-canvas'
+                : 'border-ds-hairline bg-surface hover:border-ds-primary hover:bg-ds-canvas'
           }`}
         >
           <input
@@ -367,32 +360,30 @@ export function DropZoneMulti({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-ds-canvas text-ds-primary">
                 <BookOpen size={20} />
               </div>
               {catalogo !== null ? (
-                <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+                <span className="flex items-center gap-1 rounded-full bg-ds-canvas px-2.5 py-0.5 text-xs font-bold text-ds-success">
                   <CheckCircle2 size={12} /> {catalogo.cuentas.length} Cuentas
                 </span>
               ) : (
-                <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold uppercase text-muted">
+                <span className="rounded-full bg-ds-canvas px-2 py-0.5 text-xs font-bold text-muted">
                   Opcional (SAT Std)
                 </span>
               )}
             </div>
 
             <div>
-              <h3 className="font-playfair text-[17px] font-bold text-ink">
-                3. Contabilidad Anexo 24
-              </h3>
-              <p className="mt-1 font-inter text-xs leading-relaxed text-muted">
+              <h3 className="font-sans text-base font-bold text-ink">3. Contabilidad Anexo 24</h3>
+              <p className="mt-1 font-sans text-xs leading-relaxed text-muted">
                 Catálogo de Cuentas o Balanza XML. Si se omite, usa el catálogo SAT oficial
                 estándar.
               </p>
             </div>
           </div>
 
-          <div className="mt-4 flex items-center gap-2 pt-2 text-[11px] font-semibold text-navy">
+          <div className="mt-4 flex items-center gap-2 pt-2 text-xs font-semibold text-ds-primary">
             <Upload size={13} />
             <span>{catalogo ? 'Reemplazar Catálogo' : 'Cargar XML Anexo 24'}</span>
           </div>

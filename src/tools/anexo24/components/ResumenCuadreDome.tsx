@@ -4,7 +4,7 @@
  * encapsulado en el LiquidGlassDome institucional con sombra física dorada.
  */
 
-import { LiquidGlassDome } from '@/components/ui/LiquidGlassDome';
+import { Card, SummaryRow, TotalBlock } from '@/components/ds';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -40,41 +40,35 @@ export function ResumenCuadreDome({ resumen }: ResumenCuadreDomeProps) {
   } = resumen;
 
   return (
-    <LiquidGlassDome
-      padding="md"
-      radius="dome"
-      className="bg-gradient-to-br from-surface to-surface-2 shadow-xl"
-    >
+    <Card>
       <div className="space-y-6">
         {/* Encabezado del Cuadre con Estatus */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ds-hairline pb-4">
+          <div className="flex min-w-0 items-center gap-3">
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${
                 cuadrado
-                  ? 'border border-emerald-300 bg-emerald-50 text-emerald-700'
-                  : 'border border-amber-300 bg-amber-50 text-amber-700'
+                  ? 'border-ds-hairline bg-surface text-ds-success'
+                  : 'border-ds-hairline bg-surface text-ds-warning'
               }`}
             >
               {cuadrado ? <CheckCircle2 size={26} /> : <AlertTriangle size={26} />}
             </div>
 
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-orbitron text-xs font-bold uppercase tracking-wider text-muted">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-muted">
                   Estado del Cuadre Contable Anexo 24
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-orbitron text-[10px] font-bold uppercase tracking-wider ${
-                    cuadrado
-                      ? 'border border-emerald-300 bg-emerald-100/80 text-emerald-800'
-                      : 'border border-red-300 bg-red-100/80 text-red-800'
+                  className={`inline-flex items-center gap-1 rounded-full border border-ds-hairline bg-surface px-2.5 py-0.5 text-xs font-bold ${
+                    cuadrado ? 'text-ds-success' : 'text-ds-error'
                   }`}
                 >
                   {cuadrado ? 'CUADRADO (Debe = Haber)' : 'DIFERENCIA DETECTADA'}
                 </span>
               </div>
-              <h2 className="mt-1 font-playfair text-[24px] font-black text-ink md:text-[28px]">
+              <h2 className="mt-1 font-sans text-2xl font-bold text-ink">
                 {cuadrado
                   ? 'Conciliación Cuadrada al Centavo'
                   : `Descuadre de ${fmtMoneda(diferencia)}`}
@@ -83,85 +77,68 @@ export function ResumenCuadreDome({ resumen }: ResumenCuadreDomeProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="shadow-2xs rounded-xl border border-line bg-white px-4 py-2 text-right">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-muted">
-                Diferencia
-              </div>
-              <div
-                className={`font-mono text-base font-bold ${
-                  cuadrado ? 'text-emerald-700' : 'text-red-700'
-                }`}
-              >
-                {fmtMoneda(diferencia)} MXN
-              </div>
-            </div>
+            <TotalBlock label="Diferencia" value={<>{fmtMoneda(diferencia)} MXN</>} />
           </div>
         </div>
 
         {/* 4 KPIs de Control Financiero y Auditoría */}
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           {/* Facturación Total Vigente */}
-          <div className="shadow-2xs rounded-xl border border-line bg-white/70 p-4">
-            <div className="flex items-center justify-between text-muted">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-wider">
-                Total Facturado
-              </span>
-              <DollarSign size={15} className="text-navy" />
-            </div>
-            <div className="mt-2 font-mono text-[20px] font-bold text-ink">
-              {fmtMoneda(totalImporteFacturado)}
-            </div>
-            <div className="mt-1 flex items-center gap-1 text-[11px] text-muted">
-              <FileCheck size={12} className="text-emerald-600" />
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
+            <SummaryRow
+              label={
+                <>
+                  Total Facturado <DollarSign size={15} className="inline text-ds-primary" />
+                </>
+              }
+              value={fmtMoneda(totalImporteFacturado)}
+              className="border-t-0"
+            />
+            <div className="mt-1 flex items-center gap-1 text-xs text-muted">
+              <FileCheck size={12} className="text-ds-success" />
               <span>{totalCFDIsVigentes} vigentes a contabilizar</span>
             </div>
           </div>
 
           {/* Filtro de Cancelados SAT */}
-          <div className="shadow-2xs rounded-xl border border-line bg-white/70 p-4">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
             <div className="flex items-center justify-between text-muted">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-wider">
-                Filtro Metadata SAT
-              </span>
-              <Ban size={15} className="text-red-600" />
+              <span className="text-xs font-bold">Filtro Metadata SAT</span>
+              <Ban size={15} className="text-ds-error" />
             </div>
-            <div className="mt-2 font-mono text-[20px] font-bold text-ink">
+            <div className="mt-2 font-mono text-xl font-bold tabular-nums text-ink">
               {totalCFDIsCancelados}{' '}
               <span className="text-xs font-normal text-muted">/ {totalCFDIsProcesados}</span>
             </div>
-            <div className="mt-1 flex items-center gap-1 text-[11px] text-red-600">
+            <div className="mt-1 flex items-center gap-1 text-xs text-ds-error">
               <span>Descartados de pólizas</span>
             </div>
           </div>
 
           {/* Cargos (Debe) */}
-          <div className="shadow-2xs rounded-xl border border-line bg-white/70 p-4">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
             <div className="flex items-center justify-between text-muted">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-wider">
-                Total Cargos (Debe)
-              </span>
-              <Scale size={15} className="text-navy" />
+              <span className="text-xs font-bold">Total Cargos (Debe)</span>
+              <Scale size={15} className="text-ds-primary" />
             </div>
-            <div className="mt-2 font-mono text-[20px] font-bold text-navy">
+            <div className="mt-2 font-mono text-xl font-bold tabular-nums text-ink">
               {fmtMoneda(totalDebe)}
             </div>
-            <div className="mt-1 text-[11px] text-muted">
+            <div className="mt-1 text-xs text-muted">
               Clientes + Retenciones ({fmtMoneda(totalRetenciones)})
             </div>
           </div>
 
           {/* Abonos (Haber) */}
-          <div className="shadow-2xs rounded-xl border border-line bg-white/70 p-4">
+          <div className="rounded-lg border border-ds-hairline bg-surface p-4">
             <div className="flex items-center justify-between text-muted">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-wider">
-                Total Abonos (Haber)
-              </span>
-              <ArrowRightLeft size={15} className="text-gold-dark" />
+              <span className="text-xs font-bold">Total Abonos (Haber)</span>
+              <ArrowRightLeft size={15} className="text-ds-primary" />
             </div>
-            <div className="mt-2 font-mono text-[20px] font-bold text-ink">
+            <div className="mt-2 font-mono text-xl font-bold tabular-nums text-ink">
               {fmtMoneda(totalHaber)}
             </div>
-            <div className="mt-1 text-[11px] text-muted">
+            <div className="mt-1 text-xs text-muted">
               Ingresos (
               {fmtMoneda(
                 resumen.totalSubtotal16 +
@@ -174,6 +151,6 @@ export function ResumenCuadreDome({ resumen }: ResumenCuadreDomeProps) {
           </div>
         </div>
       </div>
-    </LiquidGlassDome>
+    </Card>
   );
 }

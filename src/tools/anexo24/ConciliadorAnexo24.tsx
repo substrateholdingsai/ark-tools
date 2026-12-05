@@ -11,6 +11,7 @@
 
 import { useState, useMemo } from 'react';
 import { ArrowLeft, FileSpreadsheet, Sparkles, Download } from 'lucide-react';
+import { Button, Chip } from '@/components/ds';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import { DropZoneMulti } from './components/DropZoneMulti';
 import { ResumenCuadreDome } from './components/ResumenCuadreDome';
@@ -84,7 +85,7 @@ export function ConciliadorAnexo24({ onBack }: ConciliadorAnexo24Props) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex cursor-pointer items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-[0.16em] text-muted transition hover:text-navy"
+          className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-muted transition hover:text-ds-primary"
         >
           <ArrowLeft size={14} strokeWidth={2.5} />
           Volver al dashboard
@@ -94,11 +95,11 @@ export function ConciliadorAnexo24({ onBack }: ConciliadorAnexo24Props) {
       {/* Encabezado Principal de la Herramienta #16 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-navy/20 bg-navy/5 px-3 py-1 font-orbitron text-[10px] font-bold uppercase tracking-[0.16em] text-navy">
-            <Sparkles size={14} className="text-gold" />
+          <Chip className="mb-2 gap-2">
+            <Sparkles size={14} className="text-ds-primary" />
             <span>Herramienta #16 · Automatización Cero-Captura</span>
-          </div>
-          <h1 className="font-playfair text-[38px] font-black leading-[0.95] tracking-[-0.02em] text-ink md:text-[50px]">
+          </Chip>
+          <h1 className="font-sans text-3xl font-bold text-ink md:text-5xl">
             Motor de Conciliación Anexo 24
           </h1>
           <p className="mt-2 max-w-[80ch] text-sm text-muted">
@@ -110,23 +111,15 @@ export function ConciliadorAnexo24({ onBack }: ConciliadorAnexo24Props) {
         {/* Botones de Exportación */}
         {hayDatos && (
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportarCSV}
-              className="shadow-2xs inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-ink hover:border-navy hover:bg-surface-2"
-            >
-              <FileSpreadsheet size={14} className="text-emerald-600" />
+            <Button type="button" onClick={handleExportarCSV}>
+              <FileSpreadsheet size={14} className="text-ds-success" />
               <span>CSV (BOM UTF-8)</span>
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={handleExportarContpaqi}
-              className="shadow-2xs inline-flex cursor-pointer items-center gap-2 rounded-full bg-navy px-4 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-navy/90"
-            >
-              <Download size={14} className="text-gold" />
+            <Button type="button" variant="primary" onClick={handleExportarContpaqi}>
+              <Download size={14} />
               <span>Layout Pólizas (Contpaqi)</span>
-            </button>
+            </Button>
           </div>
         )}
       </div>
