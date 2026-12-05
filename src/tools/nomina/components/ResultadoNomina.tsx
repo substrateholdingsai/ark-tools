@@ -8,13 +8,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Copy, Check, ShieldCheck, DollarSign } from 'lucide-react';
-import {
-  GlassButton,
-  LiquidGlassDome,
-  BadgeGold,
-  GoldDivider,
-  TextMagnified,
-} from '@/components/ui';
+import { Button, Card, Chip, DataTile } from '@/components/ds';
 import { formatearMXN } from '../lib/calcularISR';
 import { generarResumenTexto } from '../lib/calcularNomina';
 import type { ParametrosNomina, ResultadoNomina as ResultadoNominaType } from '../types';
@@ -59,100 +53,66 @@ export function ResultadoNomina({ parametros, resultado }: ResultadoNominaProps)
       : 0;
 
   return (
-    <LiquidGlassDome padding="lg" radius="dome">
+    <Card>
       {/* Header */}
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <span className="block font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-            RESULTADO FINAL · NÓMINA {resultado.periodo.label.toUpperCase()}
+          <span className="block font-sans text-xs font-semibold text-muted">
+            Resultado final · Nómina {resultado.periodo.label.toUpperCase()}
           </span>
-          <h3 className="mt-0.5 font-playfair text-[20px] font-bold text-navy">
-            Sueldo Neto a Percibir
-          </h3>
+          <h3 className="mt-0.5 font-sans text-xl font-bold text-ink">Sueldo Neto a Percibir</h3>
         </div>
-        <BadgeGold size="md">OFICIAL 2026</BadgeGold>
+        <Chip>Oficial 2026</Chip>
       </div>
 
       {/* Cifra Magnificada: Sueldo Neto */}
-      <div className="my-5 rounded-[18px] border border-gold/30 bg-gradient-to-b from-white/90 to-surface-2/60 p-5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.8),0_4px_16px_rgba(212,175,55,0.12)]">
-        <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
-          <DollarSign className="h-3.5 w-3.5 text-gold" />
+      <div className="my-5 rounded-lg bg-ds-canvas p-5">
+        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <DollarSign className="h-3.5 w-3.5 text-ds-primary" />
           Depósito neto estimado
         </div>
-        <TextMagnified size="lg" className="text-navy">
+        <div className="font-sans text-3xl font-bold tabular-nums text-ink">
           {formatearMXN(resultado.neto)}
-        </TextMagnified>
-        <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-muted">
+        </div>
+        <div className="mt-2 flex items-center justify-between font-sans text-xs text-muted">
           <span>{pctNeto}% percibido del salario bruto</span>
-          <span className="font-orbitron font-bold text-gold-dark">
-            {resultado.periodo.dias} días / período
-          </span>
+          <span className="font-semibold text-ink">{resultado.periodo.dias} días / período</span>
         </div>
       </div>
-
-      <GoldDivider spacing="sm" className="my-4" />
 
       {/* Métricas clave en grid */}
       <div className="my-4 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-[12px] border border-line bg-surface-2 p-2.5">
-          <div className="text-[9px] font-bold uppercase tracking-wider text-muted">
-            Sueldo Bruto
-          </div>
-          <div className="mt-1 font-orbitron text-[12px] font-bold text-navy">
-            {formatearMXN(resultado.sueldoBruto)}
-          </div>
-        </div>
-
-        <div className="rounded-[12px] border border-line bg-surface-2 p-2.5">
-          <div className="text-[9px] font-bold uppercase tracking-wider text-muted">
-            Retención ISR
-          </div>
-          <div className="mt-1 font-orbitron text-[12px] font-bold text-navy">
-            -{formatearMXN(resultado.isr.isrFinal)}
-          </div>
-        </div>
-
-        <div className="rounded-[12px] border border-line bg-surface-2 p-2.5">
-          <div className="text-[9px] font-bold uppercase tracking-wider text-muted">
-            IMSS Obrero
-          </div>
-          <div className="mt-1 font-orbitron text-[12px] font-bold text-navy">
-            -{formatearMXN(resultado.imss.total)}
-          </div>
-        </div>
+        <DataTile label="Sueldo Bruto" value={formatearMXN(resultado.sueldoBruto)} />
+        <DataTile label="Retención ISR" value={<>-{formatearMXN(resultado.isr.isrFinal)}</>} />
+        <DataTile label="IMSS Obrero" value={<>-{formatearMXN(resultado.imss.total)}</>} />
       </div>
 
       {/* Nota de validez legal */}
-      <div className="my-4 flex items-start gap-2.5 rounded-[12px] border border-navy/10 bg-navy/5 p-3">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-navy" />
-        <p className="text-[11px] leading-relaxed text-navy/80">
-          Cálculo ajustado a la <span className="font-semibold text-navy">RMF 2026 Anexo 8</span>{' '}
+      <div className="my-4 flex items-start gap-2.5 rounded-md bg-ds-canvas p-3">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ds-primary" />
+        <p className="text-sm leading-relaxed text-muted">
+          Cálculo ajustado a la <span className="font-semibold text-ink">RMF 2026 Anexo 8</span>{' '}
           (tarifa y subsidio al empleo) y cuotas obrero del{' '}
-          <span className="font-semibold text-navy">IMSS (LSS 2026)</span>.
+          <span className="font-semibold text-ink">IMSS (LSS 2026)</span>.
         </p>
       </div>
 
       {/* Acciones */}
       <div className="flex items-center justify-end gap-2 pt-2">
-        <GlassButton
-          variant={copiado ? 'primary' : 'default'}
-          size="sm"
-          onClick={handleCopiar}
-          className="w-full justify-center"
-        >
+        <Button variant="primary" onClick={handleCopiar} className="w-full justify-center">
           {copiado ? (
             <>
-              <Check className="mr-1.5 h-4 w-4 text-gold" />
+              <Check className="h-4 w-4" />
               <span>¡Copiado al portapapeles!</span>
             </>
           ) : (
             <>
-              <Copy className="mr-1.5 h-4 w-4 text-muted" />
+              <Copy className="h-4 w-4" />
               <span>Copiar resumen de nómina</span>
             </>
           )}
-        </GlassButton>
+        </Button>
       </div>
-    </LiquidGlassDome>
+    </Card>
   );
 }

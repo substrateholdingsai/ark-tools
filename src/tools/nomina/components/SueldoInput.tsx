@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { Card, SegmentedControl } from '@/components/ds';
 import { PRESETS_SUELDO } from '../data/defaults';
 import { PERIODOS } from '../data/periodos';
 import type { ParametrosNomina } from '../types';
@@ -56,35 +57,29 @@ export function SueldoInput({ parametros, onChange }: SueldoInputProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
-      {/* Barra decorativa superior */}
-      <div className="h-1 w-full bg-gradient-to-r from-navy via-navy to-gold" />
-
-      <div className="space-y-6 p-5 md:p-6">
+    <Card>
+      <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+          <h2 className="font-sans text-base font-semibold text-ink">
             2. Percepciones del período
           </h2>
-          <span className="font-mono text-[10px] uppercase text-muted">{parametros.periodo}</span>
+          <span className="font-sans text-xs capitalize text-muted">{parametros.periodo}</span>
         </div>
 
         {/* Input Sueldo Bruto */}
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <label
-              htmlFor="sueldo-bruto"
-              className="text-[11px] font-bold uppercase tracking-[0.16em] text-navy"
-            >
+            <label htmlFor="sueldo-bruto" className="font-sans text-sm font-medium text-ink">
               Sueldo Bruto ({infoPeriodo.label})
             </label>
-            <span className="rounded-full bg-surface-2 px-2 py-0.5 font-orbitron text-[9px] text-muted">
-              BASE GRAVABLE
+            <span className="rounded-md bg-ds-canvas px-2 py-0.5 font-sans text-xs text-muted">
+              Base gravable
             </span>
           </div>
 
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-muted">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
               $
             </span>
             <input
@@ -94,32 +89,29 @@ export function SueldoInput({ parametros, onChange }: SueldoInputProps) {
               step="100"
               value={parametros.sueldoBruto || ''}
               onChange={handleSueldoChange}
-              className="w-full rounded-[14px] border border-line bg-surface-2 py-3 pl-8 pr-4 font-orbitron text-[18px] font-bold text-navy transition-all focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+              className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface py-2 pl-8 pr-4 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
               placeholder="0.00"
             />
           </div>
 
           {/* Presets rápidos */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[10px] font-medium text-muted">Presets:</span>
-            {PRESETS_SUELDO.map((preset) => {
-              const valorAdaptado = calcularPresetPeriodo(preset.valor);
-              const activo = Math.abs(parametros.sueldoBruto - valorAdaptado) < 1;
-              return (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => handlePresetClick(preset.valor)}
-                  className={`rounded-[8px] px-2.5 py-1 font-orbitron text-[10px] font-semibold transition-all ${
-                    activo
-                      ? 'bg-gold text-navy shadow-sm'
-                      : 'border border-line bg-surface-2 text-muted hover:border-gold hover:text-navy'
-                  } `}
-                >
-                  {preset.label} (${valorAdaptado.toLocaleString('es-MX')})
-                </button>
-              );
-            })}
+            <span className="mr-1 text-xs font-medium text-muted">Presets:</span>
+            <SegmentedControl
+              label="Presets"
+              className="flex flex-wrap gap-2"
+              value={
+                PRESETS_SUELDO.find(
+                  (preset) =>
+                    Math.abs(parametros.sueldoBruto - calcularPresetPeriodo(preset.valor)) < 1
+                )?.valor.toString() ?? ''
+              }
+              onChange={(valor) => handlePresetClick(Number(valor))}
+              options={PRESETS_SUELDO.map((preset) => ({
+                value: preset.valor.toString(),
+                label: `${preset.label} ($${calcularPresetPeriodo(preset.valor).toLocaleString('es-MX')})`,
+              }))}
+            />
           </div>
         </div>
 
@@ -128,13 +120,10 @@ export function SueldoInput({ parametros, onChange }: SueldoInputProps) {
           {/* Días trabajados */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label
-                htmlFor="dias-trabajados"
-                className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted"
-              >
+              <label htmlFor="dias-trabajados" className="font-sans text-sm font-medium text-ink">
                 Días Trabajados
               </label>
-              <span className="font-mono text-[10px] text-muted">de {parametros.diasPeriodo}d</span>
+              <span className="font-sans text-xs text-muted">de {parametros.diasPeriodo}d</span>
             </div>
             <input
               id="dias-trabajados"
@@ -148,23 +137,20 @@ export function SueldoInput({ parametros, onChange }: SueldoInputProps) {
                   Math.min(parametros.diasPeriodo, Math.max(0, parseFloat(e.target.value) || 0))
                 )
               }
-              className="w-full rounded-[12px] border border-line bg-surface-2 px-3 py-2 font-orbitron text-[14px] font-bold text-navy focus:border-gold focus:outline-none"
+              className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
             />
           </div>
 
           {/* Salario Base de Cotización (SBC) */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label
-                htmlFor="sbc-diario"
-                className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted"
-              >
+              <label htmlFor="sbc-diario" className="font-sans text-sm font-medium text-ink">
                 SBC Diario (IMSS)
               </label>
-              <span className="font-mono text-[10px] text-muted">Factor ~1.05</span>
+              <span className="font-sans text-xs text-muted">Factor ~1.05</span>
             </div>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-bold text-muted">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">
                 $
               </span>
               <input
@@ -174,12 +160,12 @@ export function SueldoInput({ parametros, onChange }: SueldoInputProps) {
                 step="10"
                 value={parametros.sbcDiario || ''}
                 onChange={(e) => onChange('sbcDiario', parseFloat(e.target.value) || 0)}
-                className="w-full rounded-[12px] border border-line bg-surface-2 py-2 pl-7 pr-3 font-orbitron text-[14px] font-bold text-navy focus:border-gold focus:outline-none"
+                className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface py-2 pl-7 pr-3 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
               />
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

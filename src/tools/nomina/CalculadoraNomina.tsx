@@ -11,6 +11,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { ArrowLeft, Calculator, BookOpen, AlertCircle } from 'lucide-react';
+import { Card, Chip } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import { PeriodoSelector, SueldoInput, DesgloseDeducciones, ResultadoNomina } from './components';
@@ -104,7 +105,7 @@ export function CalculadoraNomina({ onBack }: CalculadoraNominaProps) {
           <button
             type="button"
             onClick={onBack}
-            className="mb-4 inline-flex items-center gap-2 font-orbitron text-[12px] font-bold text-muted transition-colors hover:text-navy"
+            className="mb-4 inline-flex items-center gap-2 font-sans text-sm font-semibold text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Volver al menú de herramientas</span>
@@ -113,26 +114,22 @@ export function CalculadoraNomina({ onBack }: CalculadoraNominaProps) {
 
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-navy/10 bg-navy/5 px-2.5 py-1 font-orbitron text-[11px] font-bold uppercase tracking-wider text-navy">
-              <Calculator className="h-3.5 w-3.5 text-gold" />
-              <span>MÓDULO FISCAL Y LABORAL</span>
+            <div className="mb-2 inline-flex items-center gap-2 font-sans text-sm font-semibold text-ink">
+              <Calculator className="h-4 w-4 text-ds-primary" />
+              <span>Módulo fiscal y laboral</span>
             </div>
-            <h1 className="font-playfair text-[28px] font-bold tracking-tight text-navy md:text-[34px]">
+            <h1 className="font-sans text-2xl font-bold text-ink md:text-3xl">
               Calculadora de Nómina Rápida 2026
             </h1>
-            <p className="mt-1 max-w-2xl text-[14px] text-muted">
+            <p className="mt-1 max-w-2xl text-sm text-muted">
               Determina con exactitud el sueldo neto de colaboradores aplicando las tarifas de ISR
               2026, subsidio al empleo y cuotas de retención obrera del IMSS.
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-auto">
-            <span className="rounded-full border border-line bg-surface-2 px-3 py-1.5 font-mono text-[11px] font-semibold text-muted">
-              RMF 2026 Anexo 8
-            </span>
-            <span className="rounded-full border border-line bg-surface-2 px-3 py-1.5 font-mono text-[11px] font-semibold text-muted">
-              LSS 2026
-            </span>
+            <Chip>RMF 2026 Anexo 8</Chip>
+            <Chip>LSS 2026</Chip>
           </div>
         </div>
       </div>
@@ -165,11 +162,11 @@ export function CalculadoraNomina({ onBack }: CalculadoraNominaProps) {
       </div>
 
       {/* Nota legal y explicativa inferior */}
-      <div className="rounded-[16px] border border-line bg-surface p-5">
+      <Card>
         <div className="flex items-start gap-3">
-          <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-          <div className="space-y-1 text-[12px] text-muted">
-            <h4 className="font-orbitron text-[11px] font-bold uppercase tracking-wider text-navy">
+          <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-ds-primary" />
+          <div className="space-y-1 text-sm text-muted">
+            <h4 className="font-sans text-sm font-semibold text-ink">
               Criterio Normativo y Metodología de Cálculo
             </h4>
             <p>
@@ -179,8 +176,8 @@ export function CalculadoraNomina({ onBack }: CalculadoraNominaProps) {
               Maternidad, Invalidez y Vida, y Cesantía en Edad Avanzada y Vejez previstos en la Ley
               del Seguro Social.
             </p>
-            <div className="flex items-center gap-1.5 pt-2 text-[11px] text-navy/70">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-navy" />
+            <div className="flex items-center gap-1.5 pt-2 text-xs text-muted">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 text-ink" />
               <span>
                 Para nóminas con percepciones exentas (vales, fondo de ahorro, horas extras),
                 utiliza el desglose avanzado.
@@ -188,7 +185,7 @@ export function CalculadoraNomina({ onBack }: CalculadoraNominaProps) {
             </div>
           </div>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
