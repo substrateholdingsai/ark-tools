@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FileText, Check, Share2 } from 'lucide-react';
-import { LiquidGlassDome, TextMagnified, GlassButton, BadgeGold } from '@/components/ui';
+import { Button, Card, Chip } from '@/components/ds';
 import type { ResultadoModalidad40 } from '../types';
 import { CITACION_ACUERDO_MODALIDAD40, NOTA_FOLIO_INTEGRIDAD_MODALIDAD40 } from '../mensajes';
 
@@ -47,112 +47,100 @@ export function ResultadoPensionCard({
   };
 
   return (
-    <div className="space-y-6 rounded-[24px] border border-line bg-surface p-6 shadow-sm">
+    <Card className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="block font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
-            PROYECCIÓN ACTUARIAL LEY 73
+          <span className="block font-sans text-xs font-semibold text-muted">
+            Proyección actuarial Ley 73
           </span>
-          <h2 className="mt-0.5 font-playfair text-xl font-black text-navy">
+          <h2 className="mt-0.5 font-sans text-xl font-semibold text-ink">
             Pensión Mensual Estimada
           </h2>
         </div>
-        <BadgeGold size="sm" className="font-mono text-[11px] font-bold">
-          CUOTA 2026: {inversion.tasaCuotaPct}% LSS
-        </BadgeGold>
+        <Chip>Cuota 2026: {inversion.tasaCuotaPct}% LSS</Chip>
       </div>
 
       {/* Cúpula de Cristal con Cifra Magnificada */}
-      <LiquidGlassDome className="from-canvas/60 via-canvas/40 bg-gradient-to-b to-surface px-4 py-7 text-center">
-        <span className="mb-1 block font-orbitron text-xs font-bold uppercase tracking-wider text-muted">
-          PENSIÓN MENSUAL NETA ESTIMADA (A LOS {resultado.parametros.edadJubilacion} AÑOS)
+      <div className="rounded-md bg-ds-canvas px-4 py-7 text-center">
+        <span className="mb-1 block font-sans text-xs font-semibold text-muted">
+          Pensión mensual neta estimada (a los {resultado.parametros.edadJubilacion} años)
         </span>
         <div className="my-2 flex items-baseline justify-center gap-1.5">
-          <span className="text-2xl font-bold text-navy/70">$</span>
-          <TextMagnified className="text-4xl font-black tracking-tight text-navy sm:text-6xl">
+          <span className="text-2xl font-bold text-ink">$</span>
+          <span className="font-sans text-4xl font-bold tabular-nums text-ink sm:text-6xl">
             {pension.pensionMensualEstimada.toLocaleString('es-MX', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
-          </TextMagnified>
-          <span className="font-mono text-xs font-bold text-muted">MXN / mes</span>
+          </span>
+          <span className="font-sans text-xs font-semibold text-muted">MXN / mes</span>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-muted">
           <span>
             🎁 Aguinaldo Anual:{' '}
-            <strong className="font-bold text-navy">
+            <strong className="font-bold text-ink">
               ${pension.aguinaldoAnual.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
             </strong>
           </span>
           <span>•</span>
           <span>
             Semanas Reconocidas:{' '}
-            <strong className="font-bold text-navy">{pension.semanasTotales}</strong>
+            <strong className="font-bold text-ink">{pension.semanasTotales}</strong>
           </span>
           <span>•</span>
           <span>
             Factor Edad ({pension.factorEdadPct}%):{' '}
-            <strong className="font-bold text-navy">
+            <strong className="font-bold text-ink">
               {resultado.parametros.edadJubilacion} Años
             </strong>
           </span>
         </div>
-      </LiquidGlassDome>
+      </div>
 
       {/* Cuadrícula de Métricas de Inversión y ROI */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Métrica 1: Cuota Mensual */}
-        <div className="rounded-xl border border-line bg-surface-2 p-3 text-center">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-muted">
-            Cuota Mensual M40
-          </span>
-          <div className="mt-1 font-mono text-sm font-black text-navy sm:text-base">
+        <div className="rounded-md border border-ds-hairline bg-ds-canvas p-3 text-center">
+          <span className="block text-xs font-semibold text-muted">Cuota Mensual M40</span>
+          <div className="mt-1 font-sans text-sm font-bold text-ink sm:text-base">
             ${inversion.cuotaMensual.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[10px] text-muted">Tasa {inversion.tasaCuotaPct}%</span>
+          <span className="text-xs text-muted">Tasa {inversion.tasaCuotaPct}%</span>
         </div>
 
         {/* Métrica 2: Inversión Total */}
-        <div className="rounded-xl border border-line bg-surface-2 p-3 text-center">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-muted">
-            Inversión Acumulada
-          </span>
-          <div className="mt-1 font-mono text-sm font-black text-navy sm:text-base">
+        <div className="rounded-md border border-ds-hairline bg-ds-canvas p-3 text-center">
+          <span className="block text-xs font-semibold text-muted">Inversión Acumulada</span>
+          <div className="mt-1 font-sans text-sm font-bold text-ink sm:text-base">
             ${inversion.inversionTotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[10px] text-muted">
+          <span className="text-xs text-muted">
             {resultado.parametros.mesesAportacion} meses pagados
           </span>
         </div>
 
         {/* Métrica 3: Ganancia Mensual Neta */}
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 text-center">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-            Ganancia Mensual
-          </span>
-          <div className="mt-1 font-mono text-sm font-black text-emerald-900 sm:text-base">
+        <div className="rounded-md border border-ds-success bg-surface p-3 text-center">
+          <span className="block text-xs font-semibold text-ds-success">Ganancia Mensual</span>
+          <div className="mt-1 font-sans text-sm font-bold text-ds-success sm:text-base">
             +${roi.incrementoMensualPension.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
           </div>
-          <span className="text-[10px] text-emerald-700">vs. Pensión sin M40</span>
+          <span className="text-xs text-ds-success">vs. Pensión sin M40</span>
         </div>
 
         {/* Métrica 4: Recuperación de Inversión (ROI) */}
-        <div className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-center">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-gold-dark">
-            Retorno de Inversión
-          </span>
-          <div className="mt-1 font-mono text-sm font-black text-gold-dark sm:text-base">
+        <div className="rounded-md border border-ds-hairline bg-ds-canvas p-3 text-center">
+          <span className="block text-xs font-semibold text-muted">Retorno de Inversión</span>
+          <div className="mt-1 font-sans text-sm font-bold text-ink sm:text-base">
             {roi.tiempoRecuperacionFormateado}
           </div>
-          <span className="text-[10px] text-gold-dark/80">
-            {roi.mesesRecuperacionRoi} mensualidades
-          </span>
+          <span className="text-xs text-muted">{roi.mesesRecuperacionRoi} mensualidades</span>
         </div>
       </div>
 
-      <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+      <div className="space-y-2 rounded-md border border-ds-warning bg-surface p-4 text-xs text-ink">
         <strong className="block">Advertencias de la proyección</strong>
         <ul className="list-disc space-y-1 pl-5">
           {resultado.advertencias.map((advertencia) => (
@@ -160,31 +148,22 @@ export function ResultadoPensionCard({
           ))}
         </ul>
       </div>
-      <p className="text-[10px] text-muted">{NOTA_FOLIO_INTEGRIDAD_MODALIDAD40}</p>
+      <p className="text-xs text-muted">{NOTA_FOLIO_INTEGRIDAD_MODALIDAD40}</p>
 
       {/* Botones de Acción */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <button
-          type="button"
-          onClick={handleCopyWhatsApp}
-          className="hover:bg-surface-3 flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-4 py-2.5 text-xs font-bold text-navy transition"
-        >
-          {copied ? <Check size={16} className="text-emerald-600" /> : <Share2 size={16} />}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ds-hairline pt-4">
+        <Button onClick={handleCopyWhatsApp}>
+          {copied ? <Check size={16} className="text-ds-success" /> : <Share2 size={16} />}
           {copied ? '¡Copiado para WhatsApp!' : 'Compartir Resumen'}
-        </button>
+        </Button>
 
-        <GlassButton
-          variant="primary"
-          onClick={onVerCedula}
-          disabled={!folioDisponible}
-          className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold"
-        >
+        <Button variant="primary" onClick={onVerCedula} disabled={!folioDisponible}>
           <FileText size={16} />
           {folioDisponible
             ? 'Emitir cédula de proyección · Folio de Integridad'
             : 'Preparando Folio de Integridad...'}
-        </GlassButton>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }

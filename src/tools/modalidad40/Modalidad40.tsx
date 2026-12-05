@@ -14,6 +14,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { ArrowLeft, Sparkles, ShieldAlert } from 'lucide-react';
+import { Chip } from '@/components/ds';
 import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import {
@@ -182,13 +183,13 @@ export function Modalidad40({ onBack }: Modalidad40Props) {
   return (
     <div className="animate-fadeIn mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {/* Encabezado y Navegación */}
-      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-ds-hairline pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-line bg-surface text-muted transition hover:border-navy hover:text-navy"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-ds-border-input bg-surface text-muted transition hover:border-ds-primary hover:text-ink"
               title="Volver al Catálogo"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -196,21 +197,21 @@ export function Modalidad40({ onBack }: Modalidad40Props) {
           )}
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
-                HERRAMIENTA #19 · FISCAL & NÓMINA
+              <span className="font-sans text-xs font-semibold text-muted">
+                Herramienta #19 · Fiscal & Nómina
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
-                <ShieldAlert className="h-3 w-3" /> ACUERDO DOF 21/10/2026
-              </span>
+              <Chip className="gap-1">
+                <ShieldAlert className="h-3 w-3" /> Acuerdo DOF 21/10/2026
+              </Chip>
             </div>
-            <h1 className="mt-1 font-playfair text-2xl font-black tracking-[-0.02em] text-navy sm:text-4xl">
+            <h1 className="mt-1 font-sans text-2xl font-bold text-ink sm:text-4xl">
               Simulador de Modalidad 40 (Criterio DOF 2026)
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 font-inter text-[12px] text-muted">
-          <Sparkles className="h-4 w-4 flex-shrink-0 text-gold" />
+        <div className="flex items-center gap-2 font-sans text-sm text-muted">
+          <Sparkles className="h-4 w-4 flex-shrink-0 text-ds-primary" />
           <span>Medida temporal: SBC previo + 1 UMA · Cuota 14.438% · Proyección Ley 73</span>
         </div>
       </div>
@@ -231,7 +232,7 @@ export function Modalidad40({ onBack }: Modalidad40Props) {
           {errorParametros && (
             <p
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800"
+              className="rounded-md border border-ds-error bg-surface px-4 py-3 text-sm text-ds-error"
             >
               {errorParametros}
             </p>
