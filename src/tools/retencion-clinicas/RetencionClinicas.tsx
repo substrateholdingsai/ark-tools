@@ -9,13 +9,7 @@ import { useExpediente } from '@/context/ExpedienteContext';
 import { ExpedienteToolBanner } from '@/components/ExpedienteToolBanner';
 import { ESTADOS } from '@/tools/isn/data/estados';
 import { formatearMXN } from '@/tools/isn/lib/calcularISN';
-import {
-  GlassButton,
-  LiquidGlassDome,
-  BadgeGold,
-  GoldDivider,
-  TextMagnified,
-} from '@/components/ui';
+import { Button, Card, Chip, SegmentedControl } from '@/components/ds';
 import { calcularRetencionClinicas, MENSAJE_SOLO_YUCATAN } from './lib/calcularRetencionClinicas';
 import {
   descargarAafy30,
@@ -167,7 +161,7 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
         <button
           type="button"
           onClick={onBack}
-          className="mb-6 inline-flex items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-[0.16em] text-muted transition hover:text-navy"
+          className="mb-6 inline-flex items-center gap-2 font-sans text-sm font-semibold text-muted transition hover:text-ink"
         >
           <ArrowLeft size={14} strokeWidth={2.5} />
           Volver al dashboard
@@ -180,11 +174,11 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
             className="fixed inset-0 bg-black/40 backdrop-blur-sm"
             onClick={() => setExportGuard(null)}
           />
-          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[24px] border border-line bg-surface p-6 shadow-2xl">
-            <div className="mb-3 font-orbitron text-xs font-bold uppercase tracking-wider text-navy">
+          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg border border-ds-hairline bg-surface p-6 shadow-2xl">
+            <div className="mb-3 font-sans text-sm font-semibold text-ink">
               Datos de identidad incompletos
             </div>
-            <p className="mb-4 text-[13px] leading-[1.5] text-ink">
+            <p className="mb-4 text-sm leading-normal text-ink">
               No se puede exportar sin estos campos de identidad:{' '}
               <strong>{exportGuard.missing.join(', ')}</strong>.{' '}
               {exportGuard.missing.length > 0
@@ -192,34 +186,26 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
                 : ''}
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => setExportGuard(null)}
-                className="flex-1 rounded-xl border border-line bg-surface-2 px-4 py-2 text-sm font-semibold text-muted hover:bg-amber-50"
-              >
+              <Button onClick={() => setExportGuard(null)} className="flex-1">
                 Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={confirmarExportacionGuardada}
-                className="flex-1 rounded-xl border border-navy bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy/90"
-              >
+              </Button>
+              <Button onClick={confirmarExportacionGuardada} variant="primary" className="flex-1">
                 Confirmar exportación
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
 
       <header className="mb-6">
-        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-navy/20 bg-navy/5 px-3 py-1 font-orbitron text-[10px] font-bold uppercase tracking-wider text-navy">
+        <div className="mb-2 inline-flex items-center gap-2 font-sans text-xs font-semibold text-ink">
           <Stethoscope size={12} />
           Yucatán · Art. 20-Bis a 20-Quinquies LGHY
         </div>
-        <h1 className="font-playfair text-[34px] font-black leading-[0.98] tracking-[-0.03em] text-ink md:text-[42px]">
+        <h1 className="font-sans text-3xl font-bold text-ink md:text-4xl">
           Retención 2% Clínicas y Hospitales
         </h1>
-        <p className="mt-3 max-w-[68ch] font-inter text-[14px] leading-[1.6] text-muted">
+        <p className="mt-3 max-w-[68ch] font-sans text-sm leading-relaxed text-muted">
           Determinación de la retención del 2% sobre honorarios médicos al momento del pago (Art.
           20-Bis LGHY, D.O. 26-dic-2025) y emisión de formatos oficiales AAFY-30 y AAFY-31.
         </p>
@@ -239,30 +225,29 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
         {/* Entradas */}
         <div className="min-w-0 space-y-6">
-          <div className="rounded-[20px] border border-line bg-surface p-5 shadow-sm">
-            <h2 className="mb-4 font-orbitron text-xs font-bold uppercase tracking-[0.14em] text-navy">
+          <Card>
+            <h2 className="mb-4 font-sans text-base font-semibold text-ink">
               1. Entidad, Honorarios y Fecha de Pago
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   Entidad Federativa
                 </label>
-                <select
+                <SegmentedControl
+                  label="Entidad Federativa"
                   value={estadoId}
-                  onChange={(e) => setEstadoId(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm font-semibold text-ink focus:border-navy focus:outline-none"
-                >
-                  {ESTADOS.map((est) => (
-                    <option key={est.id} value={est.id}>
-                      {est.nombre} ({est.id})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setEstadoId}
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  options={ESTADOS.map((est) => ({
+                    value: est.id,
+                    label: `${est.nombre} (${est.id})`,
+                  }))}
+                />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   Monto Honorarios (MXN)
                 </label>
                 <input
@@ -271,84 +256,78 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
                   step="0.01"
                   value={montoHonorarios}
                   onChange={(e) => setMontoHonorarios(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-orbitron text-sm font-bold text-ink focus:border-navy focus:outline-none"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
-                  Fecha de Pago
-                </label>
+                <label className="mb-1 block text-sm font-medium text-ink">Fecha de Pago</label>
                 <input
                   type="date"
                   value={fechaPago}
                   onChange={(e) => setFechaPago(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm font-semibold text-ink focus:border-navy focus:outline-none"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   Folio Constancia AAFY-30
                 </label>
                 <input
                   type="text"
                   value={folioConstancia}
                   onChange={(e) => setFolioConstancia(e.target.value.toUpperCase())}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm text-ink focus:border-navy focus:outline-none"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink focus:border-ds-primary focus:outline-none"
                 />
               </div>
             </div>
 
             {!esYucatan && (
-              <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
-                <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+              <div className="mt-4 flex items-center gap-2.5 rounded-md border border-ds-warning bg-surface p-3 text-xs font-semibold text-ink">
+                <AlertTriangle size={16} className="shrink-0 text-ds-warning" />
                 <span>{MENSAJE_SOLO_YUCATAN} — Selecciona Yucatán (YUC) para calcular.</span>
               </div>
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-[20px] border border-line bg-surface p-5 shadow-sm">
-            <h2 className="mb-4 font-orbitron text-xs font-bold uppercase tracking-[0.14em] text-navy">
+          <Card>
+            <h2 className="mb-4 font-sans text-base font-semibold text-ink">
               2. Datos del Retenedor (Clínica / Hospital)
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   Nombre o Razón Social
                 </label>
                 <input
                   type="text"
                   value={retenedorNombre}
                   onChange={(e) => setRetenedorNombre(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
-                  RFC Retenedor
-                </label>
+                <label className="mb-1 block text-sm font-medium text-ink">RFC Retenedor</label>
                 <input
                   type="text"
                   value={retenedorRfc}
                   onChange={(e) => setRetenedorRfc(e.target.value.toUpperCase())}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm uppercase text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm uppercase text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
-                  REC AAFY
-                </label>
+                <label className="mb-1 block text-sm font-medium text-ink">REC AAFY</label>
                 <input
                   type="text"
                   value={retenedorRec}
                   onChange={(e) => setRetenedorRec(e.target.value.toUpperCase())}
                   placeholder="Ej. REC-MID-2026"
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm uppercase text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm uppercase text-ink"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   CIEE (Opcional — clients.metadata.ciee)
                 </label>
                 <input
@@ -356,54 +335,52 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
                   value={retenedorCiee}
                   onChange={(e) => setRetenedorCiee(e.target.value.toUpperCase())}
                   placeholder="Clave de Identificación Electrónica Estatal"
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm uppercase text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm uppercase text-ink"
                 />
               </div>
             </div>
-          </div>
+          </Card>
 
-          <div className="rounded-[20px] border border-line bg-surface p-5 shadow-sm">
-            <h2 className="mb-4 font-orbitron text-xs font-bold uppercase tracking-[0.14em] text-navy">
+          <Card>
+            <h2 className="mb-4 font-sans text-base font-semibold text-ink">
               3. Datos del Prestador (Médico / Sociedad)
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   Nombre o Razón Social
                 </label>
                 <input
                   type="text"
                   value={prestadorNombre}
                   onChange={(e) => setPrestadorNombre(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
-                  RFC Prestador
-                </label>
+                <label className="mb-1 block text-sm font-medium text-ink">RFC Prestador</label>
                 <input
                   type="text"
                   value={prestadorRfc}
                   onChange={(e) => setPrestadorRfc(e.target.value.toUpperCase())}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm uppercase text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm uppercase text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
-                  Tipo de Persona
-                </label>
-                <select
+                <label className="mb-1 block text-sm font-medium text-ink">Tipo de Persona</label>
+                <SegmentedControl<TipoPersonaRetencion>
+                  label="Tipo de Persona"
                   value={prestadorTipo}
-                  onChange={(e) => setPrestadorTipo(e.target.value as TipoPersonaRetencion)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm font-semibold text-ink"
-                >
-                  <option value="fisica">Persona Física</option>
-                  <option value="moral">Persona Moral</option>
-                </select>
+                  onChange={setPrestadorTipo}
+                  className="flex flex-wrap gap-2"
+                  options={[
+                    { value: 'fisica', label: 'Persona Física' },
+                    { value: 'moral', label: 'Persona Moral' },
+                  ]}
+                />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   REC Prestador (si tiene)
                 </label>
                 <input
@@ -411,137 +388,134 @@ export function RetencionClinicas({ onBack }: RetencionClinicasProps) {
                   value={prestadorRec}
                   onChange={(e) => setPrestadorRec(e.target.value.toUpperCase())}
                   placeholder="Opcional si captura domicilio"
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 font-mono text-sm uppercase text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm uppercase text-ink"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-[11px] font-bold uppercase text-muted">
+                <label className="mb-1 block text-sm font-medium text-ink">
                   Domicilio Fiscal (si no tiene REC)
                 </label>
                 <input
                   type="text"
                   value={prestadorDomicilio}
                   onChange={(e) => setPrestadorDomicilio(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-ink"
+                  className="min-h-10 w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-sans text-sm text-ink"
                 />
               </div>
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Resultado y Alertas */}
         <div className="space-y-4 lg:sticky lg:top-[88px]">
           {calcError ? (
-            <div className="rounded-[20px] border border-rose-300 bg-rose-50 p-6 text-center text-sm font-bold text-rose-900">
+            <div className="rounded-lg border border-ds-error bg-surface p-6 text-center text-sm font-bold text-ds-error">
               {calcError}
             </div>
           ) : resultado ? (
-            <LiquidGlassDome padding="lg" radius="dome">
+            <Card>
               {baseCero && (
-                <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-bold text-amber-900">
-                  <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+                <div className="mb-4 flex items-center gap-2 rounded-md border border-ds-warning bg-surface p-3 text-xs font-bold text-ink">
+                  <AlertTriangle size={16} className="shrink-0 text-ds-warning" />
                   <span>Base $0 — no hay retención que calcular</span>
                 </div>
               )}
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+                  <div className="font-sans text-xs font-semibold text-muted">
                     Art. 20-Bis LGHY · Yucatán
                   </div>
-                  <div className="mt-1 font-playfair text-[18px] font-black text-ink">
+                  <div className="mt-1 font-sans text-lg font-semibold text-ink">
                     Retención 2% al Pago
                   </div>
                 </div>
-                <BadgeGold size="md">2.0%</BadgeGold>
+                <Chip>2.0%</Chip>
               </div>
 
-              <GoldDivider spacing="md" />
+              <div className="my-4 border-t border-ds-hairline" />
 
-              <div className="space-y-2.5 text-[13px]">
+              <div className="space-y-2.5 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted">Base (Contraprestaciones)</span>
-                  <span className="font-orbitron font-semibold">
-                    {formatearMXN(resultado.base)}
-                  </span>
+                  <span className="font-sans font-semibold">{formatearMXN(resultado.base)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">Retención 2% (AAFY-30 / 31)</span>
-                  <span className="font-orbitron font-bold text-navy">
+                  <span className="font-sans font-bold text-ink">
                     −{formatearMXN(resultado.retencion2Pct)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">Impuesto Ejercicio Prof. 3% (Ref.)</span>
-                  <span className="font-orbitron text-muted">
+                  <span className="font-sans text-muted">
                     {formatearMXN(resultado.impuestoEjercicioProfesional3Pct)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">Límite Entero (Art. 20-Bis)</span>
-                  <span className="font-mono font-bold text-ink">
+                  <span className="font-sans font-bold text-ink">
                     {resultado.fechaLimiteEntero}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">Límite Constancia (5 días)</span>
-                  <span className="font-mono text-ink">{resultado.fechaLimiteConstancia}</span>
+                  <span className="font-sans text-ink">{resultado.fechaLimiteConstancia}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">Límite Pago 3% (Art. 16-20)</span>
-                  <span className="font-mono text-muted">{resultado.fechaLimitePagoImpuesto}</span>
+                  <span className="font-sans text-muted">{resultado.fechaLimitePagoImpuesto}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted">Declaración trimestral (Art. 20-Quinquies)</span>
-                  <span className="font-mono text-ink">
+                  <span className="font-sans text-ink">
                     {resultado.trimestreInformativo.periodo} →{' '}
                     {resultado.trimestreInformativo.mesLimite}
                   </span>
                 </div>
               </div>
 
-              <GoldDivider spacing="md" />
+              <div className="my-4 border-t border-ds-hairline" />
 
               <div className="py-2 text-center">
-                <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark">
+                <div className="mb-2 font-sans text-xs font-semibold text-muted">
                   Neto a pagar al prestador
                 </div>
-                <TextMagnified size="xl" className="text-navy">
+                <div className="font-sans text-3xl font-bold tabular-nums text-ink">
                   {formatearMXN(resultado.netoPagar)}
-                </TextMagnified>
+                </div>
               </div>
 
-              <GoldDivider spacing="md" />
+              <div className="my-4 border-t border-ds-hairline" />
 
               <div className="space-y-2.5">
-                <GlassButton
+                <Button
                   variant="primary"
-                  size="md"
                   fullWidth
                   onClick={handleExportAafy30}
                   disabled={baseCero}
                 >
                   <Download size={14} />
-                  DESCARGAR AAFY-30 (CONSTANCIA){baseCero ? ' — bloqueada (base $0)' : ''}
-                </GlassButton>
-                <GlassButton variant="default" size="md" fullWidth onClick={handleExportAafy31}>
+                  Descargar AAFY-30 (constancia){baseCero ? ' — bloqueada (base $0)' : ''}
+                </Button>
+                <Button fullWidth onClick={handleExportAafy31}>
                   <Download size={14} />
-                  DESCARGAR AAFY-31 (ENTERO)
-                </GlassButton>
-                <GlassButton variant="default" size="sm" fullWidth onClick={handleExportCotejo}>
+                  Descargar AAFY-31 (entero)
+                </Button>
+                <Button fullWidth onClick={handleExportCotejo}>
                   <Download size={13} />
-                  CSV COTEJO PORTAL AAFY
-                </GlassButton>
+                  CSV cotejo portal AAFY
+                </Button>
               </div>
-            </LiquidGlassDome>
+            </Card>
           ) : (
-            <div className="rounded-[20px] border border-amber-300 bg-amber-50 p-6 text-center text-sm font-bold text-amber-900">
+            <div className="rounded-lg border border-ds-warning bg-surface p-6 text-center text-sm font-bold text-ink">
               {MENSAJE_SOLO_YUCATAN}
             </div>
           )}
 
           {/* Recordatorios Regulatorios Art. 20-Bis a 20-Quinquies */}
-          <div className="rounded-[16px] border border-line bg-surface-2 p-4 text-[11px] leading-[1.55] text-muted">
-            <div className="mb-2 flex items-center gap-1.5 font-orbitron text-[10px] font-bold uppercase tracking-wider text-navy">
+          <div className="rounded-lg border border-ds-hairline bg-ds-canvas p-4 text-xs leading-relaxed text-muted">
+            <div className="mb-2 flex items-center gap-1.5 font-sans text-sm font-semibold text-ink">
               <CalendarClock size={13} />
               Alertas y Plazos AAFY 2026
             </div>
