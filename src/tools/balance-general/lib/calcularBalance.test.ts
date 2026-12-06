@@ -125,4 +125,70 @@ describe('Balance General - Core', () => {
     }
     expect(t.cuadrado).toBe(true);
   });
+
+  it('calcula totales por grupo (corriente/no corriente) en los cuatro grupos', () => {
+    const j: JerarquiaBalance = {
+      activoCorriente: [
+        {
+          id: 'a1',
+          codigo: '1101',
+          nombre: 'Caja',
+          naturaleza: 'deudora',
+          montoActual: 100,
+          nivel: 1,
+          tipo: 'activo_corriente',
+        },
+      ],
+      activoNoCorriente: [
+        {
+          id: 'a2',
+          codigo: '1201',
+          nombre: 'Inmuebles',
+          naturaleza: 'deudora',
+          montoActual: 200,
+          nivel: 1,
+          tipo: 'activo_no_corriente',
+        },
+      ],
+      pasivoCorriente: [
+        {
+          id: 'p1',
+          codigo: '2101',
+          nombre: 'Proveedores',
+          naturaleza: 'acreedora',
+          montoActual: 50,
+          nivel: 1,
+          tipo: 'pasivo_corriente',
+        },
+      ],
+      pasivoNoCorriente: [
+        {
+          id: 'p2',
+          codigo: '2201',
+          nombre: 'Préstamo LP',
+          naturaleza: 'acreedora',
+          montoActual: 70,
+          nivel: 1,
+          tipo: 'pasivo_no_corriente',
+        },
+      ],
+      patrimonio: [
+        {
+          id: 'c1',
+          codigo: '3101',
+          nombre: 'Capital',
+          naturaleza: 'acreedora',
+          montoActual: 180,
+          nivel: 1,
+          tipo: 'patrimonio',
+        },
+      ],
+    };
+    const t = calcularTotales(j);
+    expect(t.totalActivoCorriente).toBe(100);
+    expect(t.totalActivoNoCorriente).toBe(200);
+    expect(t.totalPasivoCorriente).toBe(50);
+    expect(t.totalPasivoNoCorriente).toBe(70);
+    expect(t.totalActivo).toBe(t.totalActivoCorriente + t.totalActivoNoCorriente);
+  });
 });

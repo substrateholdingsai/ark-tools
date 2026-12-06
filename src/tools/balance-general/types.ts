@@ -41,6 +41,10 @@ export interface TotalesBalance {
   totalPasivoPatrimonio: number;
   diferencia: number;
   cuadrado: boolean;
+  totalActivoCorriente: number;
+  totalActivoNoCorriente: number;
+  totalPasivoCorriente: number;
+  totalPasivoNoCorriente: number;
 }
 
 export interface AnalisisCuenta {

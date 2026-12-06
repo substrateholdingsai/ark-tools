@@ -31,6 +31,10 @@ export function calcularTotales(jerarquia: JerarquiaBalance): TotalesBalance {
     totalPasivoPatrimonio: tpp,
     diferencia: dif,
     cuadrado: Math.abs(dif) < 0.02,
+    totalActivoCorriente: round2(sumNivel(jerarquia.activoCorriente)),
+    totalActivoNoCorriente: round2(sumNivel(jerarquia.activoNoCorriente)),
+    totalPasivoCorriente: round2(sumNivel(jerarquia.pasivoCorriente)),
+    totalPasivoNoCorriente: round2(sumNivel(jerarquia.pasivoNoCorriente)),
   };
 }
 

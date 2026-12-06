@@ -63,11 +63,34 @@ describe('CalculadoraBalance cifras visibles', () => {
     expect(within(cuentas).getByText('20,000.00')).toBeInTheDocument();
 
     // Composición Patrimonial
-    expect(screen.getByText('Composición Patrimonial')).toBeInTheDocument();
-    expect(screen.getByText('Activo Corriente')).toBeInTheDocument();
-    expect(screen.getByText('Activo No Corriente')).toBeInTheDocument();
-    expect(screen.getAllByText('Patrimonio').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$60,000').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$40,000').length).toBeGreaterThan(0);
+    const grafica = screen.getByText('Composición Patrimonial').closest('div') as HTMLElement;
+    expect(within(grafica).getByText('Composición Patrimonial')).toBeInTheDocument();
+    expect(within(grafica).getByText('Activo Corriente')).toBeInTheDocument();
+    expect(within(grafica).getByText('Activo No Corriente')).toBeInTheDocument();
+    expect(within(grafica).getAllByText('Patrimonio').length).toBeGreaterThan(0);
+    expect(within(grafica).getAllByText('$100,000')).toHaveLength(1);
+    expect(within(grafica).getAllByText('$0')).toHaveLength(1);
+  });
+
+  it('muestra la barra de Activo No Corriente cuando existe', async () => {
+    const BALANZA_CON_NO_CORRIENTE = [
+      CABECERA,
+      '1121,Caja,Deudora,50000,40000,Activo Corriente',
+      '1201,Inmuebles,Deudora,40000,30000,Activo No Corriente',
+      '2101,Proveedores,Acreedora,60000,40000,Pasivo Corriente',
+      '3101,Capital Social,Acreedora,30000,30000,Patrimonio',
+    ].join('\n');
+
+    render(<CalculadoraBalance />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [archivoBalanza(BALANZA_CON_NO_CORRIENTE)] } });
+
+    await waitFor(() => {
+      expect(screen.getByText('Composición Patrimonial')).toBeInTheDocument();
+    });
+
+    const grafica = screen.getByText('Composición Patrimonial').closest('div') as HTMLElement;
+    expect(within(grafica).getByText('Activo No Corriente')).toBeInTheDocument();
+    expect(within(grafica).getByText('$40,000')).toBeInTheDocument();
   });
 });

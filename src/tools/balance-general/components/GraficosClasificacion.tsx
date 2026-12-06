@@ -3,8 +3,8 @@ import type { TotalesBalance } from '../types';
 export function GraficosClasificacion({ totales }: { totales: TotalesBalance | null }) {
   if (!totales) return null;
   const items = [
-    { label: 'Activo Corriente', val: totales.totalActivo * 0.6 },
-    { label: 'Activo No Corriente', val: totales.totalActivo * 0.4 },
+    { label: 'Activo Corriente', val: totales.totalActivoCorriente },
+    { label: 'Activo No Corriente', val: totales.totalActivoNoCorriente },
     { label: 'Pasivo', val: totales.totalPasivo },
     { label: 'Patrimonio', val: totales.totalPatrimonio },
   ];
