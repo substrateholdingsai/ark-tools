@@ -33,9 +33,9 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import apiClient, { type AlegraInvoiceInputPayload, type ClientRecord } from '@/lib/apiClient';
-import { AlegraConnectModal } from './components/AlegraConnectModal';
-import { useAlegra } from './useAlegra';
+import apiClient, { type FacturapiInvoiceInputPayload, type ClientRecord } from '@/lib/apiClient';
+import { FacturapiConnectModal } from './components/FacturapiConnectModal';
+import { useFacturapi } from './useFacturapi';
 
 interface TimbradoFacturasProps {
   onBack?: () => void;
@@ -111,7 +111,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
     createInvoice,
     cancelInvoice,
     hasConnectedAccount,
-  } = useAlegra();
+  } = useFacturapi();
 
   // Helper para adjuntar tenant_id en descargas proxy de Facturapi (/api/facturapi/invoices/:id/pdf|xml)
   const resolveDownloadUrl = (rawUrl?: string | null): string | null => {
@@ -256,7 +256,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
       return;
     }
 
-    const payload: AlegraInvoiceInputPayload = {
+    const payload: FacturapiInvoiceInputPayload = {
       date: new Date().toISOString().slice(0, 10),
       client: {
         name: receptorNombre.trim(),
@@ -290,7 +290,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
     try {
       const res = await createInvoice(
         payload,
-        selectedAccount.alegra_account_id,
+        selectedAccount.facturapi_account_id,
         selectedClientId || undefined
       );
       setFacturaEmitida(res);
@@ -377,11 +377,11 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
               <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <div className="text-left">
                 <div className="text-slate-900 dark:text-slate-100 max-w-[160px] truncate text-xs font-bold">
-                  {selectedAccount.alegra_company_name || selectedAccount.alegra_email}
+                  {selectedAccount.facturapi_company_name || selectedAccount.facturapi_email}
                 </div>
                 <div className="text-slate-500 dark:text-slate-400 flex items-center gap-1 text-[10px]">
-                  <span>{selectedAccount.alegra_rfc || 'Sin RFC'}</span>
-                  {selectedAccount.alegra_rfc === 'EKU9003173C9' ||
+                  <span>{selectedAccount.facturapi_rfc || 'Sin RFC'}</span>
+                  {selectedAccount.facturapi_rfc === 'EKU9003173C9' ||
                   selectedAccount.environment === 'sandbox' ? (
                     <span className="font-semibold text-amber-600 dark:text-amber-400">
                       • Sandbox SAT
@@ -418,8 +418,8 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                 Atención requerida en tu cuenta de Facturapi
               </h4>
               <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300">
-                {accountsNeedingAttention[0]?.alegra_company_name ||
-                  accountsNeedingAttention[0]?.alegra_email}{' '}
+                {accountsNeedingAttention[0]?.facturapi_company_name ||
+                  accountsNeedingAttention[0]?.facturapi_email}{' '}
                 no tiene Certificado de Sello Digital (CSD) verificado o requiere reconectar su
                 clave API.
               </p>
@@ -628,8 +628,8 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                     </h3>
                     <p className="text-xs text-emerald-700 dark:text-emerald-300">
                       Folio:{' '}
-                      <strong>{facturaEmitida.folio || facturaEmitida.alegra_invoice_id}</strong> •
-                      Total: $
+                      <strong>{facturaEmitida.folio || facturaEmitida.facturapi_invoice_id}</strong>{' '}
+                      • Total: $
                       {Number(facturaEmitida.total || 0).toLocaleString('es-MX', {
                         minimumFractionDigits: 2,
                       })}{' '}
@@ -719,19 +719,19 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   {accounts.map((acc) => (
                     <div
-                      key={acc.alegra_account_id}
-                      onClick={() => setSelectedAccountId(acc.alegra_account_id)}
+                      key={acc.facturapi_account_id}
+                      onClick={() => setSelectedAccountId(acc.facturapi_account_id)}
                       className={`cursor-pointer rounded-xl border p-3.5 transition-all ${
-                        selectedAccountId === acc.alegra_account_id
+                        selectedAccountId === acc.facturapi_account_id
                           ? 'border-emerald-500 bg-emerald-50/50 shadow-sm dark:bg-emerald-950/20'
                           : 'border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-slate-700 bg-white'
                       }`}
                     >
                       <div className="text-slate-900 dark:text-slate-100 truncate text-xs font-bold">
-                        {acc.alegra_company_name || acc.alegra_email}
+                        {acc.facturapi_company_name || acc.facturapi_email}
                       </div>
                       <div className="text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between text-[11px]">
-                        <span>RFC: {acc.alegra_rfc || 'Configurar'}</span>
+                        <span>RFC: {acc.facturapi_rfc || 'Configurar'}</span>
                         {acc.csd_configured ? (
                           <span className="font-semibold text-emerald-600">CSD Listo</span>
                         ) : (
@@ -1222,12 +1222,12 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                           </td>
                           <td className="whitespace-nowrap px-3 py-3 text-right">
                             <div className="flex items-center justify-end gap-2">
-                              {(inv.xml_url || inv.alegra_invoice_id) && (
+                              {(inv.xml_url || inv.facturapi_invoice_id) && (
                                 <a
                                   href={
                                     resolveDownloadUrl(
                                       inv.xml_url ||
-                                        `/api/facturapi/invoices/${inv.alegra_invoice_id}/xml`
+                                        `/api/facturapi/invoices/${inv.facturapi_invoice_id}/xml`
                                     ) || '#'
                                   }
                                   target="_blank"
@@ -1238,12 +1238,12 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                                   <FileCode className="h-4 w-4 text-emerald-600" />
                                 </a>
                               )}
-                              {(inv.pdf_url || inv.alegra_invoice_id) && (
+                              {(inv.pdf_url || inv.facturapi_invoice_id) && (
                                 <a
                                   href={
                                     resolveDownloadUrl(
                                       inv.pdf_url ||
-                                        `/api/facturapi/invoices/${inv.alegra_invoice_id}/pdf`
+                                        `/api/facturapi/invoices/${inv.facturapi_invoice_id}/pdf`
                                     ) || '#'
                                   }
                                   target="_blank"
@@ -1256,7 +1256,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                               )}
                               {inv.status !== 'void' && (
                                 <>
-                                  {cancellingInvoiceId === (inv.alegra_invoice_id || inv.id) ? (
+                                  {cancellingInvoiceId === (inv.facturapi_invoice_id || inv.id) ? (
                                     <div className="flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 dark:border-rose-900/50 dark:bg-rose-950/40">
                                       <select
                                         value={cancelMotive}
@@ -1278,7 +1278,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                                         disabled={submitting}
                                         onClick={() =>
                                           void handleConfirmCancelInvoice(
-                                            inv.alegra_invoice_id || inv.id
+                                            inv.facturapi_invoice_id || inv.id
                                           )
                                         }
                                         className="rounded bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-rose-700"
@@ -1297,7 +1297,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                                     <button
                                       type="button"
                                       onClick={() =>
-                                        setCancellingInvoiceId(inv.alegra_invoice_id || inv.id)
+                                        setCancellingInvoiceId(inv.facturapi_invoice_id || inv.id)
                                       }
                                       className="rounded-lg px-2 py-1 text-[10px] font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                       title="Cancelar CFDI ante el SAT"
@@ -1342,7 +1342,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
               <div className="space-y-3">
                 {accounts.map((acc) => (
                   <div
-                    key={acc.alegra_account_id}
+                    key={acc.facturapi_account_id}
                     className="border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60 flex flex-col justify-between gap-4 rounded-xl border p-4 md:flex-row md:items-center"
                   >
                     <div className="flex items-start gap-3">
@@ -1352,7 +1352,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="text-slate-900 dark:text-slate-100 text-sm font-bold">
-                            {acc.alegra_company_name || acc.alegra_email}
+                            {acc.facturapi_company_name || acc.facturapi_email}
                           </h4>
                           {acc.is_default && (
                             <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -1370,7 +1370,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                           </span>
                         </div>
                         <p className="text-slate-500 mt-1 text-xs">
-                          Email: {acc.alegra_email} • RFC: {acc.alegra_rfc || 'No detectado'}
+                          Email: {acc.facturapi_email} • RFC: {acc.facturapi_rfc || 'No detectado'}
                         </p>
                         <div className="mt-2 flex items-center gap-3 text-[11px]">
                           <span
@@ -1399,7 +1399,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
 
                     <div className="flex items-center gap-2 self-end md:self-center">
                       <button
-                        onClick={() => refreshAccountStatus(acc.alegra_account_id)}
+                        onClick={() => refreshAccountStatus(acc.facturapi_account_id)}
                         className="text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
                         title="Verificar CSD y credenciales con Facturapi"
                       >
@@ -1409,7 +1409,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
 
                       {!acc.is_default && (
                         <button
-                          onClick={() => setDefaultAccount(acc.alegra_account_id)}
+                          onClick={() => setDefaultAccount(acc.facturapi_account_id)}
                           className="text-slate-700 hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-slate-800 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
                         >
                           Hacer default
@@ -1420,10 +1420,10 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                         onClick={() => {
                           if (
                             confirm(
-                              `¿Estás seguro de desconectar la cuenta ${acc.alegra_company_name || acc.alegra_email}?`
+                              `¿Estás seguro de desconectar la cuenta ${acc.facturapi_company_name || acc.facturapi_email}?`
                             )
                           ) {
-                            void disconnectAccount(acc.alegra_account_id);
+                            void disconnectAccount(acc.facturapi_account_id);
                           }
                         }}
                         className="rounded-lg px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40"
@@ -1440,7 +1440,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
       )}
 
       {/* Modal de Conexión */}
-      <AlegraConnectModal
+      <FacturapiConnectModal
         isOpen={isConnectModalOpen}
         onClose={() => setIsConnectModalOpen(false)}
         onConnect={connectAccount}

@@ -171,16 +171,16 @@ export interface InvitationInfoResponse {
   userExists?: boolean;
 }
 
-export interface AlegraAccount {
+export interface FacturapiAccount {
   tenant_id: string;
-  alegra_account_id: string;
-  alegra_email: string;
-  alegra_company_name: string | null;
-  alegra_company_id: string | null;
-  alegra_rfc: string | null;
+  facturapi_account_id: string;
+  facturapi_email: string;
+  facturapi_company_name: string | null;
+  facturapi_company_id: string | null;
+  facturapi_rfc: string | null;
   csd_configured: boolean;
   environment?: 'sandbox' | 'live';
-  provider?: 'facturapi' | 'alegra';
+  provider?: 'facturapi';
   is_default: boolean;
   status: 'active' | 'revoked' | 'error';
   last_checked_at: number | null;
@@ -189,11 +189,11 @@ export interface AlegraAccount {
   updated_at: number;
 }
 
-export interface AlegraInvoiceRecord {
+export interface FacturapiInvoiceRecord {
   id: string;
   tenant_id: string;
-  alegra_account_id: string;
-  alegra_invoice_id: string | null;
+  facturapi_account_id: string;
+  facturapi_invoice_id: string | null;
   client_id: string | null;
   uuid: string | null;
   folio: string | null;
@@ -208,7 +208,7 @@ export interface AlegraInvoiceRecord {
   created_at: number;
 }
 
-export interface AlegraInvoiceInputPayload {
+export interface FacturapiInvoiceInputPayload {
   date: string;
   dueDate?: string;
   client: {
@@ -910,26 +910,29 @@ export const apiClient = {
     },
   },
 
-  alegra: {
-    async getAccounts(tenantId: string): Promise<AlegraAccount[]> {
-      const res = await apiFetch(`/api/alegra/accounts?tenant_id=${encodeURIComponent(tenantId)}`, {
-        headers: getHeaders(),
-      });
+  facturapi: {
+    async getAccounts(tenantId: string): Promise<FacturapiAccount[]> {
+      const res = await apiFetch(
+        `/api/facturapi/accounts?tenant_id=${encodeURIComponent(tenantId)}`,
+        {
+          headers: getHeaders(),
+        }
+      );
       if (!res.ok) {
         const error = (await res.json().catch(() => ({}))) as ApiErrorResponse;
-        throw new Error(error.error || error.message || 'Error al consultar cuentas de Alegra');
+        throw new Error(error.error || error.message || 'Error al consultar cuentas de Facturapi');
       }
-      const data = (await res.json()) as { accounts: AlegraAccount[] };
+      const data = (await res.json()) as { accounts: FacturapiAccount[] };
       return data.accounts || [];
     },
 
     async connectAccount(params: {
       tenant_id: string;
-      alegra_email?: string;
-      alegra_token: string;
+      facturapi_email?: string;
+      facturapi_token: string;
       facturapi_key?: string;
       is_default?: boolean;
-    }): Promise<{ ok: boolean; account: AlegraAccount }> {
+    }): Promise<{ ok: boolean; account: FacturapiAccount }> {
       const res = await apiFetch('/api/facturapi/accounts', {
         method: 'POST',
         headers: getHeaders(),
@@ -939,22 +942,22 @@ export const apiClient = {
         const error = (await res.json().catch(() => ({}))) as ApiErrorResponse;
         throw new Error(error.error || error.message || 'Error al conectar cuenta con Facturapi');
       }
-      return (await res.json()) as { ok: boolean; account: AlegraAccount };
+      return (await res.json()) as { ok: boolean; account: FacturapiAccount };
     },
 
     async getAccountStatus(
       tenantId: string,
       accountId: string
-    ): Promise<{ ok: boolean; account: AlegraAccount; error?: string }> {
+    ): Promise<{ ok: boolean; account: FacturapiAccount; error?: string }> {
       const res = await apiFetch(
-        `/api/alegra/accounts/${encodeURIComponent(accountId)}/status?tenant_id=${encodeURIComponent(tenantId)}`,
+        `/api/facturapi/accounts/${encodeURIComponent(accountId)}/status?tenant_id=${encodeURIComponent(tenantId)}`,
         { headers: getHeaders() }
       );
-      return (await res.json()) as { ok: boolean; account: AlegraAccount; error?: string };
+      return (await res.json()) as { ok: boolean; account: FacturapiAccount; error?: string };
     },
 
     async setDefaultAccount(tenantId: string, accountId: string): Promise<{ ok: boolean }> {
-      const res = await apiFetch(`/api/alegra/accounts/${encodeURIComponent(accountId)}`, {
+      const res = await apiFetch(`/api/facturapi/accounts/${encodeURIComponent(accountId)}`, {
         method: 'PATCH',
         headers: getHeaders(),
         body: JSON.stringify({ tenant_id: tenantId, is_default: true }),
@@ -970,7 +973,7 @@ export const apiClient = {
 
     async disconnectAccount(tenantId: string, accountId: string): Promise<{ ok: boolean }> {
       const res = await apiFetch(
-        `/api/alegra/accounts/${encodeURIComponent(accountId)}?tenant_id=${encodeURIComponent(tenantId)}`,
+        `/api/facturapi/accounts/${encodeURIComponent(accountId)}?tenant_id=${encodeURIComponent(tenantId)}`,
         {
           method: 'DELETE',
           headers: getHeaders(),
@@ -985,11 +988,11 @@ export const apiClient = {
 
     async createInvoice(params: {
       tenant_id: string;
-      alegra_account_id?: string;
+      facturapi_account_id?: string;
       client_id?: string;
-      invoice: AlegraInvoiceInputPayload;
+      invoice: FacturapiInvoiceInputPayload;
     }): Promise<{ ok: boolean; invoice: any }> {
-      const res = await apiFetch('/api/alegra/invoices', {
+      const res = await apiFetch('/api/facturapi/invoices', {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify(params),
@@ -1004,19 +1007,19 @@ export const apiClient = {
     async getInvoices(
       tenantId: string,
       options?: { clientId?: string; limit?: number }
-    ): Promise<AlegraInvoiceRecord[]> {
+    ): Promise<FacturapiInvoiceRecord[]> {
       const query = new URLSearchParams({ tenant_id: tenantId });
       if (options?.clientId) query.set('client_id', options.clientId);
       if (options?.limit) query.set('limit', String(options.limit));
 
-      const res = await apiFetch(`/api/alegra/invoices?${query.toString()}`, {
+      const res = await apiFetch(`/api/facturapi/invoices?${query.toString()}`, {
         headers: getHeaders(),
       });
       if (!res.ok) {
         const error = (await res.json().catch(() => ({}))) as ApiErrorResponse;
         throw new Error(error.error || error.message || 'Error al consultar historial de facturas');
       }
-      const data = (await res.json()) as { invoices: AlegraInvoiceRecord[] };
+      const data = (await res.json()) as { invoices: FacturapiInvoiceRecord[] };
       return data.invoices || [];
     },
 
@@ -1028,7 +1031,7 @@ export const apiClient = {
     }): Promise<{
       ok: boolean;
       motive: string;
-      invoice: { alegra_invoice_id: string; uuid: string | null; status: 'void' };
+      invoice: { facturapi_invoice_id: string; uuid: string | null; status: 'void' };
     }> {
       const query = new URLSearchParams({
         tenant_id: params.tenant_id,
@@ -1051,7 +1054,7 @@ export const apiClient = {
       return (await res.json()) as {
         ok: boolean;
         motive: string;
-        invoice: { alegra_invoice_id: string; uuid: string | null; status: 'void' };
+        invoice: { facturapi_invoice_id: string; uuid: string | null; status: 'void' };
       };
     },
   },

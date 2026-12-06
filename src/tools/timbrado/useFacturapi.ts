@@ -1,5 +1,5 @@
 /**
- * ARK LEDGER — Hook para Integración y Timbrado CFDI 4.0 con Alegra
+ * ARK LEDGER — Hook para Integración y Timbrado CFDI 4.0 con Facturapi
  *
  * Administra el estado de conexión de cuentas multi-empresa, comprobación
  * de certificados CSD, historial de facturación y emisión de CFDIs.
@@ -8,19 +8,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import apiClient, {
-  type AlegraAccount,
-  type AlegraInvoiceInputPayload,
-  type AlegraInvoiceRecord,
+  type FacturapiAccount,
+  type FacturapiInvoiceInputPayload,
+  type FacturapiInvoiceRecord,
 } from '@/lib/apiClient';
 
-const BANNER_DISMISS_KEY_PREFIX = 'ark_alegra_banner_dismiss_';
+const BANNER_DISMISS_KEY_PREFIX = 'ark_facturapi_banner_dismiss_';
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function useAlegra() {
+export function useFacturapi() {
   const { tenantId, isSignedIn } = useAuth();
 
-  const [accounts, setAccounts] = useState<AlegraAccount[]>([]);
-  const [invoices, setInvoices] = useState<AlegraInvoiceRecord[]>([]);
+  const [accounts, setAccounts] = useState<FacturapiAccount[]>([]);
+  const [invoices, setInvoices] = useState<FacturapiInvoiceRecord[]>([]);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -65,20 +65,20 @@ export function useAlegra() {
     setLoading(true);
     setError(null);
     try {
-      const list = await apiClient.alegra.getAccounts(tenantId);
+      const list = await apiClient.facturapi.getAccounts(tenantId);
       const safeList = Array.isArray(list) ? list : [];
       setAccounts(safeList);
 
       // Si no hay cuenta seleccionada o la actual ya no existe, seleccionar default
       setSelectedAccountId((prev) => {
-        if (prev && safeList.some((a) => a.alegra_account_id === prev)) {
+        if (prev && safeList.some((a) => a.facturapi_account_id === prev)) {
           return prev;
         }
         const defaultAcc = safeList.find((a) => a.is_default) || safeList[0];
-        return defaultAcc ? defaultAcc.alegra_account_id : null;
+        return defaultAcc ? defaultAcc.facturapi_account_id : null;
       });
     } catch (err: any) {
-      setError(err?.message || 'Error al cargar cuentas de Alegra.');
+      setError(err?.message || 'Error al cargar cuentas de Facturapi.');
     } finally {
       setLoading(false);
     }
@@ -91,10 +91,10 @@ export function useAlegra() {
       return;
     }
     try {
-      const list = await apiClient.alegra.getInvoices(tenantId, { limit: 50 });
+      const list = await apiClient.facturapi.getInvoices(tenantId, { limit: 50 });
       setInvoices(Array.isArray(list) ? list : []);
     } catch (err: any) {
-      console.error('[useAlegra] Error al cargar facturas:', err);
+      console.error('[useFacturapi] Error al cargar facturas:', err);
     }
   }, [tenantId, isSignedIn]);
 
@@ -110,7 +110,9 @@ export function useAlegra() {
   }, [tenantId, isSignedIn, refreshAccounts, refreshInvoices]);
 
   const selectedAccount = useMemo(() => {
-    return accounts.find((a) => a.alegra_account_id === selectedAccountId) || accounts[0] || null;
+    return (
+      accounts.find((a) => a.facturapi_account_id === selectedAccountId) || accounts[0] || null
+    );
   }, [accounts, selectedAccountId]);
 
   // Cuentas con problemas (revocadas, error o sin CSD)
@@ -120,17 +122,17 @@ export function useAlegra() {
 
   // Conectar nueva cuenta (Facturapi Secret Key sk_test_... / sk_live_...)
   const connectAccount = useCallback(
-    async (params: { alegra_email?: string; alegra_token: string; is_default?: boolean }) => {
+    async (params: { facturapi_email?: string; facturapi_token: string; is_default?: boolean }) => {
       if (!tenantId) throw new Error('No hay un despacho activo.');
       setSubmitting(true);
       setError(null);
       try {
-        const res = await apiClient.alegra.connectAccount({
+        const res = await apiClient.facturapi.connectAccount({
           tenant_id: tenantId,
           ...params,
         });
         await refreshAccounts();
-        setSelectedAccountId(res.account.alegra_account_id);
+        setSelectedAccountId(res.account.facturapi_account_id);
         return res.account;
       } catch (err: any) {
         setError(err?.message || 'Error al conectar cuenta de Facturapi.');
@@ -147,7 +149,7 @@ export function useAlegra() {
     async (accountId: string) => {
       if (!tenantId) return;
       try {
-        await apiClient.alegra.setDefaultAccount(tenantId, accountId);
+        await apiClient.facturapi.setDefaultAccount(tenantId, accountId);
         await refreshAccounts();
       } catch (err: any) {
         setError(err?.message || 'Error al actualizar cuenta predeterminada.');
@@ -162,7 +164,7 @@ export function useAlegra() {
     async (accountId: string) => {
       if (!tenantId) return;
       try {
-        await apiClient.alegra.disconnectAccount(tenantId, accountId);
+        await apiClient.facturapi.disconnectAccount(tenantId, accountId);
         await refreshAccounts();
       } catch (err: any) {
         setError(err?.message || 'Error al desconectar cuenta.');
@@ -177,11 +179,11 @@ export function useAlegra() {
     async (accountId: string) => {
       if (!tenantId) throw new Error('No hay un despacho activo.');
       try {
-        const res = await apiClient.alegra.getAccountStatus(tenantId, accountId);
+        const res = await apiClient.facturapi.getAccountStatus(tenantId, accountId);
         await refreshAccounts();
         return res.account;
       } catch (err: any) {
-        setError(err?.message || 'Error al verificar cuenta con Alegra.');
+        setError(err?.message || 'Error al verificar cuenta con Facturapi.');
         throw err;
       }
     },
@@ -190,15 +192,15 @@ export function useAlegra() {
 
   // Emitir y timbrar factura
   const createInvoice = useCallback(
-    async (payload: AlegraInvoiceInputPayload, accountId?: string, clientId?: string) => {
+    async (payload: FacturapiInvoiceInputPayload, accountId?: string, clientId?: string) => {
       if (!tenantId) throw new Error('No hay un despacho activo.');
       setSubmitting(true);
       setError(null);
       try {
         const targetAccountId = accountId || selectedAccountId || undefined;
-        const res = await apiClient.alegra.createInvoice({
+        const res = await apiClient.facturapi.createInvoice({
           tenant_id: tenantId,
-          alegra_account_id: targetAccountId,
+          facturapi_account_id: targetAccountId,
           client_id: clientId,
           invoice: payload,
         });
@@ -221,7 +223,7 @@ export function useAlegra() {
       setSubmitting(true);
       setError(null);
       try {
-        const res = await apiClient.alegra.cancelInvoice({
+        const res = await apiClient.facturapi.cancelInvoice({
           tenant_id: tenantId,
           invoice_id: invoiceId,
           motive,

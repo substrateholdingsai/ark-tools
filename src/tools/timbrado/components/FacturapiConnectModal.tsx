@@ -20,20 +20,20 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import type { AlegraAccount } from '@/lib/apiClient';
+import type { FacturapiAccount } from '@/lib/apiClient';
 
-interface AlegraConnectModalProps {
+interface FacturapiConnectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (account: AlegraAccount) => void;
+  onSuccess: (account: FacturapiAccount) => void;
   onConnect: (params: {
-    alegra_email?: string;
-    alegra_token: string;
+    facturapi_email?: string;
+    facturapi_token: string;
     is_default?: boolean;
-  }) => Promise<AlegraAccount>;
+  }) => Promise<FacturapiAccount>;
 }
 
-export const AlegraConnectModal: React.FC<AlegraConnectModalProps> = ({
+export const FacturapiConnectModal: React.FC<FacturapiConnectModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
@@ -71,8 +71,8 @@ export const AlegraConnectModal: React.FC<AlegraConnectModalProps> = ({
 
     try {
       const account = await onConnect({
-        alegra_email: email.trim() || undefined,
-        alegra_token: trimmedToken,
+        facturapi_email: email.trim() || undefined,
+        facturapi_token: trimmedToken,
         is_default: isDefault,
       });
       onSuccess(account);

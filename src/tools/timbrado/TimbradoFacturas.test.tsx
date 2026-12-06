@@ -17,7 +17,7 @@ vi.mock('@/context/AuthContext', () => ({
 // Mock de apiClient
 vi.mock('@/lib/apiClient', () => ({
   default: {
-    alegra: {
+    facturapi: {
       getAccounts: vi.fn().mockResolvedValue([]),
       connectAccount: vi.fn(),
       getAccountStatus: vi.fn(),
@@ -41,8 +41,8 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
   });
 
   it('muestra la pantalla de onboarding y ruta alternativa cuando no hay cuentas conectadas', async () => {
-    vi.mocked(apiClient.alegra.getAccounts).mockResolvedValueOnce([]);
-    vi.mocked(apiClient.alegra.getInvoices).mockResolvedValue([]);
+    vi.mocked(apiClient.facturapi.getAccounts).mockResolvedValueOnce([]);
+    vi.mocked(apiClient.facturapi.getInvoices).mockResolvedValue([]);
 
     const onNavigateToValidador = vi.fn();
     render(<TimbradoFacturas onNavigateToValidador={onNavigateToValidador} />);
@@ -63,14 +63,14 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
   });
 
   it('renderiza el formulario de emisión y la cuenta conectada cuando existen cuentas activas', async () => {
-    vi.mocked(apiClient.alegra.getAccounts).mockResolvedValue([
+    vi.mocked(apiClient.facturapi.getAccounts).mockResolvedValue([
       {
         tenant_id: 'tenant-123',
-        alegra_account_id: 'acc-1',
-        alegra_email: 'contable@empresa.com',
-        alegra_company_name: 'Despacho Águila SC',
-        alegra_company_id: '8877',
-        alegra_rfc: 'DAG010101ABC',
+        facturapi_account_id: 'acc-1',
+        facturapi_email: 'contable@empresa.com',
+        facturapi_company_name: 'Despacho Águila SC',
+        facturapi_company_id: '8877',
+        facturapi_rfc: 'DAG010101ABC',
         csd_configured: true,
         is_default: true,
         status: 'active',
@@ -80,7 +80,7 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
         updated_at: 1792000000,
       },
     ]);
-    vi.mocked(apiClient.alegra.getInvoices).mockResolvedValue([]);
+    vi.mocked(apiClient.facturapi.getInvoices).mockResolvedValue([]);
 
     render(<TimbradoFacturas onBack={vi.fn()} />);
 
@@ -96,14 +96,14 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
   });
 
   it('permite emitir y timbrar una factura CFDI 4.0 mostrando el Folio Fiscal UUID', async () => {
-    vi.mocked(apiClient.alegra.getAccounts).mockResolvedValue([
+    vi.mocked(apiClient.facturapi.getAccounts).mockResolvedValue([
       {
         tenant_id: 'tenant-123',
-        alegra_account_id: 'acc-1',
-        alegra_email: 'contable@empresa.com',
-        alegra_company_name: 'Despacho Águila SC',
-        alegra_company_id: '8877',
-        alegra_rfc: 'DAG010101ABC',
+        facturapi_account_id: 'acc-1',
+        facturapi_email: 'contable@empresa.com',
+        facturapi_company_name: 'Despacho Águila SC',
+        facturapi_company_id: '8877',
+        facturapi_rfc: 'DAG010101ABC',
         csd_configured: true,
         is_default: true,
         status: 'active',
@@ -113,19 +113,19 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
         updated_at: 1792000000,
       },
     ]);
-    vi.mocked(apiClient.alegra.getInvoices).mockResolvedValue([]);
-    vi.mocked(apiClient.alegra.createInvoice).mockResolvedValueOnce({
+    vi.mocked(apiClient.facturapi.getInvoices).mockResolvedValue([]);
+    vi.mocked(apiClient.facturapi.createInvoice).mockResolvedValueOnce({
       ok: true,
       invoice: {
         id: 'rec-123',
-        alegra_invoice_id: '501',
+        facturapi_invoice_id: '501',
         uuid: '4A12B345-6789-ABCD-EF01-234567890ABC',
         folio: 'FAC-501',
         total: 4060,
         currency: 'MXN',
         status: 'open',
-        pdf_url: 'https://alegra.com/pdf/501',
-        xml_url: 'https://alegra.com/xml/501',
+        pdf_url: 'https://facturapi.com/pdf/501',
+        xml_url: 'https://facturapi.com/xml/501',
       },
     });
 
@@ -157,23 +157,23 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
 
     expect(screen.getByRole('link', { name: /Descargar XML Fiscal/i })).toHaveAttribute(
       'href',
-      'https://alegra.com/xml/501'
+      'https://facturapi.com/xml/501'
     );
     expect(screen.getByRole('link', { name: /Descargar Representación PDF/i })).toHaveAttribute(
       'href',
-      'https://alegra.com/pdf/501'
+      'https://facturapi.com/pdf/501'
     );
   });
 
   it('permite descargar XML/PDF vía proxy de Facturapi y cancelar un CFDI con motivo SAT en el historial', async () => {
-    vi.mocked(apiClient.alegra.getAccounts).mockResolvedValue([
+    vi.mocked(apiClient.facturapi.getAccounts).mockResolvedValue([
       {
         tenant_id: 'tenant-123',
-        alegra_account_id: 'acc-sandbox',
-        alegra_email: 'sandbox@facturapi.io',
-        alegra_company_name: 'ESCUELA KEMPER URGATE (Sandbox Facturapi)',
-        alegra_company_id: 'org_sandbox',
-        alegra_rfc: 'EKU9003173C9',
+        facturapi_account_id: 'acc-sandbox',
+        facturapi_email: 'sandbox@facturapi.io',
+        facturapi_company_name: 'ESCUELA KEMPER URGATE (Sandbox Facturapi)',
+        facturapi_company_id: 'org_sandbox',
+        facturapi_rfc: 'EKU9003173C9',
         csd_configured: true,
         environment: 'sandbox',
         is_default: true,
@@ -184,12 +184,12 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
         updated_at: 1792000000,
       },
     ]);
-    vi.mocked(apiClient.alegra.getInvoices).mockResolvedValue([
+    vi.mocked(apiClient.facturapi.getInvoices).mockResolvedValue([
       {
         id: 'rec-999',
         tenant_id: 'tenant-123',
-        alegra_account_id: 'acc-sandbox',
-        alegra_invoice_id: 'inv_fapi_999',
+        facturapi_account_id: 'acc-sandbox',
+        facturapi_invoice_id: 'inv_fapi_999',
         client_id: null,
         uuid: '9F887766-1111-2222-3333-444455556666',
         folio: 'F-999',
@@ -204,11 +204,11 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
         created_at: 1792000000,
       },
     ]);
-    vi.mocked(apiClient.alegra.cancelInvoice).mockResolvedValueOnce({
+    vi.mocked(apiClient.facturapi.cancelInvoice).mockResolvedValueOnce({
       ok: true,
       motive: '02',
       invoice: {
-        alegra_invoice_id: 'inv_fapi_999',
+        facturapi_invoice_id: 'inv_fapi_999',
         uuid: '9F887766-1111-2222-3333-444455556666',
         status: 'void',
       },
@@ -239,7 +239,7 @@ describe('TimbradoFacturas Component (Cobros CFDI 4.0)', () => {
     fireEvent.click(confirmBtn);
 
     await waitFor(() => {
-      expect(apiClient.alegra.cancelInvoice).toHaveBeenCalledWith({
+      expect(apiClient.facturapi.cancelInvoice).toHaveBeenCalledWith({
         tenant_id: 'tenant-123',
         invoice_id: 'inv_fapi_999',
         motive: '02',
