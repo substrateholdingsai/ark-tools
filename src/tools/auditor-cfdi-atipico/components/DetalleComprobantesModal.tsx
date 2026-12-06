@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Search, Copy, Check, FileText } from 'lucide-react';
 import type { CFDIExtraido } from '../types';
+import { Button, Card, Chip } from '@/components/ds';
 
 interface DetalleComprobantesModalProps {
   abierto: boolean;
@@ -44,38 +45,43 @@ export const DetalleComprobantesModal: React.FC<DetalleComprobantesModalProps> =
   });
 
   return (
-    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="border-slate-800 bg-slate-900 flex max-h-[85vh] w-full max-w-5xl flex-col rounded-2xl border shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <Card
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detalle-comprobantes-title"
+        className="flex max-h-[85vh] w-full max-w-5xl flex-col p-0"
+      >
         {/* Cabecera */}
-        <div className="border-slate-800 flex items-center justify-between border-b p-5">
+        <div className="flex items-center justify-between border-b border-ds-hairline p-5">
           <div>
-            <h3 className="flex items-center gap-2 text-base font-bold text-white">
-              <FileText className="h-5 w-5 text-sky-400" />
+            <h3
+              id="detalle-comprobantes-title"
+              className="flex items-center gap-2 text-base font-bold text-ink"
+            >
+              <FileText className="h-5 w-5 text-ds-primary" />
               {titulo} ({cfdis.length} comprobantes)
             </h3>
-            <p className="text-slate-400 mt-0.5 text-xs">
+            <p className="mt-0.5 text-xs text-muted">
               Inspección analítica del Anexo 20 y conciliación con metadata del SAT.
             </p>
           </div>
 
-          <button
-            onClick={onCerrar}
-            className="text-slate-400 hover:bg-slate-800 rounded-lg p-1.5 transition-all hover:text-white"
-          >
+          <Button onClick={onCerrar} className="min-h-8 px-2 py-1.5">
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Barra de búsqueda */}
-        <div className="border-slate-800 bg-slate-950/40 border-b p-4">
+        <div className="border-b border-ds-hairline bg-ds-canvas p-4">
           <div className="relative">
-            <Search className="text-slate-400 absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               type="text"
               placeholder="Buscar por UUID, RFC, Razón Social, ClaveProdServ o descripción..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="border-slate-800 bg-slate-950 w-full rounded-xl border py-2 pl-10 pr-4 font-sans text-xs text-white focus:border-sky-500 focus:outline-none"
+              className="h-10 w-full rounded-md border border-ds-border-input bg-surface py-2 pl-10 pr-4 font-sans text-xs text-ink focus:border-ds-primary focus:outline-none"
             />
           </div>
         </div>
@@ -83,7 +89,7 @@ export const DetalleComprobantesModal: React.FC<DetalleComprobantesModalProps> =
         {/* Tabla de Resultados */}
         <div className="flex-1 overflow-y-auto p-4">
           {filtrados.length === 0 ? (
-            <div className="text-slate-400 p-8 text-center text-xs">
+            <div className="p-8 text-center text-xs text-muted">
               No se encontraron comprobantes que coincidan con la búsqueda.
             </div>
           ) : (
@@ -91,74 +97,69 @@ export const DetalleComprobantesModal: React.FC<DetalleComprobantesModalProps> =
               {filtrados.map((c) => (
                 <div
                   key={c.uuid}
-                  className="border-slate-800/80 bg-slate-950/70 hover:border-slate-700 space-y-2 rounded-xl border p-4 text-xs transition-all"
+                  className="space-y-2 rounded-lg border border-ds-hairline bg-ds-canvas p-4 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-sky-400">{c.uuid}</span>
-                      <button
+                      <span className="font-mono font-bold text-ds-primary">{c.uuid}</span>
+                      <Button
                         onClick={() => copiarUUID(c.uuid)}
-                        className="text-slate-400 hover:bg-slate-800 rounded p-1 transition-all hover:text-white"
+                        className="min-h-8 px-2 py-1.5"
                         title="Copiar UUID"
                       >
                         {copiadoId === c.uuid ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 text-ds-success" />
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
-                      </button>
+                      </Button>
 
-                      <span className="bg-slate-800 text-slate-300 rounded px-2 py-0.5 text-[10px] font-semibold">
+                      <Chip className="text-xs">
                         {c.tipoComprobante} ({c.clasificacion})
-                      </span>
+                      </Chip>
 
                       {c.canceladoEnSAT ? (
-                        <span className="rounded border border-rose-800 bg-rose-950/80 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
-                          CANCELADO SAT
-                        </span>
+                        <Chip className="text-ds-error">CANCELADO SAT</Chip>
                       ) : (
-                        <span className="rounded border border-emerald-800 bg-emerald-950/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                          VIGENTE
-                        </span>
+                        <Chip className="text-ds-success">VIGENTE</Chip>
                       )}
                     </div>
 
-                    <div className="font-mono text-sm font-bold text-white">
+                    <div className="text-right font-mono text-sm font-bold tabular-nums text-ink">
                       {formatoMoneda(c.total)}
                     </div>
                   </div>
 
-                  <div className="text-slate-400 grid grid-cols-1 gap-2 text-[11px] md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2 text-xs text-muted md:grid-cols-2">
                     <div>
-                      <strong className="text-slate-300">Emisor:</strong> {c.nombreEmisor} (
-                      {c.rfcEmisor})
+                      <strong className="text-ink">Emisor:</strong> {c.nombreEmisor} ({c.rfcEmisor})
                     </div>
                     <div>
-                      <strong className="text-slate-300">Receptor:</strong> {c.nombreReceptor} (
+                      <strong className="text-ink">Receptor:</strong> {c.nombreReceptor} (
                       {c.rfcReceptor})
                     </div>
                     <div>
-                      <strong className="text-slate-300">Emisión:</strong> {c.fechaEmision}
+                      <strong className="text-ink">Emisión:</strong> {c.fechaEmision}
                     </div>
                     <div>
-                      <strong className="text-slate-300">Método / Forma:</strong>{' '}
-                      {c.metodoPago || 'PUE'} - Forma {c.formaPago || '03'}
+                      <strong className="text-ink">Método / Forma:</strong> {c.metodoPago || 'PUE'}{' '}
+                      - Forma {c.formaPago || '03'}
                     </div>
                   </div>
 
                   {c.conceptos.length > 0 && c.conceptos[0] && (
-                    <div className="border-slate-800/60 bg-slate-900/60 text-slate-300 rounded-lg border p-2 text-[11px]">
-                      <div className="text-slate-400 mb-1 text-[10px] font-semibold">
+                    <div className="rounded-lg border border-ds-hairline bg-surface p-2 text-xs text-ink">
+                      <div className="mb-1 text-xs font-semibold text-muted">
                         Concepto Principal:
                       </div>
                       <div className="flex justify-between">
                         <span>
-                          <strong className="font-mono text-sky-400">
+                          <strong className="font-mono text-ds-primary">
                             [{c.conceptos[0].claveProdServ}]
                           </strong>{' '}
                           {c.conceptos[0].descripcion}
                         </span>
-                        <span className="font-mono font-medium">
+                        <span className="font-mono font-medium tabular-nums">
                           {formatoMoneda(c.conceptos[0].importe)}
                         </span>
                       </div>
@@ -171,18 +172,13 @@ export const DetalleComprobantesModal: React.FC<DetalleComprobantesModalProps> =
         </div>
 
         {/* Pie de modal */}
-        <div className="border-slate-800 bg-slate-950/80 text-slate-400 flex items-center justify-between border-t p-4 text-xs">
+        <div className="flex items-center justify-between border-t border-ds-hairline bg-ds-canvas p-4 text-xs text-muted">
           <span>
             Mostrando {filtrados.length} de {cfdis.length} registros
           </span>
-          <button
-            onClick={onCerrar}
-            className="bg-slate-800 hover:bg-slate-700 rounded-lg px-4 py-1.5 font-medium text-white transition-all"
-          >
-            Cerrar
-          </button>
+          <Button onClick={onCerrar}>Cerrar</Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

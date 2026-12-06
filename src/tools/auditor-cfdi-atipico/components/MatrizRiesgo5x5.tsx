@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, AlertOctagon, CheckCircle2, Filter } from 'lucide-react';
 import type { HallazgoRiesgo, NivelRiesgo } from '../types';
+import { Card, SegmentedControl, Select } from '@/components/ds';
 
 interface MatrizRiesgo5x5Props {
   hallazgos: HallazgoRiesgo[];
@@ -24,13 +25,13 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
   const colorNivel = (nivel: NivelRiesgo) => {
     switch (nivel) {
       case 'Crítico':
-        return 'bg-rose-950/80 text-rose-300 border-rose-800';
+        return 'border-ds-error bg-surface text-ds-error';
       case 'Alto':
-        return 'bg-amber-950/80 text-amber-300 border-amber-800';
+        return 'border-ds-warning bg-surface text-ds-warning';
       case 'Moderado':
-        return 'bg-yellow-950/60 text-yellow-300 border-yellow-800';
+        return 'border-ds-warning bg-ds-canvas text-ds-warning';
       default:
-        return 'bg-emerald-950/60 text-emerald-300 border-emerald-800';
+        return 'border-ds-success bg-surface text-ds-success';
     }
   };
 
@@ -41,71 +42,66 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
   });
 
   const totalInvolucrado = hallazgos.reduce((acc, h) => acc + h.importeInvolucrado, 0);
+  const opcionesNivel = (['TODOS', 'Crítico', 'Alto', 'Moderado', 'Bajo'] as const).map(
+    (nivel) => ({ value: nivel, label: nivel })
+  );
 
   return (
     <div className="space-y-6">
       {/* Resumen Superior */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-        <div className="border-slate-800 bg-slate-900/60 rounded-xl border p-4">
-          <div className="text-slate-400 mb-1 text-xs font-semibold uppercase tracking-wider">
-            Total Hallazgos Activos
+        <Card className="p-4">
+          <div className="mb-1 text-xs font-semibold text-muted">Total Hallazgos Activos</div>
+          <div className="text-right font-mono text-2xl font-bold tabular-nums text-ink">
+            {hallazgos.length}
           </div>
-          <div className="font-mono text-2xl font-bold text-white">{hallazgos.length}</div>
-          <p className="text-slate-400 mt-1 text-xs">Identificados por el motor forense</p>
-        </div>
+          <p className="mt-1 text-xs text-muted">Identificados por el motor forense</p>
+        </Card>
 
-        <div className="rounded-xl border border-rose-900/50 bg-rose-950/20 p-4">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-rose-400">
-            Riesgo Crítico & Alto
-          </div>
-          <div className="font-mono text-2xl font-bold text-rose-400">
+        <Card className="border-ds-error p-4">
+          <div className="mb-1 text-xs font-semibold text-ds-error">Riesgo Crítico & Alto</div>
+          <div className="text-right font-mono text-2xl font-bold tabular-nums text-ds-error">
             {
               hallazgos.filter((h) => h.nivelRiesgo === 'Crítico' || h.nivelRiesgo === 'Alto')
                 .length
             }
           </div>
-          <p className="text-slate-400 mt-1 text-xs">Prioridad inmediata de aclaración</p>
-        </div>
+          <p className="mt-1 text-xs text-muted">Prioridad inmediata de aclaración</p>
+        </Card>
 
-        <div className="border-slate-800 bg-slate-900/60 rounded-xl border p-4">
-          <div className="text-slate-400 mb-1 text-xs font-semibold uppercase tracking-wider">
-            Importe en Riesgo Fiscal
-          </div>
-          <div className="font-mono text-2xl font-bold text-amber-400">
+        <Card className="p-4">
+          <div className="mb-1 text-xs font-semibold text-muted">Importe en Riesgo Fiscal</div>
+          <div className="text-right font-mono text-2xl font-bold tabular-nums text-ds-warning">
             {formatoMoneda(totalInvolucrado)}
           </div>
-          <p className="text-slate-400 mt-1 text-xs">Monto acumulado con posible rechazo SAT</p>
-        </div>
+          <p className="mt-1 text-xs text-muted">Monto acumulado con posible rechazo SAT</p>
+        </Card>
 
-        <div className="border-slate-800 bg-slate-900/60 rounded-xl border p-4">
-          <div className="text-slate-400 mb-1 text-xs font-semibold uppercase tracking-wider">
-            Casos Corregidos / Aclarados
-          </div>
-          <div className="font-mono text-2xl font-bold text-emerald-400">
+        <Card className="p-4">
+          <div className="mb-1 text-xs font-semibold text-muted">Casos Corregidos / Aclarados</div>
+          <div className="text-right font-mono text-2xl font-bold tabular-nums text-ds-success">
             {
               hallazgos.filter(
                 (h) => h.estatusSeguimiento === 'aclarado' || h.estatusSeguimiento === 'corregido'
               ).length
             }
           </div>
-          <p className="text-slate-400 mt-1 text-xs">Con expediente de soporte solventado</p>
-        </div>
+          <p className="mt-1 text-xs text-muted">Con expediente de soporte solventado</p>
+        </Card>
       </div>
 
       {/* Matriz 5x5 Visual */}
-      <div className="border-slate-800 bg-slate-900/80 rounded-xl border p-6">
+      <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
-          <ShieldAlert className="h-5 w-5 text-sky-400" />
-          <h3 className="text-lg font-bold text-white">Matriz de Calor de Riesgo Fiscal (5 × 5)</h3>
+          <ShieldAlert className="h-5 w-5 text-ds-primary" />
+          <h3 className="text-lg font-bold text-ink">Matriz de Calor de Riesgo Fiscal (5 × 5)</h3>
         </div>
 
         <div className="grid grid-cols-6 gap-2 text-center text-xs">
           {/* Eje Y Header */}
-          <div className="text-slate-400 flex items-center justify-center font-bold">
-            Probabilidad
-          </div>
+          <div className="flex items-center justify-center font-bold text-muted">Probabilidad</div>
           {[1, 2, 3, 4, 5].map((imp) => (
-            <div key={imp} className="text-slate-400 p-2 font-bold">
+            <div key={imp} className="p-2 font-bold text-muted">
               Impacto {imp}
             </div>
           ))}
@@ -113,19 +109,18 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
           {/* Filas 5 a 1 */}
           {[5, 4, 3, 2, 1].map((prob) => (
             <React.Fragment key={prob}>
-              <div className="bg-slate-950/40 text-slate-400 flex items-center justify-center rounded p-2 font-bold">
+              <div className="flex items-center justify-center rounded bg-ds-canvas p-2 font-bold text-muted">
                 Nivel {prob}
               </div>
               {[1, 2, 3, 4, 5].map((imp) => {
                 const count = contarPorCoordenada(prob, imp);
                 const score = prob * imp;
-                let bgCell = 'bg-slate-800/40 border-slate-700/40 text-slate-400';
-                if (score >= 16) bgCell = 'bg-rose-950/80 border-rose-700 text-rose-300 font-bold';
+                let bgCell = 'border-ds-hairline bg-ds-canvas text-muted';
+                if (score >= 16) bgCell = 'border-ds-error bg-surface text-ds-error font-bold';
                 else if (score >= 10)
-                  bgCell = 'bg-amber-950/70 border-amber-700 text-amber-300 font-semibold';
-                else if (score >= 5)
-                  bgCell = 'bg-yellow-950/40 border-yellow-800/60 text-yellow-300';
-                else bgCell = 'bg-emerald-950/40 border-emerald-800/40 text-emerald-300';
+                  bgCell = 'border-ds-warning bg-surface text-ds-warning font-semibold';
+                else if (score >= 5) bgCell = 'border-ds-warning bg-ds-canvas text-ds-warning';
+                else bgCell = 'border-ds-success bg-surface text-ds-success';
 
                 return (
                   <div
@@ -133,7 +128,7 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
                     className={`flex h-14 flex-col items-center justify-center rounded-lg border transition-all ${bgCell}`}
                   >
                     <span className="font-mono text-base">{count > 0 ? count : '—'}</span>
-                    <span className="text-[10px] opacity-75">
+                    <span className="text-xs opacity-75">
                       {score >= 16 ? 'CRÍTICO' : score >= 10 ? 'ALTO' : score >= 5 ? 'MOD' : 'BAJO'}
                     </span>
                   </div>
@@ -142,58 +137,43 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
             </React.Fragment>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Filtros de la Tabla de Hallazgos */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
         <div className="flex items-center gap-2">
-          <Filter className="text-slate-400 h-4 w-4" />
-          <span className="text-slate-300 text-xs font-semibold uppercase tracking-wider">
-            Filtrar Hallazgos:
-          </span>
+          <Filter className="h-4 w-4 text-muted" />
+          <span className="text-xs font-semibold text-ink">Filtrar Hallazgos:</span>
         </div>
 
         <div className="flex flex-wrap gap-2 text-xs">
-          <select
-            value={filtroEstatus}
-            onChange={(e) => setFiltroEstatus(e.target.value)}
-            className="border-slate-800 bg-slate-900 text-slate-300 rounded-lg border px-2 py-1 text-xs focus:border-sky-500 focus:outline-none"
-          >
+          <Select value={filtroEstatus} onChange={(e) => setFiltroEstatus(e.target.value)}>
             <option value="TODOS">Todos los estatus</option>
             <option value="pendiente">Solo Pendientes</option>
             <option value="en_revision">En Revisión</option>
             <option value="aclarado">Aclarados</option>
             <option value="corregido">Corregidos</option>
-          </select>
-          {(['TODOS', 'Crítico', 'Alto', 'Moderado', 'Bajo'] as const).map((nivel) => (
-            <button
-              key={nivel}
-              onClick={() => setFiltroNivel(nivel)}
-              className={`rounded-lg border px-3 py-1 transition-all ${
-                filtroNivel === nivel
-                  ? 'border-sky-500 bg-sky-600 text-white'
-                  : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
-              }`}
-            >
-              {nivel}
-            </button>
-          ))}
+          </Select>
+          <SegmentedControl
+            label={opcionesNivel[0]!.label}
+            value={filtroNivel}
+            onChange={setFiltroNivel}
+            options={opcionesNivel}
+            className="flex flex-wrap gap-2"
+          />
         </div>
       </div>
 
       {/* Lista / Tabla de Hallazgos */}
       <div className="space-y-3">
         {hallazgosFiltrados.length === 0 ? (
-          <div className="border-slate-800 bg-slate-900/40 text-slate-400 rounded-xl border p-8 text-center text-sm">
-            <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-emerald-400" />
+          <Card className="p-8 text-center text-sm text-muted">
+            <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-ds-success" />
             No se identificaron hallazgos para los filtros seleccionados.
-          </div>
+          </Card>
         ) : (
           hallazgosFiltrados.map((h) => (
-            <div
-              key={h.id}
-              className="border-slate-800 bg-slate-900/90 hover:border-slate-700 space-y-3 rounded-xl border p-5 transition-all"
-            >
+            <Card key={h.id} className="space-y-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
@@ -201,12 +181,12 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
                   >
                     {h.nivelRiesgo.toUpperCase()}
                   </span>
-                  <h4 className="text-base font-bold text-white">{h.criterioNombre}</h4>
+                  <h4 className="text-base font-bold text-ink">{h.criterioNombre}</h4>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-slate-400 text-xs">{h.periodo}</span>
-                  <select
+                  <span className="text-xs text-muted">{h.periodo}</span>
+                  <Select
                     value={h.estatusSeguimiento}
                     onChange={(e) =>
                       onActualizarEstatus(
@@ -214,49 +194,50 @@ export const MatrizRiesgo5x5: React.FC<MatrizRiesgo5x5Props> = ({
                         e.target.value as HallazgoRiesgo['estatusSeguimiento']
                       )
                     }
-                    className="border-slate-800 bg-slate-950 text-slate-300 rounded-lg border px-2 py-1 text-xs focus:border-sky-500 focus:outline-none"
                   >
                     <option value="pendiente">Pendiente</option>
                     <option value="en_revision">En Revisión</option>
                     <option value="aclarado">Aclarado</option>
                     <option value="corregido">Corregido</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
-              <p className="text-slate-300 text-xs leading-relaxed">{h.descripcion}</p>
+              <p className="text-xs leading-relaxed text-ink">{h.descripcion}</p>
 
-              <div className="border-slate-800/60 grid grid-cols-1 gap-3 border-t pt-2 text-xs md:grid-cols-2">
-                <div className="border-slate-800/80 bg-slate-950/60 rounded-lg border p-3">
-                  <span className="mb-1 flex items-center gap-1 font-semibold text-rose-400">
+              <div className="grid grid-cols-1 gap-3 border-t border-ds-hairline pt-2 text-xs md:grid-cols-2">
+                <div className="rounded-lg border border-ds-hairline bg-ds-canvas p-3">
+                  <span className="mb-1 flex items-center gap-1 font-semibold text-ds-error">
                     <AlertOctagon className="h-3.5 w-3.5" /> Consecuencia Fiscal SAT:
                   </span>
-                  <p className="text-slate-400 text-[11px] leading-relaxed">
+                  <p className="text-xs leading-relaxed text-muted">
                     {h.posibleConsecuenciaFiscal}
                   </p>
                 </div>
 
-                <div className="border-slate-800/80 bg-slate-950/60 rounded-lg border p-3">
-                  <span className="mb-1 flex items-center gap-1 font-semibold text-emerald-400">
+                <div className="rounded-lg border border-ds-hairline bg-ds-canvas p-3">
+                  <span className="mb-1 flex items-center gap-1 font-semibold text-ds-success">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Recomendación Preventiva:
                   </span>
-                  <p className="text-slate-400 text-[11px] leading-relaxed">{h.recomendacion}</p>
+                  <p className="text-xs leading-relaxed text-muted">{h.recomendacion}</p>
                 </div>
               </div>
 
-              <div className="text-slate-400 flex items-center justify-between pt-1 text-xs">
+              <div className="flex items-center justify-between pt-1 text-xs text-muted">
                 <span>
                   Importe Involucrado:{' '}
-                  <strong className="font-mono text-white">
+                  <strong className="font-mono tabular-nums text-ink">
                     {formatoMoneda(h.importeInvolucrado)}
                   </strong>
                 </span>
                 <span>
                   Comprobantes Asociados:{' '}
-                  <strong className="font-mono text-sky-400">{h.comprobantesUUIDs.length}</strong>
+                  <strong className="font-mono text-ds-primary">
+                    {h.comprobantesUUIDs.length}
+                  </strong>
                 </span>
               </div>
-            </div>
+            </Card>
           ))
         )}
       </div>
