@@ -17,13 +17,11 @@ export function ParametrosBalanceCard({
   const [drag, setDrag] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+    <div className="rounded-lg border border-line bg-surface p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="font-orbitron text-sm font-bold uppercase tracking-wider text-navy">
-            Parámetros
-          </h3>
-          <p className="mt-1 text-sm text-muted">
+          <h3 className="font-sans text-sm font-bold text-ds-primary">Parámetros</h3>
+          <p className="mt-1 font-sans text-sm text-muted">
             Carga balanza CSV/Excel (XLSX/XLS/CSV) o captura manual posterior.
           </p>
         </div>
@@ -32,13 +30,13 @@ export function ParametrosBalanceCard({
             value={ejercicioActual}
             onChange={(e) => onChange(e.target.value, ejercicioAnterior)}
             placeholder="Ejercicio Actual (ej. 2026)"
-            className="rounded-lg border border-line px-3 py-1.5 text-sm"
+            className="h-10 rounded-md border border-line bg-surface px-3 font-sans text-sm text-ink outline-none focus:border-ds-primary"
           />
           <input
             value={ejercicioAnterior}
             onChange={(e) => onChange(ejercicioActual, e.target.value)}
             placeholder="Ejercicio Anterior (ej. 2025)"
-            className="rounded-lg border border-line px-3 py-1.5 text-sm"
+            className="h-10 rounded-md border border-line bg-surface px-3 font-sans text-sm text-ink outline-none focus:border-ds-primary"
           />
         </div>
       </div>
@@ -55,25 +53,27 @@ export function ParametrosBalanceCard({
           const f = e.dataTransfer.files?.[0];
           if (f) onFile(f);
         }}
-        className={`mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 transition ${
-          drag ? 'border-gold bg-cream/40' : 'border-line'
+        className={`relative mt-4 flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed px-6 py-10 transition-colors ${
+          drag ? 'border-ds-primary bg-ds-primary-tint' : 'border-line'
         }`}
       >
-        <Upload className="text-navy" size={28} />
-        <p className="text-sm text-ink">Arrastra tu archivo o selecciona desde tu equipo</p>
-        <label className="cursor-pointer rounded-full bg-navy px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-navy/90">
-          <input
-            type="file"
-            accept=".csv,.xlsx,.xls"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) onFile(f);
-            }}
-          />
+        <input
+          type="file"
+          accept=".csv,.xlsx,.xls"
+          className="absolute inset-0 opacity-0"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onFile(f);
+          }}
+        />
+        <Upload className="text-ds-primary" size={28} />
+        <p className="font-sans text-sm text-ink">
+          Arrastra tu archivo o selecciona desde tu equipo
+        </p>
+        <label className="cursor-pointer rounded-full bg-ds-primary px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-ds-primary-hover">
           Seleccionar archivo
         </label>
-        <p className="text-xs text-muted">Formatos: CSV, XLSX, XLS</p>
+        <p className="font-sans text-xs text-muted">Formatos: CSV, XLSX, XLS</p>
       </div>
     </div>
   );

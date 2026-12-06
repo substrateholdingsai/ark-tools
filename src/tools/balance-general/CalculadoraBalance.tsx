@@ -75,7 +75,7 @@ export function CalculadoraBalance({ onBack }: Props) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-[0.16em] text-muted transition hover:text-navy"
+          className="inline-flex items-center gap-2 font-sans text-sm font-medium text-muted transition-colors hover:text-ink"
         >
           <ArrowLeft size={14} strokeWidth={2.5} />
           Volver al dashboard
@@ -84,13 +84,13 @@ export function CalculadoraBalance({ onBack }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-navy/20 bg-navy/5 px-3 py-1 font-orbitron text-[10px] font-bold uppercase tracking-[0.16em] text-navy">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-ds-primary/20 bg-ds-primary-tint px-3 py-1 font-sans text-xs font-bold text-ds-primary">
             <Sparkles size={14} /> Herramienta #15 · Blindaje Patrimonial
           </div>
-          <h1 className="font-playfair text-[38px] font-black leading-[0.95] tracking-[-0.02em] text-ink md:text-[52px]">
+          <h1 className="font-sans text-3xl font-black leading-tight tracking-tight text-ink md:text-5xl">
             Balance General · Análisis Horizontal/Vertical
           </h1>
-          <p className="mt-2 max-w-[78ch] text-sm text-muted">
+          <p className="mt-2 max-w-[78ch] font-sans text-sm text-muted">
             Ingesta masiva CSV/Excel, validación A=P+C, AV/AH con precisión 2 decimales.
           </p>
         </div>
@@ -98,11 +98,11 @@ export function CalculadoraBalance({ onBack }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={exportCSV}
-              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-surface-2"
+              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 font-sans text-xs font-bold text-ink transition-colors hover:bg-ds-canvas"
             >
               <FileDown size={14} /> CSV con BOM UTF-8
             </button>
-            <button className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-navy/90">
+            <button className="inline-flex items-center gap-2 rounded-full bg-ds-primary px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-ds-primary-hover">
               <FileText size={14} /> Mensaje Ejecutivo WhatsApp
             </button>
           </div>
