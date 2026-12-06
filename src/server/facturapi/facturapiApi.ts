@@ -1,8 +1,8 @@
 /**
  * ARK LEDGER — Endpoints del Worker para Integración con Facturapi v2 (Timbrado CFDI 4.0)
  *
- * Reemplaza el motor legado de Alegra por Facturapi v2 (`https://www.facturapi.io/v2`)
- * manteniendo compatibilidad 100% con las rutas `/api/alegra/*` y habilitando `/api/facturapi/*`.
+ * Reemplaza el motor legado de Facturapi por Facturapi v2 (`https://www.facturapi.io/v2`)
+ * manteniendo compatibilidad 100% con las rutas `/api/Facturapi/*` y habilitando `/api/facturapi/*`.
  *
  * Soporta:
  * - Conexión de cuentas multi-organización por despacho (`sk_test_...` Sandbox o `sk_live_...` Live)
@@ -14,8 +14,12 @@
 
 import type { Env } from '../../index';
 import { type AuthPrincipal, requireTenantMembership } from '../auth';
-import { FacturapiClient, FacturapiError, type AlegraInvoicePayload } from './alegraClient';
-import { decryptToken, encryptToken, getAlegraEncryptionSecret } from './credentials';
+import {
+  FacturapiClient,
+  FacturapiError,
+  type FacturapiInvoiceInputPayload,
+} from './facturapiClient';
+import { decryptToken, encryptToken, getFacturapiEncryptionSecret } from './credentials';
 
 function jsonResponse(
   data: Record<string, unknown>,
@@ -83,8 +87,8 @@ async function resolveTenantFacturapiClient(
   if (accountId) {
     accountRow = await db
       .prepare(
-        `SELECT * FROM tenant_alegra_accounts
-         WHERE tenant_id = ? AND alegra_account_id = ?
+        `SELECT * FROM tenant_facturapi_accounts
+         WHERE tenant_id = ? AND facturapi_account_id = ?
          LIMIT 1`
       )
       .bind(tenantId, accountId)
@@ -92,7 +96,7 @@ async function resolveTenantFacturapiClient(
   } else {
     accountRow = await db
       .prepare(
-        `SELECT * FROM tenant_alegra_accounts
+        `SELECT * FROM tenant_facturapi_accounts
          WHERE tenant_id = ? AND status = 'active'
          ORDER BY is_default DESC, created_at ASC
          LIMIT 1`
@@ -102,10 +106,10 @@ async function resolveTenantFacturapiClient(
   }
 
   if (accountRow && accountRow.status === 'active') {
-    const rawToken = await decryptToken(accountRow.alegra_token_enc, encryptionSecret);
+    const rawToken = await decryptToken(accountRow.facturapi_token_enc, encryptionSecret);
     return {
-      client: new FacturapiClient(accountRow.alegra_email || '', rawToken),
-      accountId: String(accountRow.alegra_account_id),
+      client: new FacturapiClient(accountRow.facturapi_email || '', rawToken),
+      accountId: String(accountRow.facturapi_account_id),
       environment: isLiveKey(rawToken) ? 'live' : 'sandbox',
     };
   }
@@ -125,19 +129,19 @@ async function resolveTenantFacturapiClient(
   return null;
 }
 
-export async function handleAlegraApiRequest(
+export async function handleFacturapiApiRequest(
   request: Request,
   env: Env,
   corsHeaders: Record<string, string>,
   principal: AuthPrincipal | null
 ): Promise<Response | null> {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith('/api/alegra/') && !url.pathname.startsWith('/api/facturapi/')) {
+  if (!url.pathname.startsWith('/api/facturapi/')) {
     return null;
   }
 
-  // Normalizar ruta para soportar indistintamente `/api/alegra/*` y `/api/facturapi/*`
-  const subPath = url.pathname.replace(/^\/api\/(alegra|facturapi)/, '');
+  // Normalizar ruta (solo /api/facturapi/*)
+  const subPath = url.pathname.replace(/^\/api\/facturapi/, '');
 
   const db = env.ARK_TOOLS_DB;
   if (!db) {
@@ -151,11 +155,11 @@ export async function handleAlegraApiRequest(
     );
   }
 
-  const encryptionSecret = getAlegraEncryptionSecret(env);
+  const encryptionSecret = getFacturapiEncryptionSecret(env);
 
   // ─────────────────────────────────────────────────────────────────
-  // 1. LISTAR CUENTAS DE FACTURAPI / ALEGRA DEL DESPACHO
-  // GET /api/(alegra|facturapi)/accounts
+  // 1. LISTAR CUENTAS DE FACTURAPI / Facturapi DEL DESPACHO
+  // GET /api/(Facturapi|facturapi)/accounts
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/accounts' && request.method === 'GET') {
     const tenantId = url.searchParams.get('tenant_id') || request.headers.get('x-tenant-id');
@@ -168,10 +172,10 @@ export async function handleAlegraApiRequest(
     try {
       const result = await db
         .prepare(
-          `SELECT tenant_id, alegra_account_id, alegra_email, alegra_company_name,
-                  alegra_company_id, alegra_rfc, csd_configured, is_default, status,
+          `SELECT tenant_id, facturapi_account_id, facturapi_email, facturapi_company_name,
+                  facturapi_company_id, facturapi_rfc, csd_configured, is_default, status,
                   last_checked_at, last_error, created_at, updated_at
-           FROM tenant_alegra_accounts
+           FROM tenant_facturapi_accounts
            WHERE tenant_id = ?
            ORDER BY is_default DESC, created_at ASC`
         )
@@ -197,7 +201,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 2. CONECTAR NUEVA CUENTA DE FACTURAPI
-  // POST /api/(alegra|facturapi)/accounts
+  // POST /api/(Facturapi|facturapi)/accounts
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/accounts' && request.method === 'POST') {
     let body: any;
@@ -208,8 +212,8 @@ export async function handleAlegraApiRequest(
     }
 
     const tenantId = body.tenant_id || request.headers.get('x-tenant-id');
-    const rawEmail = (body.alegra_email || body.email || body.label || '').trim();
-    const token = (body.facturapi_key || body.alegra_token || body.token || '').trim();
+    const rawEmail = (body.facturapi_email || body.email || body.label || '').trim();
+    const token = (body.facturapi_key || body.facturapi_token || body.token || '').trim();
     const isDefault = Boolean(body.is_default);
 
     if (!tenantId) {
@@ -262,7 +266,7 @@ export async function handleAlegraApiRequest(
 
     // 3. Revisar si ya existen cuentas para este tenant
     const existingCountResult = await db
-      .prepare('SELECT COUNT(*) as count FROM tenant_alegra_accounts WHERE tenant_id = ?')
+      .prepare('SELECT COUNT(*) as count FROM tenant_facturapi_accounts WHERE tenant_id = ?')
       .bind(tenantId)
       .first<{ count: number }>();
 
@@ -275,7 +279,7 @@ export async function handleAlegraApiRequest(
     // 4. Si va a ser default, desmarcar las existentes
     if (shouldBeDefault && existingCount > 0) {
       await db
-        .prepare('UPDATE tenant_alegra_accounts SET is_default = 0 WHERE tenant_id = ?')
+        .prepare('UPDATE tenant_facturapi_accounts SET is_default = 0 WHERE tenant_id = ?')
         .bind(tenantId)
         .run();
     }
@@ -284,9 +288,9 @@ export async function handleAlegraApiRequest(
     try {
       await db
         .prepare(
-          `INSERT INTO tenant_alegra_accounts (
-            tenant_id, alegra_account_id, alegra_email, alegra_token_enc,
-            alegra_company_name, alegra_company_id, alegra_rfc,
+          `INSERT INTO tenant_facturapi_accounts (
+            tenant_id, facturapi_account_id, facturapi_email, facturapi_token_enc,
+            facturapi_company_name, facturapi_company_id, facturapi_rfc,
             csd_configured, is_default, status, last_checked_at, last_error,
             created_at, updated_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, NULL, ?, ?)`
@@ -312,11 +316,11 @@ export async function handleAlegraApiRequest(
           ok: true,
           account: {
             tenant_id: tenantId,
-            alegra_account_id: accountId,
-            alegra_email: email,
-            alegra_company_name: company.name,
-            alegra_company_id: company.id,
-            alegra_rfc: company.identification,
+            facturapi_account_id: accountId,
+            facturapi_email: email,
+            facturapi_company_name: company.name,
+            facturapi_company_id: company.id,
+            facturapi_rfc: company.identification,
             csd_configured: company.csd_configured,
             environment: company.environment,
             provider: 'facturapi',
@@ -341,7 +345,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 3. CONSULTAR ESTADO Y REFLEJAR CSD EN TIEMPO REAL
-  // GET /api/(alegra|facturapi)/accounts/:id/status
+  // GET /api/(Facturapi|facturapi)/accounts/:id/status
   // ─────────────────────────────────────────────────────────────────
   const statusMatch = subPath.match(/^\/accounts\/([^/]+)\/status$/);
   if (statusMatch && request.method === 'GET') {
@@ -356,8 +360,8 @@ export async function handleAlegraApiRequest(
 
     const row = await db
       .prepare(
-        `SELECT * FROM tenant_alegra_accounts
-         WHERE tenant_id = ? AND alegra_account_id = ?
+        `SELECT * FROM tenant_facturapi_accounts
+         WHERE tenant_id = ? AND facturapi_account_id = ?
          LIMIT 1`
       )
       .bind(tenantId, accountId)
@@ -370,26 +374,26 @@ export async function handleAlegraApiRequest(
     const now = Math.floor(Date.now() / 1000);
 
     try {
-      const rawToken = await decryptToken(row.alegra_token_enc, encryptionSecret);
-      const client = new FacturapiClient(row.alegra_email, rawToken);
+      const rawToken = await decryptToken(row.facturapi_token_enc, encryptionSecret);
+      const client = new FacturapiClient(row.facturapi_email, rawToken);
       const company = await client.getCompany();
 
       await db
         .prepare(
-          `UPDATE tenant_alegra_accounts
+          `UPDATE tenant_facturapi_accounts
            SET csd_configured = ?,
-               alegra_company_name = ?,
-               alegra_company_id = ?,
-               alegra_rfc = ?,
+               facturapi_company_name = ?,
+               facturapi_company_id = ?,
+               facturapi_rfc = ?,
                status = 'active',
                last_checked_at = ?,
                last_error = NULL,
                updated_at = ?
-           WHERE tenant_id = ? AND alegra_account_id = ?`
+           WHERE tenant_id = ? AND facturapi_account_id = ?`
         )
         .bind(
           company.csd_configured ? 1 : 0,
-          company.name || row.alegra_company_name,
+          company.name || row.facturapi_company_name,
           company.id,
           company.identification,
           now,
@@ -404,11 +408,11 @@ export async function handleAlegraApiRequest(
           ok: true,
           account: {
             tenant_id: tenantId,
-            alegra_account_id: accountId,
-            alegra_email: row.alegra_email,
-            alegra_company_name: company.name || row.alegra_company_name,
-            alegra_company_id: company.id,
-            alegra_rfc: company.identification,
+            facturapi_account_id: accountId,
+            facturapi_email: row.facturapi_email,
+            facturapi_company_name: company.name || row.facturapi_company_name,
+            facturapi_company_id: company.id,
+            facturapi_rfc: company.identification,
             csd_configured: company.csd_configured,
             environment: company.environment,
             provider: 'facturapi',
@@ -430,12 +434,12 @@ export async function handleAlegraApiRequest(
 
       await db
         .prepare(
-          `UPDATE tenant_alegra_accounts
+          `UPDATE tenant_facturapi_accounts
            SET status = ?,
                last_checked_at = ?,
                last_error = ?,
                updated_at = ?
-           WHERE tenant_id = ? AND alegra_account_id = ?`
+           WHERE tenant_id = ? AND facturapi_account_id = ?`
         )
         .bind(newStatus, now, msg, now, tenantId, accountId)
         .run();
@@ -445,11 +449,11 @@ export async function handleAlegraApiRequest(
           ok: false,
           account: {
             tenant_id: tenantId,
-            alegra_account_id: accountId,
-            alegra_email: row.alegra_email,
-            alegra_company_name: row.alegra_company_name,
-            alegra_company_id: row.alegra_company_id,
-            alegra_rfc: row.alegra_rfc,
+            facturapi_account_id: accountId,
+            facturapi_email: row.facturapi_email,
+            facturapi_company_name: row.facturapi_company_name,
+            facturapi_company_id: row.facturapi_company_id,
+            facturapi_rfc: row.facturapi_rfc,
             csd_configured: Boolean(row.csd_configured),
             is_default: Boolean(row.is_default),
             status: newStatus,
@@ -466,7 +470,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 4. ACTUALIZAR CUENTA (MARCAR COMO DEFAULT)
-  // PATCH /api/(alegra|facturapi)/accounts/:id
+  // PATCH /api/(Facturapi|facturapi)/accounts/:id
   // ─────────────────────────────────────────────────────────────────
   const patchMatch = subPath.match(/^\/accounts\/([^/]+)$/);
   if (patchMatch && request.method === 'PATCH') {
@@ -488,13 +492,13 @@ export async function handleAlegraApiRequest(
 
     if (body.is_default === true) {
       await db
-        .prepare('UPDATE tenant_alegra_accounts SET is_default = 0 WHERE tenant_id = ?')
+        .prepare('UPDATE tenant_facturapi_accounts SET is_default = 0 WHERE tenant_id = ?')
         .bind(tenantId)
         .run();
 
       await db
         .prepare(
-          'UPDATE tenant_alegra_accounts SET is_default = 1, updated_at = ? WHERE tenant_id = ? AND alegra_account_id = ?'
+          'UPDATE tenant_facturapi_accounts SET is_default = 1, updated_at = ? WHERE tenant_id = ? AND facturapi_account_id = ?'
         )
         .bind(Math.floor(Date.now() / 1000), tenantId, accountId)
         .run();
@@ -505,7 +509,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 5. DESCONECTAR CUENTA DE FACTURAPI
-  // DELETE /api/(alegra|facturapi)/accounts/:id
+  // DELETE /api/(Facturapi|facturapi)/accounts/:id
   // ─────────────────────────────────────────────────────────────────
   const deleteMatch = subPath.match(/^\/accounts\/([^/]+)$/);
   if (deleteMatch && request.method === 'DELETE') {
@@ -519,25 +523,27 @@ export async function handleAlegraApiRequest(
     if (accessDenied) return accessDenied;
 
     await db
-      .prepare('DELETE FROM tenant_alegra_accounts WHERE tenant_id = ? AND alegra_account_id = ?')
+      .prepare(
+        'DELETE FROM tenant_facturapi_accounts WHERE tenant_id = ? AND facturapi_account_id = ?'
+      )
       .bind(tenantId, accountId)
       .run();
 
     // Si borramos la cuenta que era default, asignar default a la siguiente activa si existe
     const nextAccount = await db
       .prepare(
-        `SELECT alegra_account_id FROM tenant_alegra_accounts
+        `SELECT facturapi_account_id FROM tenant_facturapi_accounts
          WHERE tenant_id = ? ORDER BY created_at ASC LIMIT 1`
       )
       .bind(tenantId)
-      .first<{ alegra_account_id: string }>();
+      .first<{ facturapi_account_id: string }>();
 
     if (nextAccount) {
       await db
         .prepare(
-          'UPDATE tenant_alegra_accounts SET is_default = 1 WHERE tenant_id = ? AND alegra_account_id = ?'
+          'UPDATE tenant_facturapi_accounts SET is_default = 1 WHERE tenant_id = ? AND facturapi_account_id = ?'
         )
-        .bind(tenantId, nextAccount.alegra_account_id)
+        .bind(tenantId, nextAccount.facturapi_account_id)
         .run();
     }
 
@@ -546,7 +552,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 6. EMITIR Y TIMBRAR FACTURA CFDI 4.0 EN FACTURAPI
-  // POST /api/(alegra|facturapi)/invoices
+  // POST /api/(Facturapi|facturapi)/invoices
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/invoices' && request.method === 'POST') {
     let body: any;
@@ -557,9 +563,9 @@ export async function handleAlegraApiRequest(
     }
 
     const tenantId = body.tenant_id || request.headers.get('x-tenant-id');
-    const accountId = body.alegra_account_id || body.facturapi_account_id;
+    const accountId = body.facturapi_account_id || body.facturapi_account_id;
     const clientId = body.client_id || null;
-    const invoicePayload = (body.invoice || body) as AlegraInvoicePayload;
+    const invoicePayload = (body.invoice || body) as FacturapiInvoiceInputPayload;
 
     if (!tenantId) {
       return jsonResponse({ error: 'tenant_id es requerido.' }, corsHeaders, 400);
@@ -581,8 +587,8 @@ export async function handleAlegraApiRequest(
     if (accountId) {
       accountRow = await db
         .prepare(
-          `SELECT * FROM tenant_alegra_accounts
-           WHERE tenant_id = ? AND alegra_account_id = ?
+          `SELECT * FROM tenant_facturapi_accounts
+           WHERE tenant_id = ? AND facturapi_account_id = ?
            LIMIT 1`
         )
         .bind(tenantId, accountId)
@@ -590,7 +596,7 @@ export async function handleAlegraApiRequest(
     } else {
       accountRow = await db
         .prepare(
-          `SELECT * FROM tenant_alegra_accounts
+          `SELECT * FROM tenant_facturapi_accounts
            WHERE tenant_id = ? AND status = 'active'
            ORDER BY is_default DESC, created_at ASC
            LIMIT 1`
@@ -606,7 +612,7 @@ export async function handleAlegraApiRequest(
       if (accountRow.status !== 'active') {
         return jsonResponse(
           {
-            error: `La cuenta de Facturapi (${accountRow.alegra_company_name || accountRow.alegra_email}) no está activa (${accountRow.status}). Reconéctala antes de timbrar.`,
+            error: `La cuenta de Facturapi (${accountRow.facturapi_company_name || accountRow.facturapi_email}) no está activa (${accountRow.status}). Reconéctala antes de timbrar.`,
             status: accountRow.status,
             lastError: accountRow.last_error,
           },
@@ -614,12 +620,12 @@ export async function handleAlegraApiRequest(
           400
         );
       }
-      const rawToken = await decryptToken(accountRow.alegra_token_enc, encryptionSecret);
+      const rawToken = await decryptToken(accountRow.facturapi_token_enc, encryptionSecret);
       if (isLiveKey(rawToken)) {
         return blockLiveStamping(corsHeaders);
       }
-      client = new FacturapiClient(accountRow.alegra_email, rawToken);
-      resolvedAccountId = accountRow.alegra_account_id;
+      client = new FacturapiClient(accountRow.facturapi_email, rawToken);
+      resolvedAccountId = accountRow.facturapi_account_id;
     } else if (env.FACTURAPI_API_KEY && env.FACTURAPI_API_KEY.trim().length > 0) {
       const platformKey = env.FACTURAPI_API_KEY.trim();
       if (platformKey.startsWith('sk_live_')) {
@@ -655,7 +661,7 @@ export async function handleAlegraApiRequest(
       );
     }
 
-    // Registrar en tabla alegra_invoices de D1
+    // Registrar en tabla facturapi_invoices de D1
     const invoiceRecordId = crypto.randomUUID();
     const now = Math.floor(Date.now() / 1000);
     const uuid = invoiceRes.stamp?.uuid || null;
@@ -676,8 +682,8 @@ export async function handleAlegraApiRequest(
     try {
       await db
         .prepare(
-          `INSERT INTO alegra_invoices (
-            id, tenant_id, alegra_account_id, alegra_invoice_id, client_id,
+          `INSERT INTO facturapi_invoices (
+            id, tenant_id, facturapi_account_id, facturapi_invoice_id, client_id,
             uuid, folio, customer_name, customer_rfc, total, currency,
             status, pdf_url, xml_url, created_by, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'MXN', ?, ?, ?, ?, ?)`
@@ -710,7 +716,7 @@ export async function handleAlegraApiRequest(
         provider: 'facturapi',
         invoice: {
           id: invoiceRecordId,
-          alegra_invoice_id: invoiceRes.id,
+          facturapi_invoice_id: invoiceRes.id,
           uuid,
           folio,
           customer_name: customerName,
@@ -734,7 +740,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 7. LISTAR FACTURAS TIMBRADAS DEL DESPACHO
-  // GET /api/(alegra|facturapi)/invoices
+  // GET /api/(Facturapi|facturapi)/invoices
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/invoices' && request.method === 'GET') {
     const tenantId = url.searchParams.get('tenant_id') || request.headers.get('x-tenant-id');
@@ -749,7 +755,7 @@ export async function handleAlegraApiRequest(
     const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 50, 1), 100);
 
     try {
-      let query = `SELECT * FROM alegra_invoices WHERE tenant_id = ?`;
+      let query = `SELECT * FROM facturapi_invoices WHERE tenant_id = ?`;
       const params: any[] = [tenantId];
 
       if (clientId) {
@@ -776,7 +782,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 8. DESCARGAR ARCHIVO PDF O XML TIMBRADO DESDE FACTURAPI
-  // GET /api/(alegra|facturapi)/invoices/:id/(pdf|xml|zip)
+  // GET /api/(Facturapi|facturapi)/invoices/:id/(pdf|xml|zip)
   // ─────────────────────────────────────────────────────────────────
   const downloadMatch = subPath.match(/^\/invoices\/([^/]+)\/(pdf|xml|zip)$/);
   if (downloadMatch && request.method === 'GET') {
@@ -792,20 +798,20 @@ export async function handleAlegraApiRequest(
 
     const invoiceRow = await db
       .prepare(
-        `SELECT * FROM alegra_invoices
-         WHERE tenant_id = ? AND (alegra_invoice_id = ? OR id = ?)
+        `SELECT * FROM facturapi_invoices
+         WHERE tenant_id = ? AND (facturapi_invoice_id = ? OR id = ?)
          LIMIT 1`
       )
       .bind(tenantId, requestedId, requestedId)
       .first<any>();
 
-    const facturapiInvoiceId = invoiceRow ? String(invoiceRow.alegra_invoice_id) : requestedId;
+    const facturapiInvoiceId = invoiceRow ? String(invoiceRow.facturapi_invoice_id) : requestedId;
     const resolved = await resolveTenantFacturapiClient(
       db,
       env,
       tenantId,
       encryptionSecret,
-      invoiceRow?.alegra_account_id
+      invoiceRow?.facturapi_account_id
     );
 
     if (!resolved) {
@@ -851,7 +857,7 @@ export async function handleAlegraApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 9. CANCELAR FACTURA CFDI 4.0 ANTE EL SAT EN FACTURAPI
-  // DELETE /api/(alegra|facturapi)/invoices/:id?motive=02
+  // DELETE /api/(Facturapi|facturapi)/invoices/:id?motive=02
   // ─────────────────────────────────────────────────────────────────
   const cancelMatch = subPath.match(/^\/invoices\/([^/]+)$/);
   if (cancelMatch && request.method === 'DELETE') {
@@ -871,20 +877,20 @@ export async function handleAlegraApiRequest(
 
     const invoiceRow = await db
       .prepare(
-        `SELECT * FROM alegra_invoices
-         WHERE tenant_id = ? AND (alegra_invoice_id = ? OR id = ?)
+        `SELECT * FROM facturapi_invoices
+         WHERE tenant_id = ? AND (facturapi_invoice_id = ? OR id = ?)
          LIMIT 1`
       )
       .bind(tenantId, requestedId, requestedId)
       .first<any>();
 
-    const facturapiInvoiceId = invoiceRow ? String(invoiceRow.alegra_invoice_id) : requestedId;
+    const facturapiInvoiceId = invoiceRow ? String(invoiceRow.facturapi_invoice_id) : requestedId;
     const resolved = await resolveTenantFacturapiClient(
       db,
       env,
       tenantId,
       encryptionSecret,
-      invoiceRow?.alegra_account_id
+      invoiceRow?.facturapi_account_id
     );
 
     if (!resolved) {
@@ -908,9 +914,9 @@ export async function handleAlegraApiRequest(
 
       await db
         .prepare(
-          `UPDATE alegra_invoices
+          `UPDATE facturapi_invoices
            SET status = 'void'
-           WHERE tenant_id = ? AND (alegra_invoice_id = ? OR id = ?)`
+           WHERE tenant_id = ? AND (facturapi_invoice_id = ? OR id = ?)`
         )
         .bind(tenantId, facturapiInvoiceId, requestedId)
         .run();
@@ -920,7 +926,7 @@ export async function handleAlegraApiRequest(
           ok: true,
           motive,
           invoice: {
-            alegra_invoice_id: canceled.id,
+            facturapi_invoice_id: canceled.id,
             uuid: canceled.stamp?.uuid || invoiceRow?.uuid || null,
             status: 'void',
           },
@@ -942,5 +948,3 @@ export async function handleAlegraApiRequest(
 
   return null;
 }
-
-export { handleAlegraApiRequest as handleFacturapiApiRequest };

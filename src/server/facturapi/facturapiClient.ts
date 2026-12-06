@@ -1,17 +1,15 @@
 /**
  * ARK LEDGER — Cliente REST para Facturapi v2 (Timbrado CFDI 4.0 Multi-Emisor)
  *
- * Reemplaza el conector legado de Alegra por Facturapi v2 (`https://www.facturapi.io/v2`),
+ * Reemplaza el conector legado de Facturapi por Facturapi v2 (`https://www.facturapi.io/v2`),
  * permitiendo timbrado real de CFDI 4.0 tanto en Sandbox (`sk_test_...` con CSD de prueba
  * del SAT EKU9003173C9) como en Producción (`sk_live_...` con CSD del contribuyente),
  * descarga nativa de XML/PDF y cancelación ante el SAT (motivos 01, 02, 03, 04).
- *
- * Mantiene los alias `AlegraClient` y `AlegraError` para compatibilidad total con D1 y hooks.
  */
 
 const FACTURAPI_BASE_URL = 'https://www.facturapi.io/v2';
 
-export interface AlegraCompanyInfo {
+export interface FacturapiCompanyInfo {
   id: string;
   name: string;
   identification: string; // RFC en México
@@ -23,7 +21,7 @@ export interface AlegraCompanyInfo {
   raw?: Record<string, unknown>;
 }
 
-export interface AlegraInvoiceItem {
+export interface FacturapiInvoiceItem {
   id?: string | number;
   name: string;
   description?: string;
@@ -83,7 +81,7 @@ export interface FacturapiInvoicePayload {
   pdf_custom_section?: string;
 }
 
-export interface AlegraInvoicePayload {
+export interface FacturapiInvoiceInputPayload {
   date?: string;
   dueDate?: string;
   type?: 'I' | 'E' | 'P' | 'N' | 'T';
@@ -103,7 +101,7 @@ export interface AlegraInvoicePayload {
     };
   };
   customer?: FacturapiInvoicePayload['customer'];
-  items: AlegraInvoiceItem[] | FacturapiInvoicePayload['items'];
+  items: FacturapiInvoiceItem[] | FacturapiInvoicePayload['items'];
   paymentForm?: string; // Código SAT FormaPago ('01', '03', '04', '28', '99') o legado ('CASH', 'TRANSFER')
   paymentMethod?: string; // 'PUE' | 'PPD' o código SAT si viene invertido
   payment_form?: string;
@@ -123,7 +121,7 @@ export interface AlegraInvoicePayload {
   external_id?: string;
 }
 
-export interface AlegraInvoiceResponse {
+export interface FacturapiInvoiceResponse {
   id: string;
   date: string;
   dueDate?: string;
@@ -176,8 +174,6 @@ export class FacturapiError extends Error {
   }
 }
 
-export { FacturapiError as AlegraError };
-
 const UNIT_KEY_MAP: Record<string, string> = {
   SERVICE: 'E48',
   SERVICIO: 'E48',
@@ -200,7 +196,7 @@ function normalizeSatUnitKey(rawUnit?: string): string {
   return UNIT_KEY_MAP[cleaned] || cleaned;
 }
 
-function normalizePaymentMethodAndForm(payload: AlegraInvoicePayload): {
+function normalizePaymentMethodAndForm(payload: FacturapiInvoiceInputPayload): {
   paymentMethod: 'PUE' | 'PPD';
   paymentForm: string;
 } {
@@ -250,7 +246,9 @@ function normalizePaymentMethodAndForm(payload: AlegraInvoicePayload): {
  * Transforma un payload de Ark Ledger (o un payload nativo de Facturapi)
  * al esquema oficial `POST /v2/invoices` de Facturapi CFDI 4.0.
  */
-export function toFacturapiInvoicePayload(payload: AlegraInvoicePayload): FacturapiInvoicePayload {
+export function toFacturapiInvoicePayload(
+  payload: FacturapiInvoiceInputPayload
+): FacturapiInvoicePayload {
   const customer = payload.customer ?? {
     legal_name: payload.client?.name?.trim() || 'PUBLICO EN GENERAL',
     tax_id: (payload.client?.identification || 'XAXX010101000').trim().toUpperCase(),
@@ -271,7 +269,7 @@ export function toFacturapiInvoicePayload(payload: AlegraInvoicePayload): Factur
       return item as FacturapiInvoicePayload['items'][number];
     }
 
-    const legacyItem = item as AlegraInvoiceItem;
+    const legacyItem = item as FacturapiInvoiceItem;
     const price = Number(legacyItem.price) || 0;
     const quantity = Number(legacyItem.quantity) || 1;
     const discountPct = Number(legacyItem.discount) || 0;
@@ -448,7 +446,7 @@ export class FacturapiClient {
    * incluyendo RFC, Razón Social, Régimen Fiscal y estado del Certificado de Sello Digital (CSD).
    * En modo Sandbox (`sk_test_...`), Facturapi firma automáticamente con el CSD de prueba del SAT (`EKU9003173C9`).
    */
-  async getCompany(): Promise<AlegraCompanyInfo> {
+  async getCompany(): Promise<FacturapiCompanyInfo> {
     const data = await this.request<any>('/organizations/me', { method: 'GET' });
 
     const legal = data?.legal && typeof data.legal === 'object' ? data.legal : {};
@@ -506,7 +504,7 @@ export class FacturapiClient {
    * Emite y timbra una factura CFDI 4.0 en Facturapi (`POST /v2/invoices`).
    * Retorna el UUID fiscal del SAT, folio, URL de verificación y rutas de descarga PDF/XML.
    */
-  async createInvoice(payload: AlegraInvoicePayload): Promise<AlegraInvoiceResponse> {
+  async createInvoice(payload: FacturapiInvoiceInputPayload): Promise<FacturapiInvoiceResponse> {
     const facturapiBody = toFacturapiInvoicePayload(payload);
 
     const raw = await this.request<any>('/invoices', {
@@ -520,7 +518,7 @@ export class FacturapiClient {
   /**
    * Consulta el detalle y estado actual de una factura en Facturapi (`GET /v2/invoices/:id`)
    */
-  async getInvoice(invoiceId: string): Promise<AlegraInvoiceResponse> {
+  async getInvoice(invoiceId: string): Promise<FacturapiInvoiceResponse> {
     const raw = await this.request<any>(`/invoices/${encodeURIComponent(invoiceId)}`, {
       method: 'GET',
     });
@@ -536,7 +534,7 @@ export class FacturapiClient {
     invoiceId: string,
     motive: '01' | '02' | '03' | '04' = '02',
     substitution?: string
-  ): Promise<AlegraInvoiceResponse> {
+  ): Promise<FacturapiInvoiceResponse> {
     const params = new URLSearchParams({ motive });
     if (substitution && substitution.trim()) {
       params.set('substitution', substitution.trim());
@@ -597,7 +595,7 @@ export class FacturapiClient {
   private normalizeInvoiceResponse(
     raw: any,
     sentPayload?: FacturapiInvoicePayload
-  ): AlegraInvoiceResponse {
+  ): FacturapiInvoiceResponse {
     const invoiceId = String(raw?.id || '');
     const uuid =
       raw?.uuid || raw?.stamp?.uuid || raw?.cfdi?.uuid || raw?.electronicBilling?.uuid || undefined;
@@ -682,5 +680,3 @@ export class FacturapiClient {
     };
   }
 }
-
-export { FacturapiClient as AlegraClient };

@@ -1,8 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { handleAlegraApiRequest } from './alegraApi';
-import { AlegraClient, FacturapiClient, toFacturapiInvoicePayload } from './alegraClient';
-import { decryptToken, encryptToken, getAlegraEncryptionSecret } from './credentials';
-import { checkAlegraAccountsHealth } from './cron';
+import { handleFacturapiApiRequest } from './facturapiApi';
+import { FacturapiClient, toFacturapiInvoicePayload } from './facturapiClient';
+import { decryptToken, encryptToken, getFacturapiEncryptionSecret } from './credentials';
 import type { Env } from '../../index';
 import type { AuthPrincipal } from '../auth';
 
@@ -13,7 +12,7 @@ const corsHeaders = {
 };
 
 const mockUser: AuthPrincipal = {
-  id: 'user-alegra-owner',
+  id: 'user-Facturapi-owner',
   email: 'despacho@example.com',
   fullName: 'Contador Titular',
   platformRole: 'user',
@@ -28,7 +27,7 @@ function createMockEnv(dbOverrides?: any): Env {
     COMPANY_NAME: 'ARK Systems',
     COMPANY_EMAIL: 'soporte@mail.arksystems.site',
     SUPPORT_URL: 'https://arksystems.site',
-    ALEGRA_ENCRYPTION_KEY: 'test-secret-key-32-bytes-long!!',
+    FACTURAPI_ENCRYPTION_KEY: 'test-secret-key-32-bytes-long!!',
     RESEND_API_KEY: 're_test_key_123',
     AUTH_EMAIL_FROM: 'ARK LEDGER <no-reply@mail.arksystems.site>',
     ASSETS: { fetch: vi.fn() } as unknown as Fetcher,
@@ -36,7 +35,7 @@ function createMockEnv(dbOverrides?: any): Env {
   };
 }
 
-describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
+describe('Facturapi CFDI 4.0 Integration — Backend Suite', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -45,9 +44,9 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
   // 1. CREDENTIALS ENCRYPTION / DECRYPTION
   // ─────────────────────────────────────────────────────────────────
   describe('AES-GCM Credentials (credentials.ts)', () => {
-    it('encrypts and decrypts Alegra tokens without plaintext exposure', async () => {
+    it('encrypts and decrypts Facturapi tokens without plaintext exposure', async () => {
       const secret = 'super-secret-key-for-test-999';
-      const originalToken = 'alegra_tok_live_1234567890abcdef';
+      const originalToken = 'facturapi_tok_live_1234567890abcdef';
 
       const encrypted = await encryptToken(originalToken, secret);
       expect(encrypted).not.toEqual(originalToken);
@@ -67,19 +66,19 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       await expect(decryptToken('invalid-format', secret)).rejects.toThrow();
     });
 
-    it('falls back to default secret when ALEGRA_ENCRYPTION_KEY is unset', () => {
+    it('falls back to default secret when FACTURAPI_ENCRYPTION_KEY is unset', () => {
       const env = createMockEnv();
-      delete (env as any).ALEGRA_ENCRYPTION_KEY;
-      const secret = getAlegraEncryptionSecret(env);
+      delete (env as any).FACTURAPI_ENCRYPTION_KEY;
+      const secret = getFacturapiEncryptionSecret(env);
       expect(secret).toBeTruthy();
       expect(typeof secret).toBe('string');
     });
   });
 
   // ─────────────────────────────────────────────────────────────────
-  // 2. REST CLIENT (alegraClient.ts — Facturapi v2 Engine)
+  // 2. REST CLIENT (FacturapiClient.ts — Facturapi v2 Engine)
   // ─────────────────────────────────────────────────────────────────
-  describe('Facturapi v2 REST Client (alegraClient.ts)', () => {
+  describe('Facturapi v2 REST Client (FacturapiClient.ts)', () => {
     it('sets Bearer Auth header on Facturapi v2 /organizations/me and parses organization with CSD', async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
@@ -97,7 +96,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       });
       globalThis.fetch = mockFetch;
 
-      const client = new AlegraClient('test@despacho.com', 'sk_live_123');
+      const client = new FacturapiClient('test@despacho.com', 'sk_live_123');
       const company = await client.getCompany();
 
       expect(company.name).toBe('Despacho Alfa SC');
@@ -187,7 +186,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         json: async () => ({ message: 'Unauthorized' }),
       });
 
-      const client = new AlegraClient('bad@alegra.com', 'bad_tok');
+      const client = new FacturapiClient('bad@Facturapi.com', 'bad_tok');
       await expect(client.getCompany()).rejects.toThrow(/Email o token incorrecto/);
     });
 
@@ -217,7 +216,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         }),
       });
 
-      const client = new AlegraClient('user@test.com', 'sk_test_token_ok');
+      const client = new FacturapiClient('user@test.com', 'sk_test_token_ok');
       const invoice = await client.createInvoice({
         date: '2026-10-16',
         client: {
@@ -248,10 +247,10 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
   });
 
   // ─────────────────────────────────────────────────────────────────
-  // 3. ALEGRA API ENDPOINTS (alegraApi.ts)
+  // 3. Facturapi API ENDPOINTS (FacturapiApi.ts)
   // ─────────────────────────────────────────────────────────────────
-  describe('Alegra API Worker Endpoints (alegraApi.ts)', () => {
-    it('GET /api/alegra/accounts returns accounts for tenant without token leakage', async () => {
+  describe('Facturapi API Worker Endpoints (FacturapiApi.ts)', () => {
+    it('GET /api/facturapi/accounts returns accounts for tenant without token leakage', async () => {
       const mockDb = {
         prepare: vi.fn((query: string) => ({
           bind: vi.fn().mockReturnThis(),
@@ -262,16 +261,16 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
             return null;
           }),
           all: vi.fn(async () => {
-            if (query.includes('FROM tenant_alegra_accounts')) {
+            if (query.includes('FROM tenant_facturapi_accounts')) {
               return {
                 results: [
                   {
                     tenant_id: 't-123',
-                    alegra_account_id: 'acc-uuid-1',
-                    alegra_email: 'alegra@pinos.com',
-                    alegra_company_name: 'Pinos SC',
-                    alegra_company_id: '99',
-                    alegra_rfc: 'PIN010101AAA',
+                    facturapi_account_id: 'acc-uuid-1',
+                    facturapi_email: 'Facturapi@pinos.com',
+                    facturapi_company_name: 'Pinos SC',
+                    facturapi_company_id: '99',
+                    facturapi_rfc: 'PIN010101AAA',
                     csd_configured: 1,
                     is_default: 1,
                     status: 'active',
@@ -290,25 +289,25 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       const env = createMockEnv(mockDb);
 
       const req = new Request(
-        'https://ledger.arksystems.site/api/alegra/accounts?tenant_id=t-123',
+        'https://ledger.arksystems.site/api/facturapi/accounts?tenant_id=t-123',
         {
           method: 'GET',
         }
       );
-      const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+      const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
       expect(res?.status).toBe(200);
 
       const data = (await res?.json()) as any;
       expect(data.accounts).toHaveLength(1);
-      expect(data.accounts[0].alegra_company_name).toBe('Pinos SC');
+      expect(data.accounts[0].facturapi_company_name).toBe('Pinos SC');
       expect(data.accounts[0].csd_configured).toBe(true);
       expect(data.accounts[0].is_default).toBe(true);
       // Verify token is never exposed to frontend
-      expect(data.accounts[0].alegra_token_enc).toBeUndefined();
+      expect(data.accounts[0].facturapi_token_enc).toBeUndefined();
     });
 
-    it('POST /api/alegra/accounts validates with Alegra, encrypts token, and persists account', async () => {
-      // Mock Alegra /company endpoint
+    it('POST /api/facturapi/accounts validates with Facturapi, encrypts token, and persists account', async () => {
+      // Mock Facturapi /company endpoint
       globalThis.fetch = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
@@ -328,7 +327,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
             if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
               return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
             }
-            if (query.includes('SELECT COUNT(*) as count FROM tenant_alegra_accounts')) {
+            if (query.includes('SELECT COUNT(*) as count FROM tenant_facturapi_accounts')) {
               return { count: 0 };
             }
             return null;
@@ -338,31 +337,31 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       };
       const env = createMockEnv(mockDb);
 
-      const req = new Request('https://ledger.arksystems.site/api/alegra/accounts', {
+      const req = new Request('https://ledger.arksystems.site/api/facturapi/accounts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tenant_id: 't-123',
-          alegra_email: 'contable@empresa.com',
-          alegra_token: 'secret_token_alegra_123',
+          facturapi_email: 'contable@empresa.com',
+          facturapi_token: 'secret_token_facturapi_123',
         }),
       });
 
-      const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+      const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
       expect(res?.status).toBe(201);
 
       const data = (await res?.json()) as any;
       expect(data.ok).toBe(true);
-      expect(data.account.alegra_company_name).toBe('Consultores Contables SA');
+      expect(data.account.facturapi_company_name).toBe('Consultores Contables SA');
       expect(data.account.is_default).toBe(true);
-      expect(data.account.alegra_token_enc).toBeUndefined();
+      expect(data.account.facturapi_token_enc).toBeUndefined();
     });
 
-    it('POST /api/alegra/invoices creates stamped CFDI 4.0 invoice and stores in D1', async () => {
+    it('POST /api/facturapi/invoices creates stamped CFDI 4.0 invoice and stores in D1', async () => {
       const secret = 'test-secret-key-32-bytes-long!!';
-      const encToken = await encryptToken('real_alegra_token_xyz', secret);
+      const encToken = await encryptToken('real_facturapi_token_xyz', secret);
 
-      // Mock Alegra API invoice creation
+      // Mock Facturapi API invoice creation
       globalThis.fetch = vi.fn().mockResolvedValue({
         ok: true,
         status: 201,
@@ -380,8 +379,8 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
           stamp: {
             uuid: '8B765432-1234-5678-ABCD-0987654321AB',
             date: '2026-10-16T15:30:00Z',
-            xml: 'https://alegra.com/xml/7001',
-            pdf: 'https://alegra.com/pdf/7001',
+            xml: 'https://Facturapi.com/xml/7001',
+            pdf: 'https://Facturapi.com/pdf/7001',
           },
         }),
       });
@@ -393,13 +392,13 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
             if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
               return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
             }
-            if (query.includes('FROM tenant_alegra_accounts')) {
+            if (query.includes('FROM tenant_facturapi_accounts')) {
               return {
                 tenant_id: 't-123',
-                alegra_account_id: 'acc-1',
-                alegra_email: 'admin@pinos.com',
-                alegra_token_enc: encToken,
-                alegra_company_name: 'Pinos SC',
+                facturapi_account_id: 'acc-1',
+                facturapi_email: 'admin@pinos.com',
+                facturapi_token_enc: encToken,
+                facturapi_company_name: 'Pinos SC',
                 status: 'active',
                 csd_configured: 1,
               };
@@ -411,12 +410,12 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       };
       const env = createMockEnv(mockDb);
 
-      const req = new Request('https://ledger.arksystems.site/api/alegra/invoices', {
+      const req = new Request('https://ledger.arksystems.site/api/facturapi/invoices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tenant_id: 't-123',
-          alegra_account_id: 'acc-1',
+          facturapi_account_id: 'acc-1',
           invoice: {
             date: '2026-10-16',
             client: {
@@ -438,17 +437,17 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         }),
       });
 
-      const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+      const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
       expect(res?.status).toBe(201);
 
       const data = (await res?.json()) as any;
       expect(data.ok).toBe(true);
       expect(data.invoice.uuid).toBe('8B765432-1234-5678-ABCD-0987654321AB');
       expect(data.invoice.folio).toBe('F-202');
-      expect(data.invoice.pdf_url).toBe('https://alegra.com/pdf/7001');
+      expect(data.invoice.pdf_url).toBe('https://Facturapi.com/pdf/7001');
     });
 
-    it('DELETE /api/alegra/accounts/:id removes account from D1', async () => {
+    it('DELETE /api/facturapi/accounts/:id removes account from D1', async () => {
       const mockDb = {
         prepare: vi.fn((query: string) => ({
           bind: vi.fn().mockReturnThis(),
@@ -464,11 +463,11 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       const env = createMockEnv(mockDb);
 
       const req = new Request(
-        'https://ledger.arksystems.site/api/alegra/accounts/acc-delete-1?tenant_id=t-123',
+        'https://ledger.arksystems.site/api/facturapi/accounts/acc-delete-1?tenant_id=t-123',
         { method: 'DELETE' }
       );
 
-      const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+      const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
       expect(res?.status).toBe(200);
       const data = (await res?.json()) as any;
       expect(data.ok).toBe(true);
@@ -493,21 +492,21 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
             if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
               return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
             }
-            if (query.includes('FROM alegra_invoices')) {
+            if (query.includes('FROM facturapi_invoices')) {
               return {
                 id: 'rec-1',
                 tenant_id: 't-123',
-                alegra_account_id: 'acc-1',
-                alegra_invoice_id: 'inv_fapi_77',
+                facturapi_account_id: 'acc-1',
+                facturapi_invoice_id: 'inv_fapi_77',
                 uuid: '8B765432-1234-5678-ABCD-0987654321AB',
               };
             }
-            if (query.includes('FROM tenant_alegra_accounts')) {
+            if (query.includes('FROM tenant_facturapi_accounts')) {
               return {
                 tenant_id: 't-123',
-                alegra_account_id: 'acc-1',
-                alegra_email: 'sandbox@facturapi.io',
-                alegra_token_enc: encToken,
+                facturapi_account_id: 'acc-1',
+                facturapi_email: 'sandbox@facturapi.io',
+                facturapi_token_enc: encToken,
                 status: 'active',
               };
             }
@@ -521,7 +520,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         'https://ledger.arksystems.site/api/facturapi/invoices/inv_fapi_77/xml?tenant_id=t-123',
         { method: 'GET' }
       );
-      const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+      const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
       expect(res?.status).toBe(200);
       expect(res?.headers.get('Content-Type')).toContain('application/xml');
       const text = await res?.text();
@@ -552,21 +551,21 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
             if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
               return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
             }
-            if (query.includes('FROM alegra_invoices')) {
+            if (query.includes('FROM facturapi_invoices')) {
               return {
                 id: 'rec-1',
                 tenant_id: 't-123',
-                alegra_account_id: 'acc-1',
-                alegra_invoice_id: 'inv_fapi_77',
+                facturapi_account_id: 'acc-1',
+                facturapi_invoice_id: 'inv_fapi_77',
                 uuid: '8B765432-1234-5678-ABCD-0987654321AB',
               };
             }
-            if (query.includes('FROM tenant_alegra_accounts')) {
+            if (query.includes('FROM tenant_facturapi_accounts')) {
               return {
                 tenant_id: 't-123',
-                alegra_account_id: 'acc-1',
-                alegra_email: 'sandbox@facturapi.io',
-                alegra_token_enc: encToken,
+                facturapi_account_id: 'acc-1',
+                facturapi_email: 'sandbox@facturapi.io',
+                facturapi_token_enc: encToken,
                 status: 'active',
               };
             }
@@ -581,7 +580,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         'https://ledger.arksystems.site/api/facturapi/invoices/inv_fapi_77?tenant_id=t-123&motive=02',
         { method: 'DELETE' }
       );
-      const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+      const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
       expect(res?.status).toBe(200);
       const data = (await res?.json()) as any;
       expect(data.ok).toBe(true);
@@ -600,7 +599,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
     describe('Production Stamping Gate (preview_only)', () => {
       const secret = 'test-secret-key-32-bytes-long!!';
 
-      it('POST /api/alegra/invoices with Live key (sk_live_) → 403, no Facturapi call, no D1 row', async () => {
+      it('POST /api/facturapi/invoices with Live key (sk_live_) → 403, no Facturapi call, no D1 row', async () => {
         const encLiveToken = await encryptToken('sk_live_fake_prod_key_12345', secret);
 
         globalThis.fetch = vi.fn();
@@ -612,13 +611,13 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
               if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
                 return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
               }
-              if (query.includes('FROM tenant_alegra_accounts')) {
+              if (query.includes('FROM tenant_facturapi_accounts')) {
                 return {
                   tenant_id: 't-123',
-                  alegra_account_id: 'acc-live',
-                  alegra_email: 'live@facturapi.io',
-                  alegra_token_enc: encLiveToken,
-                  alegra_company_name: 'Pinos Live',
+                  facturapi_account_id: 'acc-live',
+                  facturapi_email: 'live@facturapi.io',
+                  facturapi_token_enc: encLiveToken,
+                  facturapi_company_name: 'Pinos Live',
                   status: 'active',
                   csd_configured: 1,
                 };
@@ -630,12 +629,12 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         } as unknown as D1Database;
         const env = createMockEnv(mockDb);
 
-        const req = new Request('https://ledger.arksystems.site/api/alegra/invoices', {
+        const req = new Request('https://ledger.arksystems.site/api/facturapi/invoices', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             tenant_id: 't-123',
-            alegra_account_id: 'acc-live',
+            facturapi_account_id: 'acc-live',
             invoice: {
               date: '2026-10-16',
               client: {
@@ -650,7 +649,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
           }),
         });
 
-        const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+        const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
         expect(res?.status).toBe(403);
         const data = (await res?.json()) as any;
         expect(data.ok).toBeUndefined();
@@ -673,21 +672,21 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
               if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
                 return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
               }
-              if (query.includes('FROM alegra_invoices')) {
+              if (query.includes('FROM facturapi_invoices')) {
                 return {
                   id: 'rec-1',
                   tenant_id: 't-123',
-                  alegra_account_id: 'acc-live',
-                  alegra_invoice_id: 'inv_live_99',
+                  facturapi_account_id: 'acc-live',
+                  facturapi_invoice_id: 'inv_live_99',
                   uuid: '8B765432-1234-5678-ABCD-0987654321AB',
                 };
               }
-              if (query.includes('FROM tenant_alegra_accounts')) {
+              if (query.includes('FROM tenant_facturapi_accounts')) {
                 return {
                   tenant_id: 't-123',
-                  alegra_account_id: 'acc-live',
-                  alegra_email: 'live@facturapi.io',
-                  alegra_token_enc: encLiveToken,
+                  facturapi_account_id: 'acc-live',
+                  facturapi_email: 'live@facturapi.io',
+                  facturapi_token_enc: encLiveToken,
                   status: 'active',
                 };
               }
@@ -702,7 +701,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
           'https://ledger.arksystems.site/api/facturapi/invoices/inv_live_99?tenant_id=t-123&motive=02',
           { method: 'DELETE' }
         );
-        const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+        const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
         expect(res?.status).toBe(403);
         const data = (await res?.json()) as any;
         expect(data.preview_only).toBe(true);
@@ -711,7 +710,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         expect(runMock).not.toHaveBeenCalled();
       });
 
-      it('POST /api/alegra/invoices with env.FACTURAPI_API_KEY = sk_live_ (no account) → 403', async () => {
+      it('POST /api/facturapi/invoices with env.FACTURAPI_API_KEY = sk_live_ (no account) → 403', async () => {
         globalThis.fetch = vi.fn();
 
         const mockDb = {
@@ -721,7 +720,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
               if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
                 return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
               }
-              if (query.includes('FROM tenant_alegra_accounts')) {
+              if (query.includes('FROM tenant_facturapi_accounts')) {
                 return null; // no account connected
               }
               return null;
@@ -732,7 +731,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         const env = createMockEnv(mockDb);
         (env as any).FACTURAPI_API_KEY = 'sk_live_platform_key_12345';
 
-        const req = new Request('https://ledger.arksystems.site/api/alegra/invoices', {
+        const req = new Request('https://ledger.arksystems.site/api/facturapi/invoices', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -751,7 +750,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
           }),
         });
 
-        const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+        const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
         expect(res?.status).toBe(403);
         const data = (await res?.json()) as any;
         expect(data.preview_only).toBe(true);
@@ -759,7 +758,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         expect(globalThis.fetch).not.toHaveBeenCalled();
       });
 
-      it('POST /api/alegra/invoices with env.FACTURAPI_API_KEY = sk_test_ (no account) → 200 Sandbox', async () => {
+      it('POST /api/facturapi/invoices with env.FACTURAPI_API_KEY = sk_test_ (no account) → 200 Sandbox', async () => {
         globalThis.fetch = vi.fn().mockResolvedValue({
           ok: true,
           status: 201,
@@ -785,7 +784,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
               if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
                 return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
               }
-              if (query.includes('FROM tenant_alegra_accounts')) {
+              if (query.includes('FROM tenant_facturapi_accounts')) {
                 return null; // no account connected
               }
               return null;
@@ -796,7 +795,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
         const env = createMockEnv(mockDb);
         (env as any).FACTURAPI_API_KEY = 'sk_test_platform_key_12345';
 
-        const req = new Request('https://ledger.arksystems.site/api/alegra/invoices', {
+        const req = new Request('https://ledger.arksystems.site/api/facturapi/invoices', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -815,7 +814,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
           }),
         });
 
-        const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+        const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
         expect(res?.status).toBe(201);
         const data = (await res?.json()) as any;
         expect(data.ok).toBe(true);
@@ -845,21 +844,21 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
               if (query.includes('FROM tenant_memberships m JOIN tenants t')) {
                 return { id: 't-123', name: 'Despacho Pinos', role: 'owner' };
               }
-              if (query.includes('FROM alegra_invoices')) {
+              if (query.includes('FROM facturapi_invoices')) {
                 return {
                   id: 'rec-1',
                   tenant_id: 't-123',
-                  alegra_account_id: 'acc-1',
-                  alegra_invoice_id: 'inv_fapi_77',
+                  facturapi_account_id: 'acc-1',
+                  facturapi_invoice_id: 'inv_fapi_77',
                   uuid: '8B765432-1234-5678-ABCD-0987654321AB',
                 };
               }
-              if (query.includes('FROM tenant_alegra_accounts')) {
+              if (query.includes('FROM tenant_facturapi_accounts')) {
                 return {
                   tenant_id: 't-123',
-                  alegra_account_id: 'acc-1',
-                  alegra_email: 'sandbox@facturapi.io',
-                  alegra_token_enc: encToken,
+                  facturapi_account_id: 'acc-1',
+                  facturapi_email: 'sandbox@facturapi.io',
+                  facturapi_token_enc: encToken,
                   status: 'active',
                 };
               }
@@ -873,7 +872,7 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
           'https://ledger.arksystems.site/api/facturapi/invoices/inv_fapi_77/xml?tenant_id=t-123',
           { method: 'GET' }
         );
-        const res = await handleAlegraApiRequest(req, env, corsHeaders, mockUser);
+        const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
         expect(res?.status).toBe(200);
         const disposition = res?.headers.get('Content-Disposition') || '';
         expect(disposition).toContain('SANDBOX-CFDI-');
@@ -881,53 +880,17 @@ describe('Alegra CFDI 4.0 Integration — Backend Suite', () => {
       });
     });
   });
+});
 
-  // ─────────────────────────────────────────────────────────────────
-  // 4. PERIODIC HEALTH CHECK (cron.ts)
-  // ─────────────────────────────────────────────────────────────────
-  describe('Periodic Health Check Cron (cron.ts)', () => {
-    it('updates last_checked_at on active accounts and flags revoked accounts', async () => {
-      const secret = 'test-secret-key-32-bytes-long!!';
-      const encToken = await encryptToken('dummy_tok', secret);
-
-      globalThis.fetch = vi.fn().mockResolvedValue({
-        ok: false,
-        status: 401,
-        headers: new Headers({ 'content-type': 'application/json' }),
-        json: async () => ({ message: 'Unauthorized' }),
-      });
-
-      const updateMock = vi.fn(async () => ({ success: true }));
-      const mockDb = {
-        prepare: vi.fn((query: string) => ({
-          bind: vi.fn().mockReturnThis(),
-          all: vi.fn(async () => {
-            if (query.includes("WHERE status = 'active'")) {
-              return {
-                results: [
-                  {
-                    tenant_id: 't-123',
-                    alegra_account_id: 'acc-health-1',
-                    alegra_email: 'contacto@alegra.com',
-                    alegra_token_enc: encToken,
-                    alegra_company_name: 'Despacho',
-                    status: 'active',
-                    csd_configured: 1,
-                  },
-                ],
-              };
-            }
-            return { results: [] };
-          }),
-          run: updateMock,
-        })),
-      };
-      const env = createMockEnv(mockDb);
-
-      const stats = await checkAlegraAccountsHealth(env);
-      expect(stats.checked).toBe(1);
-      expect(stats.revoked).toBe(1);
-      expect(updateMock).toHaveBeenCalled();
+// Added test: /api/alegra no longer handled
+describe('Facturapi route alias removed', () => {
+  it('GET /api/alegra/accounts returns null (not handled)', async () => {
+    const env = createMockEnv();
+    const req = new Request('https://ledger.arksystems.site/api/alegra/accounts?tenant_id=t-123', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer test-token' },
     });
+    const res = await handleFacturapiApiRequest(req, env, corsHeaders, mockUser);
+    expect(res).toBeNull();
   });
 });

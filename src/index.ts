@@ -20,7 +20,7 @@ import { handleCanacoDelegacionesApi } from './server/canacoDelegacionesApi';
 import { handleCanacoArkangelSyncApi } from './server/canacoArkangelSync';
 import { handleCanacoCommsApiRequest } from './server/canacoCommsApi';
 import { handleInvitationsApiRequest } from './server/invitationsApi';
-import { handleAlegraApiRequest } from './server/alegra/alegraApi';
+import { handleFacturapiApiRequest } from './server/facturapi/facturapiApi';
 import { generateLlmsTxt, generateLlmsFullTxt, generateRobotsTxt } from './server/llmsTxt';
 import { botApp } from './server/bots/botIngestionApi';
 import { handleBillingApiRequest } from './server/billing/billingWebhook';
@@ -73,8 +73,7 @@ export interface Env {
   RESEND_API_KEY?: string;
   AUTH_EMAIL_FROM?: string;
 
-  // Encriptación y API Key Facturapi / Alegra (AES-GCM, CFDI 4.0)
-  ALEGRA_ENCRYPTION_KEY?: string;
+  // Encriptación y API Key Facturapi (AES-GCM, CFDI 4.0)
   FACTURAPI_ENCRYPTION_KEY?: string;
   FACTURAPI_API_KEY?: string;
 
@@ -495,11 +494,16 @@ async function handleApiRequest(
   }
 
   // ─────────────────────────────────────────────────────────────────
-  // ALEGRA CFDI 4.0 (Timbrado, Cuentas, Historial)
+  // Facturapi CFDI 4.0 (Timbrado, Cuentas, Historial)
   // ─────────────────────────────────────────────────────────────────
-  const alegraResponse = await handleAlegraApiRequest(request, env, corsHeaders, authPrincipal);
-  if (alegraResponse) {
-    return finalizeApiResponse(alegraResponse);
+  const facturapiResponse = await handleFacturapiApiRequest(
+    request,
+    env,
+    corsHeaders,
+    authPrincipal
+  );
+  if (facturapiResponse) {
+    return finalizeApiResponse(facturapiResponse);
   }
 
   // Endpoints de API

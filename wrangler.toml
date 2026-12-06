@@ -127,7 +127,7 @@ migrations_dir = "migrations"
 binding = "AI"
 
 # ─────────────────────────────────────────────────────────────────────
-# CRON TRIGGERS (Alegra health check and hourly CANACO intent expiry sweep)
+# CRON TRIGGERS (Facturapi health check and hourly CANACO intent expiry sweep)
 # ─────────────────────────────────────────────────────────────────────
 [triggers]
 crons = ["0 * * * *"]

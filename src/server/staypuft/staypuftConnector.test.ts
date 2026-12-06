@@ -1199,7 +1199,7 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
   // ==========================================================================
   describe('Approval Gate on external / irreversible actions', () => {
     const gatedEndpoints = [
-      { method: 'POST', path: '/api/alegra/invoices', expectedAction: 'cfdi_timbrado' },
+      { method: 'POST', path: '/api/facturapi/invoices', expectedAction: 'cfdi_timbrado' },
       { method: 'POST', path: '/api/expedientes', expectedAction: 'expediente_sealing' },
       {
         method: 'POST',

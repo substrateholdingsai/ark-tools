@@ -1,0 +1,18 @@
+ALTER TABLE tenant_alegra_accounts RENAME TO tenant_facturapi_accounts;
+ALTER TABLE tenant_facturapi_accounts RENAME COLUMN alegra_account_id TO facturapi_account_id;
+ALTER TABLE tenant_facturapi_accounts RENAME COLUMN alegra_email TO facturapi_email;
+ALTER TABLE tenant_facturapi_accounts RENAME COLUMN alegra_token_enc TO facturapi_token_enc;
+ALTER TABLE tenant_facturapi_accounts RENAME COLUMN alegra_company_name TO facturapi_company_name;
+ALTER TABLE tenant_facturapi_accounts RENAME COLUMN alegra_company_id TO facturapi_company_id;
+ALTER TABLE tenant_facturapi_accounts RENAME COLUMN alegra_rfc TO facturapi_rfc;
+ALTER TABLE alegra_invoices RENAME TO facturapi_invoices;
+ALTER TABLE facturapi_invoices RENAME COLUMN alegra_account_id TO facturapi_account_id;
+ALTER TABLE facturapi_invoices RENAME COLUMN alegra_invoice_id TO facturapi_invoice_id;
+DROP INDEX IF EXISTS idx_tenant_alegra_status;
+DROP INDEX IF EXISTS idx_tenant_alegra_default;
+DROP INDEX IF EXISTS idx_alegra_invoices_tenant;
+DROP INDEX IF EXISTS idx_alegra_invoices_uuid;
+CREATE INDEX IF NOT EXISTS idx_tenant_facturapi_status ON tenant_facturapi_accounts(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_tenant_facturapi_default ON tenant_facturapi_accounts(tenant_id, is_default);
+CREATE INDEX IF NOT EXISTS idx_facturapi_invoices_tenant ON facturapi_invoices(tenant_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_facturapi_invoices_uuid ON facturapi_invoices(uuid);

@@ -1,5 +1,5 @@
 /**
- * ARK LEDGER — Encriptación y Desencriptación Segura de Credenciales Alegra
+ * ARK LEDGER — Encriptación y Desencriptación Segura de Credenciales Facturapi
  *
  * Utiliza WebCrypto con AES-GCM (256 bits).
  * Las credenciales nunca se guardan en texto plano en D1 ni se exponen al frontend.
@@ -7,7 +7,7 @@
 
 import type { Env } from '../../index';
 
-const FALLBACK_KEY_SEED = 'ark-tools-alegra-default-encryption-seed-2026';
+const FALLBACK_KEY_SEED = 'ark-tools-facturapi-default-encryption-seed-2026';
 
 /**
  * Deriva una CryptoKey de 256 bits a partir de un string secreto mediante SHA-256
@@ -41,21 +41,19 @@ function fromHex(hex: string): Uint8Array {
 /**
  * Obtiene la llave de encriptación configurada en el entorno o usa fallback en dev
  */
-export function getAlegraEncryptionSecret(env: Env): string {
-  const configured = env.FACTURAPI_ENCRYPTION_KEY?.trim() || env.ALEGRA_ENCRYPTION_KEY?.trim();
+export function getFacturapiEncryptionSecret(env: Env): string {
+  const configured = env.FACTURAPI_ENCRYPTION_KEY?.trim();
   if (configured && configured.length > 0) {
     return configured;
   }
   if (env.ENVIRONMENT === 'production') {
-    throw new Error(
-      'FACTURAPI_ENCRYPTION_KEY o ALEGRA_ENCRYPTION_KEY es obligatoria en producción.'
-    );
+    throw new Error('FACTURAPI_ENCRYPTION_KEY es obligatoria en producción.');
   }
   return FALLBACK_KEY_SEED;
 }
 
 /**
- * Encripta un token de Alegra usando AES-GCM 256-bit
+ * Encripta un token de Facturapi usando AES-GCM 256-bit
  * Retorna formato: `${iv_hex}:${ciphertext_hex}`
  */
 export async function encryptToken(token: string, secretKey: string): Promise<string> {

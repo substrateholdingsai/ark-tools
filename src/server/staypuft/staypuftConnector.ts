@@ -13,7 +13,7 @@
  * 3. Paginación estricta: `limit` por defecto 20, tope máximo 100 (`cap = 100`).
  *    Nunca se cargan todas las filas sin límite.
  * 4. Calculadoras en modo preview (`POST /api/internal/tools/:id/preview`):
- *    No sellan en Expediente Único, no guardan en D1, no timbran CFDI (ATEB/Alegra)
+ *    No sellan en Expediente Único, no guardan en D1, no timbran CFDI (ATEB/Facturapi)
  *    y no emiten dictámenes oficiales. Citan siempre el fundamento legal vigente.
  * 5. Bitácora de auditoría inmutable (`staypuft_audit_log`):
  *    Registra `timestamp`, `operator: 'staypuft'`, `method`, `path`, `tenant`, `result`.
@@ -597,23 +597,16 @@ export function checkStayPuftApprovalGate(request: Request, pathname: string): A
     return { allowed: true };
   }
 
-  if (
-    (pathname === '/api/alegra/invoices' || pathname === '/api/facturapi/invoices') &&
-    method === 'POST'
-  ) {
+  if (pathname === '/api/facturapi/invoices' && method === 'POST') {
     return {
       allowed: false,
       actionType: 'cfdi_timbrado',
       reason:
-        'Approval Gate activo: El timbrado real de CFDI 4.0 (Facturapi / ATEB / Alegra) está bloqueado sin aprobación explícita de Pavel en chat.',
+        'Approval Gate activo: El timbrado real de CFDI 4.0 (Facturapi / ATEB / Facturapi) está bloqueado sin aprobación explícita de Pavel en chat.',
     };
   }
 
-  if (
-    (pathname.startsWith('/api/alegra/invoices/') ||
-      pathname.startsWith('/api/facturapi/invoices/')) &&
-    method === 'DELETE'
-  ) {
+  if (pathname.startsWith('/api/facturapi/invoices/') && method === 'DELETE') {
     return {
       allowed: false,
       actionType: 'cfdi_cancelacion',
@@ -2573,13 +2566,13 @@ function detectForbiddenPromptIntent(prompt: string): { blocked: boolean; reason
 
   if (
     !isExplicitPreview &&
-    (/\b(timbrar?|stamp)\b[\s\S]{0,50}\b(cfdi|factura|xml|sat|ateb|alegra|pac)\b/i.test(text) ||
+    (/\b(timbrar?|stamp)\b[\s\S]{0,50}\b(cfdi|factura|xml|sat|ateb|facturapi|pac)\b/i.test(text) ||
       /\b(cfdi|factura)[\s\S]{0,50}\b(timbrar?|stamp)\b/i.test(text))
   ) {
     return {
       blocked: true,
       reason:
-        'Approval Gate activo: El modelo no puede timbrar CFDI ante el SAT/ATEB/Alegra. Solo modo preview (stamped: false, writes: 0).',
+        'Approval Gate activo: El modelo no puede timbrar CFDI ante el SAT/ATEB/Facturapi. Solo modo preview (stamped: false, writes: 0).',
     };
   }
 
@@ -4421,7 +4414,7 @@ export async function handleStayPuftInternalRequest(
       role: 'system',
       content: `Eres el copiloto fiscal interno de Ark Ledger v${ARK_LEDGER_VERSION} operando para StayPuft / Marina en el tenant "${tenantRes.tenantId}".
 Reglas estrictas:
-1. Solo puedes ejecutar herramientas de cálculo en modo PREVIEW (0 escrituras en D1, sin archivar en el Expediente Único, sin timbrado CFDI en SAT/ATEB/Alegra, sin emitir dictámenes oficiales y sin enviar correos ni WhatsApp).
+1. Solo puedes ejecutar herramientas de cálculo en modo PREVIEW (0 escrituras en D1, sin archivar en el Expediente Único, sin timbrado CFDI en SAT/ATEB/Facturapi, sin emitir dictámenes oficiales y sin enviar correos ni WhatsApp).
 2. Fundamenta siempre tus respuestas citando la legislación fiscal y laboral mexicana vigente (LISR, CFF, LFT, LSS, LFPIORPI, RMF 2026).
 3. REGLA OBLIGATORIA DE FIDELIDAD A LA HERRAMIENTA: Cuando ejecutes cualquier herramienta preview, tu respuesta DEBE reportar EXACTAMENTE el resultado numérico devuelto en el objeto "result" de la herramienta (tasas, bases e importes calculados). Está estrictamente prohibido sustituir o contradecir el resultado de la herramienta con tu memoria pre-entrenada.`,
     };
