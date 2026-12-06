@@ -27,11 +27,15 @@ export function parseBalanzaFilas(filas: BalanzaFilaCSV[]): ParserResult {
 
     let tipo: CuentaBalance['tipo'] = 'otro';
     const rubro = String(f.rubro ?? f.tipo ?? '').toLowerCase();
-    if (rubro.includes('activo') && rubro.includes('corr')) tipo = 'activo_corriente';
-    else if (rubro.includes('activo') && rubro.includes('no')) tipo = 'activo_no_corriente';
-    else if (rubro.includes('pasivo') && rubro.includes('corr')) tipo = 'pasivo_corriente';
-    else if (rubro.includes('pasivo') && rubro.includes('no')) tipo = 'pasivo_no_corriente';
-    else if (rubro.includes('patrim') || rubro.includes('capital')) tipo = 'patrimonio';
+    if (/\bno\s+(corr|circ)/.test(rubro) || rubro.includes('largo plazo')) {
+      if (rubro.includes('activo')) tipo = 'activo_no_corriente';
+      else if (rubro.includes('pasivo')) tipo = 'pasivo_no_corriente';
+    } else if (rubro.includes('corr') || rubro.includes('circ')) {
+      if (rubro.includes('activo')) tipo = 'activo_corriente';
+      else if (rubro.includes('pasivo')) tipo = 'pasivo_corriente';
+    } else if (rubro.includes('patrim') || rubro.includes('capital')) {
+      tipo = 'patrimonio';
+    }
 
     cuentas.push({
       id: genId(codigo, idx),
