@@ -23,19 +23,19 @@ describe('MapaActivos cifras visibles', () => {
 
     // Filtro de marco
     const selects = screen.getAllByRole('combobox');
-    fireEvent.change(selects[0], { target: { value: 'Ley Fintech' } });
+    fireEvent.change(selects[0]!, { target: { value: 'Ley Fintech' } });
     expect(screen.getByText('6 de 12 conductas')).toBeInTheDocument();
 
     // Restablecer marco
-    fireEvent.change(selects[0], { target: { value: 'TODOS' } });
+    fireEvent.change(selects[0]!, { target: { value: 'TODOS' } });
     expect(screen.getByText('12 de 12 conductas')).toBeInTheDocument();
 
     // Filtro de gravedad
-    fireEvent.change(selects[1], { target: { value: 'CRITICA' } });
+    fireEvent.change(selects[1]!, { target: { value: 'CRITICA' } });
     expect(screen.getByText('4 de 12 conductas')).toBeInTheDocument();
 
     // Restablecer gravedad
-    fireEvent.change(selects[1], { target: { value: 'TODAS' } });
+    fireEvent.change(selects[1]!, { target: { value: 'TODAS' } });
 
     // Expandir una conducta
     const tituloConducta = screen.getByText(

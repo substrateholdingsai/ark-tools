@@ -399,7 +399,7 @@ export default function MapaActivos({ onBack }: MapaActivosProps) {
             ⚠ No ignorables
           </button>
 
-          <Button variant="primary" onClick={limpiarFiltros}>
+          <Button variant="secondary" onClick={limpiarFiltros}>
             Limpiar
           </Button>
         </div>

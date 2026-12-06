@@ -102,7 +102,7 @@ export function CalculadoraBalance({ onBack }: Props) {
             >
               <FileDown size={14} /> CSV con BOM UTF-8
             </button>
-            <button className="inline-flex items-center gap-2 rounded-full bg-ds-primary px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-ds-primary-hover">
+            <button className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 font-sans text-xs font-bold text-ink transition-colors hover:bg-ds-canvas">
               <FileText size={14} /> Mensaje Ejecutivo WhatsApp
             </button>
           </div>
