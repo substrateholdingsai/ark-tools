@@ -13,22 +13,22 @@
 
 ## 1. Resumen Ejecutivo de Avance (estado actual)
 
-| Métrica                        | Estado                                                                                                                                                                                                                                                                                                      |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Herramientas integradas**    | **23 de 23** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas` y `repse`)                                                                                                                                                                |
-| **Catálogo fiscal (DOF 2026)** | **22 entradas registradas** (16 valores base + 6 tasas ISN Yucatán); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **22/22**, 0 proyecciones                                                           |
-| **ISN Yucatán**                | **Versionado 2025/2026** (Art. 21–27 LGHY, Decreto 138/2025 y Decreto 147/2025): 2025 = **3.0%**, 2026 general = **3.75%**, 2026 micro/pequeña (1–50 emp.) = **3.0% neto** (−0.75% estímulo), gobierno estatal = **4.75% bruto** (estímulo no confirmado). Cédula Oficial AAFY exportable en CSV UTF-8 BOM  |
-| **Ventanilla Tripartita**      | **CANACO — AAFY — SAT — IMSS**: Registro simultáneo (NRP IMSS 11 chars + REC Estatal AAFY), sincronización en D1 y distintivo `Tripartito AAFY-IMSS` en Padrón de Socios                                                                                                                                    |
-| **Migraciones D1**             | **0001 → 0016 aplicadas; 0017 y 0018 pendientes de aprobación** (`ark_tools_db`)                                                                                                                                                                                                                            |
-| **Timbrado CFDI 4.0**          | **Facturapi v2** (Sandbox SAT `EKU9003173C9` + Producción). Rutas `/api/facturapi/*` y alias `/api/alegra/*`. **Estado: `preview_only`** — timbrado en vivo deshabilitado hasta que el distribuidor ATEB/Facturapi firme precios por escrito. `ok: true` = pre-validación fiscal funciona, NO timbrado live |
-| **Approval Gate (StayPuft)**   | Bloquea POST timbrado y DELETE cancelación en `/api/facturapi/invoices` y `/api/alegra/invoices` sin aprobación explícita de Pavel                                                                                                                                                                          |
-| **Workers AI / StayPuft**      | Conector v3.1, telemetría de neuronas/tokens, `/api/internal/ai/ask`, `/api/internal/metrics`                                                                                                                                                                                                               |
-| **Typecheck (TypeScript)**     | **0 errores** en modo estricto (`pnpm typecheck` → `tsc --noEmit`) — verificado                                                                                                                                                                                                                             |
-| **Linting (ESLint)**           | **0 errores, 0 advertencias** (`pnpm lint --max-warnings 0`) — verificado                                                                                                                                                                                                                                   |
-| **Formato (Prettier)**         | **100% uniforme** (`pnpm format:check` pasa) — verificado                                                                                                                                                                                                                                                   |
-| **Pruebas (Vitest)**           | **110 suites pasadas / 984 pruebas pasadas (100% de éxito en vitest run)** — verificado en puerta completa                                                                                                                                                                                                  |
-| **Compliance Multi-Tenant**    | **Marco LFPDPPP (DRAFT pendiente de revisión legal):** 3 docs en `docs/compliance/`, fuente parametrizada `src/data/compliance-legal.ts`, `LegalComplianceModal.tsx` conectado a `Footer.tsx` y `CanacoLandingPage.tsx`                                                                                     |
-| **GEO Engine**                 | `/llms.txt`, `/llms-full.txt`, `/robots.txt` generados dinámicamente desde el catálogo canónico (23 herramientas)                                                                                                                                                                                           |
+| Métrica                        | Estado                                                                                                                                                                                                                                                                                                     |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Herramientas integradas**    | **23 de 23** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas` y `repse`)                                                                                                                                                               |
+| **Catálogo fiscal (DOF 2026)** | **22 entradas registradas** (16 valores base + 6 tasas ISN Yucatán); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **22/22**, 0 proyecciones                                                          |
+| **ISN Yucatán**                | **Versionado 2025/2026** (Art. 21–27 LGHY, Decreto 138/2025 y Decreto 147/2025): 2025 = **3.0%**, 2026 general = **3.75%**, 2026 micro/pequeña (1–50 emp.) = **3.0% neto** (−0.75% estímulo), gobierno estatal = **4.75% bruto** (estímulo no confirmado). Cédula Oficial AAFY exportable en CSV UTF-8 BOM |
+| **Ventanilla Tripartita**      | **CANACO — AAFY — SAT — IMSS**: Registro simultáneo (NRP IMSS 11 chars + REC Estatal AAFY), sincronización en D1 y distintivo `Tripartito AAFY-IMSS` en Padrón de Socios                                                                                                                                   |
+| **Migraciones D1**             | **0001 → 0016 aplicadas; 0017 y 0018 pendientes de aprobación** (`ark_tools_db`)                                                                                                                                                                                                                           |
+| **Timbrado CFDI 4.0**          | **Facturapi v2** (Sandbox SAT `EKU9003173C9` + Producción). Rutas `/api/facturapi/*`. **Estado: `preview_only`** — timbrado en vivo deshabilitado hasta que el distribuidor ATEB/Facturapi firme precios por escrito. `ok: true` = pre-validación fiscal funciona, NO timbrado live                        |
+| **Approval Gate (StayPuft)**   | Bloquea POST timbrado y DELETE cancelación en `/api/facturapi/invoices` sin aprobación explícita de Pavel                                                                                                                                                                                                  |
+| **Workers AI / StayPuft**      | Conector v3.1, telemetría de neuronas/tokens, `/api/internal/ai/ask`, `/api/internal/metrics`                                                                                                                                                                                                              |
+| **Typecheck (TypeScript)**     | **0 errores** en modo estricto (`pnpm typecheck` → `tsc --noEmit`) — verificado                                                                                                                                                                                                                            |
+| **Linting (ESLint)**           | **0 errores, 0 advertencias** (`pnpm lint --max-warnings 0`) — verificado                                                                                                                                                                                                                                  |
+| **Formato (Prettier)**         | **100% uniforme** (`pnpm format:check` pasa) — verificado                                                                                                                                                                                                                                                  |
+| **Pruebas (Vitest)**           | **110 suites pasadas / 984 pruebas pasadas (100% de éxito en vitest run)** — verificado en puerta completa                                                                                                                                                                                                 |
+| **Compliance Multi-Tenant**    | **Marco LFPDPPP (DRAFT pendiente de revisión legal):** 3 docs en `docs/compliance/`, fuente parametrizada `src/data/compliance-legal.ts`, `LegalComplianceModal.tsx` conectado a `Footer.tsx` y `CanacoLandingPage.tsx`                                                                                    |
+| **GEO Engine**                 | `/llms.txt`, `/llms-full.txt`, `/robots.txt` generados dinámicamente desde el catálogo canónico (23 herramientas)                                                                                                                                                                                          |
 
 ---
 
@@ -151,7 +151,7 @@ ark-tools/
 │   │   ├── useTenant.ts             ✅ Contexto del tenant activo
 │   │   ├── numeroALetras.ts         ✅ Importes a letras (Art. 28 CFF)
 │   │   ├── parseBoolean.ts          ✅ Parser booleano tipado (env flags)
-│   │   ├── apiClient.ts             ✅ Cliente tipado: sesión, D1, Auth, Teams, Alegra/Facturapi, cancelInvoice
+│   │   ├── apiClient.ts             ✅ Cliente tipado: sesión, D1, Auth, Teams, facturapi/facturapi, cancelInvoice
 │   │   ├── bovedaOffline.ts         ✅ Exportación .zip (JSZip), papel de trabajo, visor offline, manifest.sha256
 │   │   ├── lazyWithRetry.ts         ✅ Lazy load con reintento para herramientas
 │   │   └── whatsappStudio.ts        ✅ Plantillas WhatsApp por especialidad, deep links wa.me
@@ -246,9 +246,9 @@ ark-tools/
 │       ├── mapa-activos/            ✅ Mapa de Regulación de Activos Virtuales
 │       └── timbrado/                ✅ Timbrado CFDI 4.0 vía Facturapi v2 (preview_only)
 │           ├── TimbradoFacturas.tsx ✅ Pantalla principal, emisión, historial, cancelación SAT
-│           ├── useAlegra.ts         ✅ Hook multi-empresa, estado CSD, cancelInvoice
+│           ├── useFacturapi.ts         ✅ Hook multi-empresa, estado CSD, cancelInvoice
 │           └── components/
-│               └── AlegraConnectModal.tsx ✅ Conexión Secret Key sk_test_/sk_live_, badge Sandbox/Producción
+│               └── FacturapiConnectModal.tsx ✅ Conexión Secret Key sk_test_/sk_live_, badge Sandbox/Producción
 │
 │   Nota: `caja-codi` (#13) completa las 23 herramientas mediante enlace externo a
 │   `caja.arksystems.site` desde `src/App.tsx`; no ocupa un directorio en `src/tools/`.
@@ -273,11 +273,10 @@ ark-tools/
 │       │   ├── mcpCatalogGuard.ts    ✅ Guard de catálogo MCP
 │       │   ├── mcpErrors.ts         ✅ Errores tipados MCP
 │       │   └── llmsTxt.ts           ✅ GEO Engine: /llms.txt, /llms-full.txt, /robots.txt
-│       ├── alegra/                  ✅ Facturapi v2 (CFDI 4.0) — reemplaza Alegra/Quadrum como PAC live
-│       │   ├── alegraClient.ts      ✅ FacturapiClient, toFacturapiInvoicePayload, auth Bearer <sk>
-│       │   ├── alegraApi.ts         ✅ Endpoints /api/(alegra|facturapi)/{accounts,invoices,pdf,xml} + cancel
-│       │   ├── credentials.ts       ✅ Cifrado AES-GCM 256-bit de tokens (WebCrypto)
-│       │   └── cron.ts              ✅ Health check cada 6h con alertas Resend
+│       ├── facturapi/                ✅ Facturapi v2 (CFDI 4.0)
+│       │   ├── facturapiClient.ts    ✅ FacturapiClient, toFacturapiInvoicePayload, auth Bearer <sk>
+│       │   ├── facturapiApi.ts       ✅ Endpoints /api/facturapi/{accounts,invoices,pdf,xml} + cancel
+│       │   └── credentials.ts        ✅ Cifrado AES-GCM 256-bit de tokens (WebCrypto)
 │       ├── billing/                 ✅ Paywalls Pro, webhook de facturación, quota indicator
 │       ├── bots/                    ✅ Ingesta de bots externos (Grok/Hermes)
 │       ├── canacoArkangelSync.ts    ✅ Pipeline Worker-to-Worker / REST con Arkangel (E.164, webhook pago)
@@ -337,30 +336,30 @@ Fuente única: `src/data/catalogo-herramientas.ts`. `TOTAL_HERRAMIENTAS = CATALO
 
 ## 4. Timbrado CFDI 4.0 — Facturapi v2 (Estado: preview_only)
 
-### Backend (`src/server/alegra/`)
+### Backend (`src/server/facturapi/`)
 
-- **Proveedor:** Facturapi v2 (`https://www.facturapi.io/v2`), reemplaza a Alegra / PAC Quadrum como PAC live.
-- **Cliente:** `FacturapiClient` en `alegraClient.ts`; autenticación `Authorization: Bearer <secret_key>`.
+- **Proveedor:** Facturapi v2 (`https://www.facturapi.io/v2`).
+- **Cliente:** `FacturapiClient` en `facturapiClient.ts`; autenticación `Authorization: Bearer <secret_key>`.
 - **Detección de entorno:** `sk_test_...` = Sandbox SAT (CSD de prueba `EKU9003173C9`, ESCUELA KEMPER URGATE, `csd_configured = true` automático cuando la organización no tiene CSD); `sk_live_...` valida CSD real del emisor en `GET /v2/organizations/me`.
 - **Transformador:** `toFacturapiInvoicePayload` — payload de Ledger → esquema Facturapi (customer, `items[].product`, `use`, `payment_form`, `payment_method`, `type: 'I'`; si `payment_method === 'PPD'` entonces `payment_form = '99'`).
-- **Rutas (ambas responden, cero rompimiento con frontend legacy):**
-  - `POST /api/(alegra|facturapi)/accounts` — solo Secret Key requerida; email/label opcionales, auto-completado desde `/v2/organizations/me`.
-  - `POST /api/(alegra|facturapi)/invoices` — timbra CFDI 4.0 en vivo, guarda `uuid`, `folio`, `pdf_url`, `xml_url` en D1 (`alegra_invoices`), fallback a `env.FACTURAPI_API_KEY` (clave Sandbox global).
-  - `GET /api/(alegra|facturapi)/invoices/:id/pdf` y `/xml` — proxy seguro, **no expone el token Bearer al navegador**.
-  - `DELETE /api/(alegra|facturapi)/invoices/:id?motive=02` — cancela CFDI ante el SAT, motivos `01`–`04`, actualiza `status` a `void` en D1.
-- **Approval Gate:** `checkStayPuftApprovalGate` (en `src/server/staypuft/staypuftConnector.ts`) protege POST timbrado y DELETE cancelación en ambas rutas (`/api/facturapi/invoices` y `/api/alegra/invoices`).
-- **Compatibilidad:** Los nombres de tabla D1 `tenant_alegra_accounts` y `alegra_invoices` se mantienen por compatibilidad; el `provider` se reporta como `'facturapi'`.
+- **Rutas:**
+  - `POST /api/facturapi/accounts` — solo Secret Key requerida; email/label opcionales, auto-completado desde `/v2/organizations/me`.
+  - `POST /api/facturapi/invoices` — timbra CFDI 4.0 en vivo, guarda `uuid`, `folio`, `pdf_url`, `xml_url` en D1 (`facturapi_invoices`), fallback a `env.FACTURAPI_API_KEY` (clave Sandbox global).
+  - `GET /api/facturapi/invoices/:id/pdf` y `/xml` — proxy seguro, **no expone el token Bearer al navegador**.
+  - `DELETE /api/facturapi/invoices/:id?motive=02` — cancela CFDI ante el SAT, motivos `01`–`04`, actualiza `status` a `void` en D1.
+- **Approval Gate:** `checkStayPuftApprovalGate` (en `src/server/staypuft/staypuftConnector.ts`) protege POST timbrado y DELETE cancelación en `/api/facturapi/invoices`.
+- **Compatibilidad:** Las tablas D1 son `tenant_facturapi_accounts` y `facturapi_invoices`; el `provider` se reporta como `'facturapi'`.
 
 ### Frontend (`src/tools/timbrado/`)
 
-- **`AlegraConnectModal.tsx`:** pide solo Secret Key; badge dinámico "Sandbox SAT" / "CSD Activo"; email opcional (autocompletado).
+- **`FacturapiConnectModal.tsx`:** pide solo Secret Key; badge dinámico "Sandbox SAT" / "CSD Activo"; email opcional (autocompletado).
 - **`TimbradoFacturas.tsx`:** header muestra "Sandbox SAT (EKU9003173C9)" o "CSD Activo"; descarga PDF/XML vía `resolveDownloadUrl` con `tenant_id`; botón "Cancelar CFDI" en Historial con selector de motivo 01–04; badge "Cancelada SAT (void)".
-- **`apiClient.ts` / `useAlegra.ts`:** agregados `cancelInvoice`, `alegra_email` opcional.
+- **`apiClient.ts` / `useFacturapi.ts`:** agregados `cancelInvoice`, `facturapi_email` opcional.
 
 ### Catálogo e IA
 
 - `catalogo-herramientas.ts`: título/descripción de `timbrado` actualizado a **Facturapi PAC** (alimenta `/llms.txt` y el prompt de Noah).
-- **Se eliminaron/marcaron como reemplazadas** todas las referencias user-facing a "PAC Quadrum / Alegra" y "ATEB en modo preview" en `Footer.tsx`, `LandingPage.tsx`, `App.tsx`, `TimbradoFacturas.tsx` y `docs/instructivos/timbrado.md`. Alegra queda solo como alias de ruta `/api/alegra/*` y nombres de tabla D1 por compatibilidad. Esto se declara explícitamente arriba.
+- **Se eliminaron/marcaron como reemplazadas** todas las referencias user-facing a PAC y "ATEB en modo preview" en `Footer.tsx`, `LandingPage.tsx`, `App.tsx`, `TimbradoFacturas.tsx` y `docs/instructivos/timbrado.md`. Esto se declara explícitamente arriba.
 
 ### ⚠️ Aviso crítico para el walkthrough CANACO (lun 2026-11-16 10:00)
 

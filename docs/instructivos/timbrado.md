@@ -13,10 +13,10 @@ Herramienta de cobros que permite emitir y pre-validar comprobantes CFDI 4.0 med
 5. Elegir método/forma de pago y observaciones.
 6. Emitir y timbrar (Sandbox / preview). Salida: UUID (folio fiscal), XML sellado y PDF; historial de facturas emitidas.
 
-Estado gestionado por el hook `useAlegra` (nombre técnico interno por compatibilidad retroactiva con rutas `/api/alegra/*` y tablas D1; tipos en `@/lib/apiClient`).
+Estado gestionado por el hook `useFacturapi` (tipos en `@/lib/apiClient`).
 
 ## ¿Para qué sirve?
 
 Preparar y pre-validar facturas de honorarios contables/asesoría/cobranzas conforme al Anexo 20 CFDI 4.0, gestionar múltiples razones sociales en Sandbox SAT y descargar comprobantes XML/PDF.
 
-Archivos clave: `TimbradoFacturas.tsx`, `useAlegra.ts` (alias interno), `components/AlegraConnectModal.tsx` (modal Facturapi). Tests: `TimbradoFacturas.test.tsx`.
+Archivos clave: `TimbradoFacturas.tsx`, `useFacturapi.ts` (alias interno), `components/FacturapiConnectModal.tsx` (modal Facturapi). Tests: `TimbradoFacturas.test.tsx`.

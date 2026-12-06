@@ -28,7 +28,7 @@ Al acceder, registrarse o utilizar cualquiera de las herramientas de cálculo, a
 - El proveedor de timbrado integrado en la plataforma es exclusivamente **Facturapi v2** (`https://www.facturapi.io/v2`).
 - Actualmente, el módulo de Timbrado en producción opera en modo **`preview_only` / Sandbox SAT** (utilizando llaves `sk_test_` y el CSD de prueba `EKU9003173C9` para demostraciones y validaciones previas).
 - El **timbrado fiscal en producción (CFDI reales ante el SAT) está deshabilitado** hasta que se formalicen por escrito los acuerdos comerciales de distribución correspondientes.
-- Cualquier referencia interna heredada en rutas API (`/api/alegra/*`) o nombres técnicos de tablas en base de datos se mantiene únicamente por compatibilidad retroactiva de infraestructura y no representa un servicio activo de terceros.
+- Cualquier referencia interna heredada en rutas API (`/api/facturapi/*`) o nombres técnicos de tablas en base de datos se mantiene únicamente por compatibilidad retroactiva de infraestructura y no representa un servicio activo de terceros.
 
 ---
 

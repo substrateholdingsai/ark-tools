@@ -6,7 +6,7 @@ Este documento detalla la arquitectura y el procedimiento operativo para conmuta
 
 ## 1. Arquitectura del Servicio Unificado de Email
 
-Toda la emisión de correos transaccionales (autenticación, confirmación de cuentas, recuperación de contraseñas, invitaciones a despachos, alertas de salud de PAC/Alegra, propuestas comerciales y notificaciones CANACO) se centraliza en el módulo:
+Toda la emisión de correos transaccionales (autenticación, confirmación de cuentas, recuperación de contraseñas, invitaciones a despachos, alertas de salud de PAC/Facturapi, propuestas comerciales y notificaciones CANACO) se centraliza en el módulo:
 
 ```
 src/server/email/emailService.ts

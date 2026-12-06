@@ -6,6 +6,16 @@
 
 ---
 
+## Sprint 40 (Diciembre 2026) — Facturapi como único PAC (refactor/facturapi-sin-alegra)
+
+**Objetivo:** Eliminar toda referencia a Alegra del código y documentos; Facturapi es el único PAC.
+
+- Renombrado `src/server/alegra/` → `src/server/facturapi/`; eliminado `cron.ts` muerto.
+- Rutas unificadas a `/api/facturapi/*`; eliminado alias `/api/alegra/*`.
+- Tablas/columnas D1 renombradas en migración `0020_facturapi_renombre.sql` (no aplicada).
+- Cliente y pantalla de Timbrado renombrados (`useFacturapi`, `FacturapiConnectModal`).
+- Llave de cifrado: `FACTURAPI_ENCRYPTION_KEY` únicamente.
+
 ## Sprint 3 (Octubre 2026) — Automatización SAT (Fase B) y Cobros Digitales (Fase C)
 
 **Objetivo:** Desarrollar e integrar al 100% el motor de procesamiento de comprobantes fiscales (CFDI 4.0/3.3) y la infraestructura de cobros y financiamiento recurrente para despachos contables.

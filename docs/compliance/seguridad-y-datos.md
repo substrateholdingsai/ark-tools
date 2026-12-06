@@ -38,7 +38,7 @@
 
 ## 4. Integraciones y Exportaciones Regulatorias
 
-1. **Facturapi v2 (CFDI 4.0):** Opera actualmente en modo **`preview_only` / Sandbox SAT** (`EKU9003173C9`). La emisión en producción permanece deshabilitada hasta formalizar acuerdos comerciales de distribución. _(Rutas heredadas `/api/alegra/*` permanecen únicamente como alias técnico interno de compatibilidad)._
+1. **Facturapi v2 (CFDI 4.0):** Opera actualmente en modo **`preview_only` / Sandbox SAT** (`EKU9003173C9`). La emisión en producción permanece deshabilitada hasta formalizar acuerdos comerciales de distribución. _(Rutas `/api/facturapi/*`.)_
 2. **Asistente IA (Noah):** Ejecutado mediante **Cloudflare Workers AI** (cuando está habilitado en la instancia) para consultas fiscales/técnicas sobre el catálogo de herramientas; los usuarios deben evitar introducir datos personales sensibles innecesarios en prompts conversacionales.
 3. **Exportaciones generadas por el usuario (SAT, IMSS, AAFY, UIF, CANACO):**
    - Los archivos generados por la suite (cédulas CSV **AAFY** para ISN/REC, layouts **IDSE/DISPMAG** de 175 caracteres para IMSS, reportes **LFPIORPI**) se descargan directamente al equipo del usuario.

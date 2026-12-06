@@ -55,17 +55,17 @@ pnpm run deploy:preview      # build + wrangler deploy (preview local)
 
 ## Mapa rápido del repo
 
-| Ruta                       | Qué hay                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------- |
-| `src/index.ts`             | Worker: auth, admin, invitaciones, D1, CRM leads, AI, Alegra, cron, fallback SPA |
-| `src/App.tsx`              | Router de la SPA; unión de tipos `ToolId`                                        |
-| `src/tools/<herramienta>/` | Una carpeta por herramienta (componentes + `lib/` + tests)                       |
-| `src/server/`              | APIs del Worker (auth, admin, D1, invitaciones, leads, Alegra, `ai/`)            |
-| `src/data/`                | Catálogos fiscales, valores vigentes y el catálogo canónico de herramientas      |
-| `src/components/`          | Shell, landing, widgets y la consola de Super Admin                              |
-| `migrations/`              | Migraciones D1 aplicadas en orden (`0001` → `0007`)                              |
-| `scripts/`                 | Auditoría DOF en TS y tríada pericial en Python                                  |
-| `docs/map.md`              | Mapa del proyecto y checklist de estado                                          |
+| Ruta                       | Qué hay                                                                             |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `src/index.ts`             | Worker: auth, admin, invitaciones, D1, CRM leads, AI, Facturapi, cron, fallback SPA |
+| `src/App.tsx`              | Router de la SPA; unión de tipos `ToolId`                                           |
+| `src/tools/<herramienta>/` | Una carpeta por herramienta (componentes + `lib/` + tests)                          |
+| `src/server/`              | APIs del Worker (auth, admin, D1, invitaciones, leads, Facturapi, `ai/`)            |
+| `src/data/`                | Catálogos fiscales, valores vigentes y el catálogo canónico de herramientas         |
+| `src/components/`          | Shell, landing, widgets y la consola de Super Admin                                 |
+| `migrations/`              | Migraciones D1 aplicadas en orden (`0001` → `0007`)                                 |
+| `scripts/`                 | Auditoría DOF en TS y tríada pericial en Python                                     |
+| `docs/map.md`              | Mapa del proyecto y checklist de estado                                             |
 
 ## Despliegue y verificación
 
