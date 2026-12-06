@@ -602,7 +602,7 @@ export function checkStayPuftApprovalGate(request: Request, pathname: string): A
       allowed: false,
       actionType: 'cfdi_timbrado',
       reason:
-        'Approval Gate activo: El timbrado real de CFDI 4.0 (Facturapi / ATEB / Facturapi) está bloqueado sin aprobación explícita de Pavel en chat.',
+        'Approval Gate activo: El timbrado real de CFDI 4.0 (Facturapi / ATEB) está bloqueado sin aprobación explícita de Pavel en chat.',
     };
   }
 

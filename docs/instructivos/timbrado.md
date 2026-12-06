@@ -19,4 +19,4 @@ Estado gestionado por el hook `useFacturapi` (tipos en `@/lib/apiClient`).
 
 Preparar y pre-validar facturas de honorarios contables/asesoría/cobranzas conforme al Anexo 20 CFDI 4.0, gestionar múltiples razones sociales en Sandbox SAT y descargar comprobantes XML/PDF.
 
-Archivos clave: `TimbradoFacturas.tsx`, `useFacturapi.ts` (alias interno), `components/FacturapiConnectModal.tsx` (modal Facturapi). Tests: `TimbradoFacturas.test.tsx`.
+Archivos clave: `TimbradoFacturas.tsx`, `useFacturapi.ts`, `components/FacturapiConnectModal.tsx` (modal Facturapi). Tests: `TimbradoFacturas.test.tsx`.

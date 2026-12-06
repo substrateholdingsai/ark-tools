@@ -1,8 +1,8 @@
 /**
  * ARK LEDGER — Endpoints del Worker para Integración con Facturapi v2 (Timbrado CFDI 4.0)
  *
- * Reemplaza el motor legado de Facturapi por Facturapi v2 (`https://www.facturapi.io/v2`)
- * manteniendo compatibilidad 100% con las rutas `/api/Facturapi/*` y habilitando `/api/facturapi/*`.
+ * Atiende `/api/facturapi/*` con Facturapi v2 (`https://www.facturapi.io/v2`).
+
  *
  * Soporta:
  * - Conexión de cuentas multi-organización por despacho (`sk_test_...` Sandbox o `sk_live_...` Live)
@@ -158,8 +158,8 @@ export async function handleFacturapiApiRequest(
   const encryptionSecret = getFacturapiEncryptionSecret(env);
 
   // ─────────────────────────────────────────────────────────────────
-  // 1. LISTAR CUENTAS DE FACTURAPI / Facturapi DEL DESPACHO
-  // GET /api/(Facturapi|facturapi)/accounts
+  // 1. LISTAR CUENTAS DE FACTURAPI DEL DESPACHO
+  // GET /api/facturapi/accounts
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/accounts' && request.method === 'GET') {
     const tenantId = url.searchParams.get('tenant_id') || request.headers.get('x-tenant-id');
@@ -201,7 +201,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 2. CONECTAR NUEVA CUENTA DE FACTURAPI
-  // POST /api/(Facturapi|facturapi)/accounts
+  // POST /api/facturapi/accounts
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/accounts' && request.method === 'POST') {
     let body: any;
@@ -345,7 +345,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 3. CONSULTAR ESTADO Y REFLEJAR CSD EN TIEMPO REAL
-  // GET /api/(Facturapi|facturapi)/accounts/:id/status
+  // GET /api/facturapi/accounts/:id/status
   // ─────────────────────────────────────────────────────────────────
   const statusMatch = subPath.match(/^\/accounts\/([^/]+)\/status$/);
   if (statusMatch && request.method === 'GET') {
@@ -470,7 +470,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 4. ACTUALIZAR CUENTA (MARCAR COMO DEFAULT)
-  // PATCH /api/(Facturapi|facturapi)/accounts/:id
+  // PATCH /api/facturapi/accounts/:id
   // ─────────────────────────────────────────────────────────────────
   const patchMatch = subPath.match(/^\/accounts\/([^/]+)$/);
   if (patchMatch && request.method === 'PATCH') {
@@ -509,7 +509,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 5. DESCONECTAR CUENTA DE FACTURAPI
-  // DELETE /api/(Facturapi|facturapi)/accounts/:id
+  // DELETE /api/facturapi/accounts/:id
   // ─────────────────────────────────────────────────────────────────
   const deleteMatch = subPath.match(/^\/accounts\/([^/]+)$/);
   if (deleteMatch && request.method === 'DELETE') {
@@ -552,7 +552,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 6. EMITIR Y TIMBRAR FACTURA CFDI 4.0 EN FACTURAPI
-  // POST /api/(Facturapi|facturapi)/invoices
+  // POST /api/facturapi/invoices
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/invoices' && request.method === 'POST') {
     let body: any;
@@ -740,7 +740,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 7. LISTAR FACTURAS TIMBRADAS DEL DESPACHO
-  // GET /api/(Facturapi|facturapi)/invoices
+  // GET /api/facturapi/invoices
   // ─────────────────────────────────────────────────────────────────
   if (subPath === '/invoices' && request.method === 'GET') {
     const tenantId = url.searchParams.get('tenant_id') || request.headers.get('x-tenant-id');
@@ -782,7 +782,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 8. DESCARGAR ARCHIVO PDF O XML TIMBRADO DESDE FACTURAPI
-  // GET /api/(Facturapi|facturapi)/invoices/:id/(pdf|xml|zip)
+  // GET /api/facturapi/invoices/:id/(pdf|xml|zip)
   // ─────────────────────────────────────────────────────────────────
   const downloadMatch = subPath.match(/^\/invoices\/([^/]+)\/(pdf|xml|zip)$/);
   if (downloadMatch && request.method === 'GET') {
@@ -857,7 +857,7 @@ export async function handleFacturapiApiRequest(
 
   // ─────────────────────────────────────────────────────────────────
   // 9. CANCELAR FACTURA CFDI 4.0 ANTE EL SAT EN FACTURAPI
-  // DELETE /api/(Facturapi|facturapi)/invoices/:id?motive=02
+  // DELETE /api/facturapi/invoices/:id?motive=02
   // ─────────────────────────────────────────────────────────────────
   const cancelMatch = subPath.match(/^\/invoices\/([^/]+)$/);
   if (cancelMatch && request.method === 'DELETE') {
