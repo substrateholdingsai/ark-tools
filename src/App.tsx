@@ -842,12 +842,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex h-[32px] items-center gap-1.5 rounded-[5px] border border-line-2 bg-surface px-3 text-[12.5px] font-semibold text-ink-2 transition hover:bg-surface-2"
-            >
-              Exportar corte
-            </button>
-            <button
-              type="button"
               onClick={() => onSelectTool('isn')}
               className="inline-flex h-[32px] items-center gap-1.5 rounded-[5px] bg-ink-2 px-3 text-[12.5px] font-semibold text-[#F5F3EE] transition hover:bg-ink"
             >
