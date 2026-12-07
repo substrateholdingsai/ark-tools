@@ -147,6 +147,40 @@ export type ToolId =
 export type ToolRoute = ToolId;
 export type NavFilter = 'dashboard' | 'fiscal' | 'sat' | 'cobros' | 'compliance' | 'dof';
 
+/** Herramientas que se pueden abrir desde ?tool= (carga inicial y botón Atrás). */
+const VALID_TOOLS: readonly ToolId[] = [
+  'isn',
+  'sbc',
+  'nomina',
+  'finiquitos',
+  'cierre-nomina',
+  'resico',
+  'xml-excel',
+  'validador',
+  'anexo24',
+  'spei',
+  'timbrado',
+  'leasing',
+  'caja-codi',
+  'guia-sat-imss',
+  'auditor-cobranza',
+  'mapa-activos',
+  'balance-general',
+  'monitor-lfpiorpi',
+  'recargos',
+  'modalidad40',
+  'auditor-cfdi-atipico',
+  'retencion-clinicas',
+  'repse',
+  'admin',
+];
+
+function readToolFromLocation(): ToolId {
+  if (typeof window === 'undefined') return 'dashboard';
+  const toolParam = new URLSearchParams(window.location.search).get('tool') as ToolId | null;
+  return toolParam && VALID_TOOLS.includes(toolParam) ? toolParam : 'dashboard';
+}
+
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Todas' },
   { id: 'fiscal', label: 'Fiscal' },
@@ -166,41 +200,7 @@ export function App() {
     currentBrand.id === 'canaco_merida' &&
     tenants.some((tenant) => tenant.id === 'canaco_merida' && tenant.role !== 'member');
   const { loadDemoData } = useExpediente();
-  const [activeTool, setActiveTool] = useState<ToolId>(() => {
-    if (typeof window === 'undefined') return 'dashboard';
-    const params = new URLSearchParams(window.location.search);
-    const toolParam = params.get('tool') as ToolId | null;
-    const validTools: ToolId[] = [
-      'isn',
-      'sbc',
-      'nomina',
-      'finiquitos',
-      'cierre-nomina',
-      'resico',
-      'xml-excel',
-      'validador',
-      'anexo24',
-      'spei',
-      'timbrado',
-      'leasing',
-      'caja-codi',
-      'guia-sat-imss',
-      'auditor-cobranza',
-      'mapa-activos',
-      'balance-general',
-      'monitor-lfpiorpi',
-      'recargos',
-      'modalidad40',
-      'auditor-cfdi-atipico',
-      'retencion-clinicas',
-      'repse',
-      'admin',
-    ];
-    if (toolParam && validTools.includes(toolParam)) {
-      return toolParam;
-    }
-    return 'dashboard';
-  });
+  const [activeTool, setActiveTool] = useState<ToolId>(readToolFromLocation);
   const [activeNavFilter, setActiveNavFilter] = useState<NavFilter>('dashboard');
   const [showSiemWelcome, setShowSiemWelcome] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -223,8 +223,24 @@ export function App() {
   });
   const navigateTo = (tool: ToolId) => {
     setActiveTool(tool);
+    const url = new URL(window.location.href);
+    if (tool === 'dashboard') {
+      url.searchParams.delete('tool');
+    } else {
+      url.searchParams.set('tool', tool);
+    }
+    if (url.toString() !== window.location.href) {
+      window.history.pushState({}, '', url.toString());
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Botón Atrás/Adelante del navegador: la herramienta sigue a ?tool=
+  useEffect(() => {
+    const handlePopState = () => setActiveTool(readToolFromLocation());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Si horus.i2d@gmail.com inicia sesión desde "Acceso Directivo & Padrón" en CANACO, abrir directamente el Padrón SIEM
   useEffect(() => {
