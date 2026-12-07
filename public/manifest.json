@@ -9,27 +9,27 @@
   "assets": [
     {
       "file": "og-image.svg",
-      "kb": 8.35,
+      "kb": 7.7,
       "dims": "1200x630"
     },
     {
       "file": "twitter-image.svg",
-      "kb": 8.35,
+      "kb": 7.7,
       "dims": "1200x630"
     },
     {
       "file": "favicon.svg",
-      "kb": 6.48,
+      "kb": 6.21,
       "dims": "auto"
     },
     {
       "file": "logo-cube.svg",
-      "kb": 6.58,
+      "kb": 6.32,
       "dims": "auto"
     },
     {
       "file": "logo-lockup.svg",
-      "kb": 6.66,
+      "kb": 6.35,
       "dims": "auto"
     }
   ]

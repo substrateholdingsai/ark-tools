@@ -4,34 +4,32 @@
     <meta charset="UTF-8" />
     <title>ARK LEDGER — Instagram Creatives</title>
 
-    <!-- Google Fonts: Inter (sans), Playfair Display (serif), Orbitron (tech) -->
+    <!-- Google Fonts: solo Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Orbitron:wght@500;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
     <style>
       /* ================================================================== */
-      /* ARK DESIGN SYSTEM — Tokens                                         */
+      /* ARK — Sistema A (tokens "Target" de tailwind.config.js)            */
       /* ================================================================== */
       :root {
-        --ark-navy: #0f172a;
-        --ark-navy-deep: #020617;
-        --ark-navy-soft: #1e293b;
-        --ark-gold: #f59e0b;
-        --ark-gold-bright: #fbbf24;
-        --ark-gold-deep: #d97706;
-        --ark-slate: #6b7a99;
-        --ark-white: #ffffff;
-        --ark-ink: #0f172a;
-        --ark-red: #ef4444;
-        --ark-green: #10b981;
+        --ink: #1f2933;
+        --ink-2: #3e4c59;
+        --muted: #5f6b7a;
+        --line: #e3e6ea;
+        --border: #c5cbd3;
+        --canvas: #f4f5f7;
+        --white: #ffffff;
+        --primary: #0b5cd6;
+        --primary-dark: #0848a8;
+        --primary-tint: #e8f0fe;
+        --error: #b42318;
 
-        --font-display: 'Playfair Display', serif;
         --font-sans: 'Inter', system-ui, sans-serif;
-        --font-tech: 'Orbitron', sans-serif;
       }
 
       /* ================================================================== */
@@ -44,9 +42,9 @@
       }
 
       body {
-        background: #000;
+        background: var(--canvas);
         font-family: var(--font-sans);
-        color: var(--ark-white);
+        color: var(--ink);
       }
 
       /* ================================================================== */
@@ -58,255 +56,140 @@
         position: relative;
         overflow: hidden;
         margin: 40px auto;
-        background: var(--ark-navy);
-      }
-
-      /* ================================================================== */
-      /* LAYOUT: PROBLEM (Fondo oscuro, badge rojo, título impactante)      */
-      /* ================================================================== */
-      .layout-problem {
-        background:
-          radial-gradient(ellipse at top right, rgba(239, 68, 68, 0.15) 0%, transparent 50%),
-          radial-gradient(ellipse at bottom left, rgba(15, 23, 42, 1) 0%, var(--ark-navy-deep) 100%);
+        background: var(--white);
         display: flex;
         flex-direction: column;
         justify-content: center;
-        align-items: flex-start;
         padding: 80px;
+      }
+
+      /* Etiqueta neutral (sin mayúsculas forzadas ni tracking) */
+      .badge {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 20px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--ink-2);
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 40px;
+      }
+
+      .title {
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.1;
+        margin-bottom: 32px;
+        max-width: 860px;
+      }
+
+      .description {
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--ink-2);
+        max-width: 760px;
+      }
+
+      .description b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      /* ================================================================== */
+      /* LAYOUT: PROBLEM (lienzo claro, etiqueta en color de error)         */
+      /* ================================================================== */
+      .layout-problem {
+        background: var(--canvas);
       }
 
       .layout-problem .badge {
-        background: var(--ark-red);
-        color: var(--ark-white);
-        padding: 12px 24px;
-        border-radius: 4px;
-        font-family: var(--font-tech);
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 3px;
-        margin-bottom: 40px;
-        box-shadow: 0 10px 40px rgba(239, 68, 68, 0.4);
+        color: var(--error);
       }
 
       .layout-problem .title {
-        font-family: var(--font-display);
         font-size: 72px;
-        font-weight: 900;
-        line-height: 1.05;
-        color: var(--ark-white);
-        margin-bottom: 32px;
-        max-width: 800px;
-      }
-
-      .layout-problem .description {
-        font-size: 28px;
-        line-height: 1.5;
-        color: rgba(255, 255, 255, 0.75);
-        max-width: 700px;
-        font-weight: 400;
       }
 
       /* ================================================================== */
-      /* LAYOUT: SOLUTION GLASS (Glassmorphism + Gold accents)              */
+      /* LAYOUT: SOLUTION (tarjeta blanca con borde)                        */
       /* ================================================================== */
       .layout-solution_glass {
-        background:
-          radial-gradient(ellipse at top left, rgba(245, 158, 11, 0.12) 0%, transparent 50%),
-          radial-gradient(
-            ellipse at bottom right,
-            rgba(30, 41, 59, 1) 0%,
-            var(--ark-navy-deep) 100%
-          );
+        background: var(--canvas);
+      }
+
+      .layout-solution_glass .card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 64px;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        padding: 80px;
-        position: relative;
-      }
-
-      /* Glass Dome decorativo de fondo */
-      .layout-solution_glass::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        right: -100px;
-        transform: translateY(-50%);
-        width: 600px;
-        height: 600px;
-        border-radius: 50%;
-        background: radial-gradient(
-          circle at 30% 30%,
-          rgba(245, 158, 11, 0.25) 0%,
-          rgba(245, 158, 11, 0.05) 40%,
-          transparent 70%
-        );
-        filter: blur(40px);
-        pointer-events: none;
-      }
-
-      .layout-solution_glass .badge {
-        background: var(--ark-slate);
-        color: var(--ark-white);
-        padding: 12px 24px;
-        border-radius: 4px;
-        font-family: var(--font-tech);
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 3px;
-        margin-bottom: 40px;
-        box-shadow: 0 10px 40px rgba(107, 122, 153, 0.3);
-        position: relative;
-        z-index: 2;
       }
 
       .layout-solution_glass .title {
-        font-family: var(--font-display);
-        font-size: 88px;
-        font-weight: 900;
-        line-height: 1;
-        background: linear-gradient(
-          135deg,
-          var(--ark-gold-bright) 0%,
-          var(--ark-gold) 50%,
-          var(--ark-gold-deep) 100%
-        );
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
+        font-size: 80px;
         margin-bottom: 24px;
-        position: relative;
-        z-index: 2;
-        text-shadow: 0 0 80px rgba(245, 158, 11, 0.3);
       }
 
       .layout-solution_glass .tag {
-        font-family: var(--font-tech);
-        font-size: 16px;
-        font-weight: 600;
-        letter-spacing: 4px;
-        color: var(--ark-gold);
+        align-self: flex-start;
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--muted);
         margin-bottom: 32px;
-        padding: 8px 16px;
-        border-left: 3px solid var(--ark-gold);
-        position: relative;
-        z-index: 2;
-      }
-
-      .layout-solution_glass .description {
-        font-size: 26px;
-        line-height: 1.5;
-        color: rgba(255, 255, 255, 0.85);
-        max-width: 700px;
-        position: relative;
-        z-index: 2;
-      }
-
-      .layout-solution_glass .description b {
-        color: var(--ark-gold-bright);
-        font-weight: 700;
+        padding: 6px 0 6px 16px;
+        border-left: 3px solid var(--line);
       }
 
       /* ================================================================== */
-      /* LAYOUT: CTA (Logo + Título + Botón + URL)                          */
+      /* LAYOUT: CTA (logo + título + botón + URL)                          */
       /* ================================================================== */
       .layout-cta {
-        background:
-          radial-gradient(ellipse at center, rgba(245, 158, 11, 0.1) 0%, transparent 60%),
-          linear-gradient(135deg, var(--ark-navy) 0%, var(--ark-navy-deep) 100%);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
         align-items: center;
-        padding: 80px;
         text-align: center;
-        position: relative;
-      }
-
-      /* Patrón de fondo sutil */
-      .layout-cta::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image:
-          linear-gradient(rgba(245, 158, 11, 0.03) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(245, 158, 11, 0.03) 1px, transparent 1px);
-        background-size: 60px 60px;
-        pointer-events: none;
+        background: var(--white);
       }
 
       .layout-cta .logo {
         width: 140px;
         height: 140px;
         border-radius: 28px;
-        background: linear-gradient(135deg, var(--ark-gold-bright) 0%, var(--ark-gold-deep) 100%);
+        border: 1px solid var(--line);
+        background: var(--canvas);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: var(--font-display);
-        font-size: 88px;
-        font-weight: 900;
-        color: var(--ark-navy-deep);
+        font-size: 80px;
+        font-weight: 700;
+        color: var(--ink);
         margin-bottom: 48px;
-        box-shadow:
-          0 20px 60px rgba(245, 158, 11, 0.4),
-          inset 0 2px 4px rgba(255, 255, 255, 0.3);
-        position: relative;
-        z-index: 2;
       }
 
       .layout-cta .title {
-        font-family: var(--font-display);
         font-size: 64px;
-        font-weight: 900;
-        line-height: 1.1;
-        color: var(--ark-white);
         margin-bottom: 48px;
         max-width: 800px;
-        position: relative;
-        z-index: 2;
       }
 
+      /* Único elemento azul relleno del slide */
       .layout-cta .button {
-        background: linear-gradient(135deg, var(--ark-gold-bright) 0%, var(--ark-gold) 100%);
-        color: var(--ark-navy-deep);
-        padding: 24px 56px;
+        background: var(--primary);
+        color: var(--white);
+        padding: 24px 48px;
         border-radius: 12px;
-        font-family: var(--font-tech);
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: 2px;
-        box-shadow:
-          0 15px 50px rgba(245, 158, 11, 0.5),
-          inset 0 2px 4px rgba(255, 255, 255, 0.3);
+        font-size: 28px;
+        font-weight: 600;
         margin-bottom: 40px;
-        position: relative;
-        z-index: 2;
       }
 
       .layout-cta .url {
-        font-family: var(--font-tech);
-        font-size: 20px;
-        font-weight: 600;
-        letter-spacing: 4px;
-        color: rgba(255, 255, 255, 0.6);
-        position: relative;
-        z-index: 2;
-      }
-
-      /* ================================================================== */
-      /* BADGE CUSTOM (cuando se define color inline)                       */
-      /* ================================================================== */
-      .custom-badge {
-        display: inline-block;
-        padding: 12px 24px;
-        border-radius: 4px;
-        font-family: var(--font-tech);
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 3px;
-        margin-bottom: 40px;
-        color: var(--ark-white);
+        font-size: 24px;
+        font-weight: 500;
+        color: var(--muted);
       }
     </style>
   </head>
@@ -316,17 +199,19 @@
 
     <div class="ig-post layout-{{ slide.layout }}" id="slide-{{ post_id }}-{{ idx }}">
       {% if slide.layout == 'problem' %}
-      <div class="custom-badge" style="background: {{ slide.badge_color }};">{{ slide.badge }}</div>
+      <div class="badge">{{ slide.badge }}</div>
       <h1 class="title">{{ slide.title }}</h1>
       <p class="description">{{ slide.description }}</p>
 
       {% elif slide.layout == 'solution_glass' %}
-      <div class="custom-badge" style="background: {{ slide.badge_color }};">{{ slide.badge }}</div>
-      <h1 class="title">{{ slide.title | safe }}</h1>
-      {% if slide.tag %}
-      <div class="tag">{{ slide.tag }}</div>
-      {% endif %}
-      <p class="description">{{ slide.description | safe }}</p>
+      <div class="card">
+        <div class="badge">{{ slide.badge }}</div>
+        <h1 class="title">{{ slide.title | safe }}</h1>
+        {% if slide.tag %}
+        <div class="tag">{{ slide.tag }}</div>
+        {% endif %}
+        <p class="description">{{ slide.description | safe }}</p>
+      </div>
 
       {% elif slide.layout == 'cta' %}
       <div class="logo">{{ slide.logo_text }}</div>

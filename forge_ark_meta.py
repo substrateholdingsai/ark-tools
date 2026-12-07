@@ -7,7 +7,7 @@ Reproduce el cubo isométrico de circuito (logo ARK) y genera:
   public/twitter-image.svg   1200×630 (idéntico)
   public/favicon.svg         64×64
   public/logo-cube.svg       256×256 (cubo suelto, fondo claro)
-  public/logo-lockup.svg     640×160 (cubo + wordmark outline)
+  public/logo-lockup.svg     640×160 (cubo + wordmark Inter)
   public/manifest.json       auditoría de pesos
 
 Uso:
@@ -29,24 +29,19 @@ if sys.platform == "win32":
         pass
 
 # --------------------------------------------------------------------------
-# DESIGN SYSTEM ARK (tokens exactos)
+# DESIGN SYSTEM ARK — Sistema A (tokens "Target" de tailwind.config.js)
 # --------------------------------------------------------------------------
-ARK_NAVY        = "#0B132B"
-ARK_NAVY_DEEP   = "#020617"
-ARK_GOLD        = "#F59E0B"
-ARK_GOLD_BRIGHT = "#FBBF24"
-ARK_GOLD_DEEP   = "#D97706"
-ARK_GOLD_SOFT   = "#D8BE8E"   # traza champagne del logo original
-ARK_WHITE       = "#FFFFFF"
-ARK_INK         = "#0F172A"
-ARK_SLATE       = "#6B7A99"
-ARK_SLATE_LIT   = "#C4CEDF"   # tinte derivado p/ texto sobre navy (AA)
-ARK_NODE        = "#E9A6DC"   # nodos rosa del cubo
-ARK_NODE_CORE   = "#86198F"
+INK          = "#1F2933"   # texto principal
+INK_2        = "#3E4C59"   # texto secundario
+MUTED        = "#5F6B7A"   # texto apagado
+LINE         = "#E3E6EA"   # línea / divisor
+CANVAS       = "#F4F5F7"   # lienzo
+WHITE        = "#FFFFFF"   # fondo
+PRIMARY      = "#0B5CD6"   # acento único
+PRIMARY_DARK = "#0848A8"   # hover / oscuro
+PRIMARY_TINT = "#E8F0FE"   # tinte
 
-FONT_DISPLAY = "'Playfair Display', serif"
-FONT_SANS    = "'Inter', system-ui, sans-serif"
-FONT_TECH    = "'Orbitron', sans-serif"
+FONT_SANS = "'Inter', system-ui, sans-serif"
 
 COS30 = math.cos(math.radians(30))
 
@@ -68,7 +63,7 @@ class ArkForge:
     # ---------------- CUBO ISOMÉTRICO DE CIRCUITO ----------------
     def cube(self, x: float, y: float, S: float,
              edge: str, trace: str, node: str, ring: str) -> str:
-        """Cubo iso con aristas quebradas, grillas, trazas doradas y nodos."""
+        """Cubo iso con aristas quebradas, grillas, trazas y nodos."""
         R, w = S * 0.47, S * 0.47 * COS30
         cx, cy = x + S / 2, y + S / 2
         T  = (cx, cy - R);  UR = (cx + w, cy - R / 2)
@@ -107,7 +102,8 @@ class ArkForge:
             line(face(a0, b0), face(a1, b0), tw, edge)
             line(face(a0, b1), face(a1, b1), tw, edge)
 
-        def trace(face, pts):
+        # (antes se llamaba trace y tapaba el parámetro de color `trace`)
+        def trace_path(face, pts):
             P = [face(a, b) for a, b in pts]
             out.append('<polyline points="' +
                        " ".join(f"{n(p[0])},{n(p[1])}" for p in P) +
@@ -120,7 +116,7 @@ class ArkForge:
                        f'fill="{node}" stroke="{ring}" stroke-width="{n(tw)}"/>')
             if core:
                 out.append(f'<circle cx="{n(px)}" cy="{n(py)}" r="{n(nr*0.38)}" '
-                           f'fill="{ARK_NODE_CORE}" opacity="0.6"/>')
+                           f'fill="{ring}" opacity="0.6"/>')
 
         # --- hexágono exterior con dos quiebres (firma del logo) ---
         seg(T, UR); seg(UR, LR)
@@ -141,15 +137,15 @@ class ArkForge:
         line(top(0.58, 0.48),  top(0.92, 0.48),  tw, edge)
 
         # --- trazas de circuito + nodos ---
-        trace(top,  [(0.50, 0.10), (0.50, 0.45), (0.68, 0.45)])
+        trace_path(top,  [(0.50, 0.10), (0.50, 0.45), (0.68, 0.45)])
         node_at(top, 0.68, 0.45)
-        trace(top,  [(0.84, 0.16), (0.84, 0.40)])
+        trace_path(top,  [(0.84, 0.16), (0.84, 0.40)])
         node_at(top, 0.84, 0.16); node_at(top, 0.84, 0.40)
-        trace(right,[(0.18, 0.12), (0.18, 0.62)])
+        trace_path(right,[(0.18, 0.12), (0.18, 0.62)])
         node_at(right, 0.18, 0.12)
-        trace(right,[(0.52, 0.30), (0.80, 0.30), (0.80, 0.74)])
+        trace_path(right,[(0.52, 0.30), (0.80, 0.30), (0.80, 0.74)])
         node_at(right, 0.80, 0.74); node_at(right, 0.92, 0.52)
-        trace(left, [(0.70, 0.14), (0.70, 0.50), (0.54, 0.50)])
+        trace_path(left, [(0.70, 0.14), (0.70, 0.50), (0.54, 0.50)])
         node_at(left, 0.70, 0.14)
         node_at(left, 0.20, 0.78); node_at(right, 0.30, 0.86)
 
@@ -158,25 +154,24 @@ class ArkForge:
     # ---------------- FAVICON 64×64 ----------------
     def favicon(self) -> str:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-                f'<rect width="64" height="64" rx="14" fill="{ARK_NAVY}"/>'
-                f'{self.cube(9, 8, 46, ARK_WHITE, ARK_GOLD_BRIGHT, ARK_NODE, ARK_NAVY)}'
+                f'<rect width="64" height="64" rx="14" fill="{PRIMARY}"/>'
+                f'{self.cube(9, 8, 46, WHITE, PRIMARY_TINT, WHITE, PRIMARY)}'
                 f'</svg>')
 
     # ---------------- CUBO SUELTO 256 (fondo claro) ----------------
     def logo_cube(self) -> str:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" '
                 f'viewBox="0 0 256 256">'
-                f'{self.cube(10, 10, 236, ARK_NAVY, ARK_GOLD_SOFT, ARK_NODE, ARK_NAVY)}'
+                f'{self.cube(10, 10, 236, INK, PRIMARY, PRIMARY, WHITE)}'
                 f'</svg>')
 
-    # ---------------- LOCKUP 640×160 ----------------
+    # ---------------- LOCKUP 640×160 (cubo + wordmark Inter) ----------------
     def logo_lockup(self) -> str:
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" '
                 f'viewBox="0 0 640 160">'
-                f'{self.cube(18, 26, 108, ARK_NAVY, ARK_GOLD_SOFT, ARK_NODE, ARK_NAVY)}'
-                f'<text x="152" y="98" font-family={FONT_TECH} font-size="46" '
-                f'font-weight="500" letter-spacing="8" fill="none" '
-                f'stroke="{ARK_GOLD_DEEP}" stroke-width="1.1">ARK SYSTEMS</text>'
+                f'{self.cube(18, 26, 108, INK, PRIMARY, PRIMARY, WHITE)}'
+                f'<text x="152" y="96" font-family="{FONT_SANS}" font-size="46" '
+                f'font-weight="600" fill="{INK}">ARK SYSTEMS</text>'
                 f'</svg>')
 
     # ---------------- OG / TWITTER 1200×630 ----------------
@@ -185,43 +180,33 @@ class ArkForge:
         desc = [
             "Suite pericial de cálculo financiero y fiscal",
             "para contadores en México. Papel de trabajo",
-            "con Folio de Integridad (hash SHA-256 determinista en navegador; no sellado fiscal) y QR de referencia.",
+            "con Folio de Integridad (hash SHA-256 determinista",
+            "en navegador; no sellado fiscal) y QR de referencia.",
         ]
         desc_xml = "".join(
-            f'<text x="100" y="{300 + i*38}" font-family={FONT_SANS} font-size="24" '
-            f'fill="{ARK_SLATE_LIT}">{t}</text>' for i, t in enumerate(desc))
+            f'<text x="100" y="{300 + i*38}" font-family="{FONT_SANS}" font-size="24" '
+            f'fill="{INK_2}">{t}</text>' for i, t in enumerate(desc))
 
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
             f'viewBox="0 0 {W} {H}">'
-            # fondo: navy + glow radial dorado 20%/20%
-            f'<defs><radialGradient id="glow" cx="20%" cy="20%" r="55%">'
-            f'<stop offset="0" stop-color="{ARK_GOLD}" stop-opacity="0.08"/>'
-            f'<stop offset="0.5" stop-color="{ARK_GOLD}" stop-opacity="0"/>'
-            f'<stop offset="1" stop-color="{ARK_GOLD}" stop-opacity="0"/>'
-            f'</radialGradient></defs>'
-            f'<rect width="{W}" height="{H}" fill="{ARK_NAVY}"/>'
-            f'<rect width="{W}" height="{H}" fill="url(#glow)"/>'
-            # top row: logo 64 + título + subtítulo + badge
-            f'{self.cube(100, 116, 64, ARK_WHITE, ARK_GOLD_BRIGHT, ARK_NODE, ARK_NAVY)}'
-            f'<text x="186" y="152" font-family={FONT_DISPLAY} font-size="42" '
-            f'font-weight="700" fill="{ARK_WHITE}">ARK LEDGER</text>'
-            f'<text x="187" y="182" font-family={FONT_SANS} font-size="19" '
-            f'fill="{ARK_SLATE}">El Sistema Operativo de la Defensa Fiscal</text>'
-            f'<rect x="906" y="128" width="194" height="36" rx="8" '
-            f'fill="{ARK_GOLD}" fill-opacity="0.10" stroke="{ARK_GOLD}" stroke-opacity="0.40"/>'
-            f'<text x="1003" y="151" text-anchor="middle" font-family={FONT_TECH} '
-            f'font-size="14" letter-spacing="2" fill="{ARK_GOLD_BRIGHT}">19 HERRAMIENTAS</text>'
-            # divider gold 2px · 60% · opacity 40%
-            f'<line x1="100" y1="236" x2="820" y2="236" stroke="{ARK_GOLD}" '
-            f'stroke-width="2" opacity="0.4"/>'
+            # fondo blanco liso
+            f'<rect width="{W}" height="{H}" fill="{WHITE}"/>'
+            # fila superior: cubo 64 + título + subtítulo
+            f'{self.cube(100, 116, 64, INK, PRIMARY, PRIMARY, WHITE)}'
+            f'<text x="186" y="152" font-family="{FONT_SANS}" font-size="42" '
+            f'font-weight="700" fill="{INK}">ARK LEDGER</text>'
+            f'<text x="187" y="182" font-family="{FONT_SANS}" font-size="19" '
+            f'font-weight="400" fill="{MUTED}">El Sistema Operativo de la Defensa Fiscal</text>'
+            # divisor
+            f'<line x1="100" y1="236" x2="1100" y2="236" stroke="{LINE}" stroke-width="2"/>'
             # descripción (safe zone)
             f'{desc_xml}'
-            # pie: firma + URL tech
-            f'<text x="100" y="506" font-family={FONT_SANS} font-size="13" '
-            f'letter-spacing="4" fill="{ARK_SLATE}">ARK SYSTEMS · DEFENSA FISCAL</text>'
-            f'<text x="1100" y="506" text-anchor="end" font-family={FONT_TECH} '
-            f'font-size="18" letter-spacing="3" fill="{ARK_GOLD_BRIGHT}">ledger.arksystems.site</text>'
+            # pie: firma + dominio
+            f'<text x="100" y="506" font-family="{FONT_SANS}" font-size="16" '
+            f'font-weight="400" fill="{MUTED}">Ark Systems · Defensa fiscal</text>'
+            f'<text x="1100" y="506" text-anchor="end" font-family="{FONT_SANS}" '
+            f'font-size="20" font-weight="500" fill="{PRIMARY}">ledger.arksystems.site</text>'
             f'</svg>'
         )
 
@@ -249,7 +234,8 @@ class ArkForge:
         mp.write_text(json.dumps(
             {"system": "ARK", "client": "ARK Systems · Tools",
              "meta": {"og": "1200x630", "safe_zone": "100px", "ratio": "1.91:1"},
-             "assets": manifest}, indent=2, ensure_ascii=False), encoding="utf-8")
+             "assets": manifest}, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8", newline="\n")
         print(f"  ✓ {'manifest.json':<22} {round(mp.stat().st_size/1024, 2):>7.2f} KB")
         return manifest
 

@@ -1,8 +1,13 @@
-# 🎨 ARK LEDGER — Instagram Creatives Generator
+# ARK LEDGER — Instagram Creatives Generator
 
 Generador de creativos de Instagram (1080×1080 @ 2x Retina) para campañas de ARK LEDGER.
 
-## 🚀 Instalación
+Estilo: sistema A de ARK (los mismos tokens "Target" de `tailwind.config.js`). Fondo blanco o
+lienzo `#F4F5F7`, tarjetas blancas con borde `#E3E6EA`, texto `#1F2933`, un solo acento azul
+`#0B5CD6` reservado al botón del CTA y solo la fuente Inter (400/500/600/700). Sin degradados,
+sin glassmorphism, sin dorados y sin mayúsculas con tracking; los títulos van en tipo oración.
+
+## Instalación
 
 ```bash
 # 1. Instalar dependencias Python
@@ -12,7 +17,7 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-## 📖 Uso
+## Uso
 
 ### Generar todos los posts
 
@@ -39,7 +44,7 @@ python generate.py --scale 2
 python generate.py --scale 3
 ```
 
-## 📁 Estructura de Salida
+## Estructura de Salida
 
 ```
 creatives/
@@ -54,15 +59,15 @@ creatives/
         └── slide_03.png
 ```
 
-## 🎨 Layouts Disponibles
+## Layouts Disponibles
 
-| Layout           | Uso                        | Elementos                                      |
-| ---------------- | -------------------------- | ---------------------------------------------- |
-| `problem`        | Planteamiento del dolor    | Badge color, título grande, descripción        |
-| `solution_glass` | Solución con glassmorphism | Badge, título dorado, tag técnico, descripción |
-| `cta`            | Llamado a la acción        | Logo, título, botón dorado, URL                |
+| Layout           | Uso                        | Elementos                                       |
+| ---------------- | -------------------------- | ----------------------------------------------- |
+| `problem`        | Planteamiento del dolor    | Etiqueta en color de error, título, descripción |
+| `solution_glass` | Solución en tarjeta blanca | Etiqueta, título, tag técnico, descripción      |
+| `cta`            | Llamado a la acción        | Logo, título, botón azul, URL                   |
 
-## 📝 Formato de `posts.json`
+## Formato de `posts.json`
 
 ```json
 {
@@ -73,7 +78,6 @@ creatives/
     {
       "layout": "problem",
       "badge": "EL PROBLEMA",
-      "badge_color": "#ef4444",
       "title": "Título impactante.",
       "description": "Descripción del dolor."
     }
@@ -81,7 +85,7 @@ creatives/
 }
 ```
 
-## 🛠️ Personalización
+## Personalización
 
 ### Agregar nuevo layout
 
@@ -90,16 +94,16 @@ creatives/
 3. Agregar bloque `{% elif slide.layout == 'nuevo' %}` en Jinja2
 4. Definir estructura HTML del slide
 
-### Modificar colores ARK
+### Modificar colores
 
 Editar variables CSS en `:root`:
 
 ```css
---ark-navy: #0f172a;
---ark-gold: #f59e0b;
+--ink: #1f2933;
+--primary: #0b5cd6;
 ```
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 **Error: "Timeout esperando networkidle"**
 
@@ -116,14 +120,14 @@ Editar variables CSS en `:root`:
 - Ejecutar `playwright install chromium` nuevamente.
 - Verificar que el HTML incluya el `<link>` de Google Fonts.
 
-## 📊 Métricas de Rendimiento
+## Métricas de Rendimiento
 
 - **Tiempo por slide**: ~2-3 segundos
 - **Tiempo por post (3 slides)**: ~8-10 segundos
 - **Tamaño de imagen 2x**: ~400-600 KB PNG
 - **RAM requerida**: ~500 MB (Chromium headless)
 
-## 🎯 Casos de Uso
+## Casos de Uso
 
 ✅ Carruseles de Instagram (hasta 10 slides)
 ✅ Stories verticales (ajustar viewport)
@@ -131,6 +135,6 @@ Editar variables CSS en `:root`:
 ✅ Thumbnails para YouTube
 ✅ Banners para newsletters
 
-## 📜 Licencia
+## Licencia
 
 © 2026 Substrate Holdings LLC. Todos los derechos reservados.
