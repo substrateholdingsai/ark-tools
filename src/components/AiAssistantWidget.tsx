@@ -20,10 +20,9 @@ import {
   Minimize2,
   CheckCircle2,
   HelpCircle,
-  Crown,
-  ExternalLink,
-  Lock,
+  MessageCircle,
 } from 'lucide-react';
+import { currentBrand } from '@/config/brand';
 import { useAuth } from '@/context/AuthContext';
 import { apiClient } from '@/lib/apiClient';
 import { cn } from '@/lib/cn';
@@ -35,16 +34,12 @@ interface Message {
   toolsExecuted?: string[];
   timestamp: string;
   isTyping?: boolean;
-  isPaywall?: boolean;
-  paymentUrl?: string;
 }
 
 interface QuotaState {
   used: number;
   limit: number;
-  isPro: boolean;
   quotaExceeded: boolean;
-  paymentUrl: string;
 }
 
 const QUICK_PROMPTS = [
@@ -76,9 +71,7 @@ export function AiAssistantWidget() {
   const [quota, setQuota] = useState<QuotaState>({
     used: 0,
     limit: 10,
-    isPro: false,
     quotaExceeded: false,
-    paymentUrl: 'https://pago.clip.mx/v3/bc5ff8d9-dacb-4f36-b006-78d0348bbb65',
   });
 
   const clearTypingInterval = () => {
@@ -99,10 +92,7 @@ export function AiAssistantWidget() {
       setQuota({
         used: data.used,
         limit: data.limit,
-        isPro: data.is_pro,
         quotaExceeded: !data.allowed,
-        paymentUrl:
-          data.payment_url || 'https://pago.clip.mx/v3/bc5ff8d9-dacb-4f36-b006-78d0348bbb65',
       });
     } catch {
       // ignorar si no hay conexión
@@ -185,16 +175,11 @@ export function AiAssistantWidget() {
           ...prev,
           used: res.quota!.used,
           limit: res.quota!.limit,
-          isPro: res.quota!.is_pro,
         }));
       }
 
       if (res.quota_exceeded) {
-        setQuota((prev) => ({
-          ...prev,
-          quotaExceeded: true,
-          paymentUrl: res.payment_url || prev.paymentUrl,
-        }));
+        setQuota((prev) => ({ ...prev, quotaExceeded: true }));
       }
 
       const assistantId = `asst-${Date.now()}`;
@@ -205,8 +190,6 @@ export function AiAssistantWidget() {
         toolsExecuted: res.tools_executed,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isTyping: true,
-        isPaywall: res.quota_exceeded,
-        paymentUrl: res.payment_url || quota.paymentUrl,
       };
 
       setMessages((prev) => [...prev, placeholderAssistantMsg]);
@@ -277,25 +260,18 @@ export function AiAssistantWidget() {
                   <span className="font-playfair text-[15px] font-black tracking-wide text-white">
                     Noah
                   </span>
-                  {quota.isPro ? (
-                    <span className="inline-flex items-center gap-1 rounded border border-gold/40 bg-gold/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold">
-                      <Crown className="h-3 w-3 text-gold" />
-                      PRO
-                    </span>
-                  ) : (
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold',
-                        quota.used >= quota.limit
-                          ? 'border-rose-500/30 bg-rose-500/20 text-rose-300'
-                          : 'border-emerald-500/30 bg-emerald-500/20 text-emerald-300'
-                      )}
-                      title={`Consultas usadas este mes: ${quota.used} de ${quota.limit}`}
-                    >
-                      <span className="mr-1 h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                      {quota.used}/{quota.limit} gratis
-                    </span>
-                  )}
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                      quota.used >= quota.limit
+                        ? 'border-rose-500/30 bg-rose-500/20 text-rose-300'
+                        : 'border-emerald-500/30 bg-emerald-500/20 text-emerald-300'
+                    )}
+                    title={`Consultas usadas este mes: ${quota.used} de ${quota.limit}`}
+                  >
+                    <span className="mr-1 h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                    {quota.used}/{quota.limit} consultas este mes
+                  </span>
                 </div>
                 <div className="max-w-[200px] truncate text-[11px] text-white/70">
                   {tenantName ? `🏢 ${tenantName}` : 'Modo Despacho General'}
@@ -375,30 +351,6 @@ export function AiAssistantWidget() {
                         )}
                       </div>
 
-                      {/* Tarjeta interactiva de Paywall con enlace de pago Clip */}
-                      {msg.isPaywall && (
-                        <div className="mt-3.5 space-y-2.5 rounded-xl border border-gold/40 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent p-3.5 shadow-sm">
-                          <div className="flex items-center gap-1.5 font-orbitron text-[12px] font-bold text-navy">
-                            <Crown className="h-4 w-4 text-gold-dark" />
-                            <span>Desbloquear ARK LEDGER Pro</span>
-                          </div>
-                          <p className="text-[11px] leading-relaxed text-muted">
-                            Obtén consultas ilimitadas con Llama 3.3, integración total con D1,
-                            timbrado masivo y soporte directo para todo tu despacho.
-                          </p>
-                          <a
-                            href={msg.paymentUrl || quota.paymentUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2.5 font-orbitron text-[11px] font-bold text-white shadow-md transition hover:bg-navy-dark"
-                          >
-                            <Sparkles className="h-3.5 w-3.5 text-gold transition-transform group-hover:scale-110" />
-                            <span>ACTIVAR PRO — $399 MXN / MES</span>
-                            <ExternalLink className="h-3.5 w-3.5 text-white/80" />
-                          </a>
-                        </div>
-                      )}
-
                       <div
                         className={`mt-1.5 text-right font-mono text-[10px] ${
                           msg.role === 'user' ? 'text-white/60' : 'text-muted'
@@ -459,26 +411,18 @@ export function AiAssistantWidget() {
               {/* Input Footer */}
               <div className="border-t border-line bg-surface p-3">
                 {quota.quotaExceeded ? (
-                  <div className="space-y-2 rounded-xl border border-gold/40 bg-gradient-to-r from-amber-50 to-cream/40 p-3 text-center">
-                    <div className="flex items-center justify-center gap-1.5 font-orbitron text-[11px] font-bold text-navy">
-                      <Lock className="h-3.5 w-3.5 text-gold-dark" />
-                      <span>
-                        LÍMITE MENSUAL ALCANZADO ({quota.limit}/{quota.limit})
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-muted">
-                      Has consumido tus {quota.limit} consultas de cortesía del mes. Activa Pro para
-                      seguir consultando.
+                  <div className="space-y-2 rounded-xl border border-line bg-surface-2 p-3 text-center">
+                    <p className="text-sm font-semibold text-ink">
+                      Llegaste al límite de consultas de este mes.
                     </p>
                     <a
-                      href={quota.paymentUrl}
+                      href={currentBrand.whatsappLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="shadow-xs inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy px-3 py-2 font-orbitron text-[10px] font-bold text-white transition hover:bg-navy-dark"
+                      className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-md border border-ds-border-input bg-surface px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-ds-canvas"
                     >
-                      <Sparkles className="h-3 w-3 text-gold" />
-                      <span>SUSCRIBIRSE PRO ($399 MXN)</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>Escríbenos por WhatsApp</span>
                     </a>
                   </div>
                 ) : (
@@ -504,9 +448,7 @@ export function AiAssistantWidget() {
                 <div className="mt-1.5 flex items-center justify-between px-1 font-mono text-[10px] text-muted">
                   <span>Enter para enviar • LFT 2026</span>
                   <span>
-                    {quota.isPro
-                      ? 'ARK Pro Ilimitado'
-                      : `${quota.used}/${quota.limit} consultas gratis`}
+                    {quota.used}/{quota.limit} consultas este mes
                   </span>
                 </div>
               </div>

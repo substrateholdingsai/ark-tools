@@ -1064,8 +1064,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Users}
                   title="Cierre de Nómina Masivo"
                   description="Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal."
-                  badge="PRO"
-                  badgeVariant="gold"
                   onSelect={() => onSelectTool('cierre-nomina')}
                 />
                 <ToolCard
@@ -1140,8 +1138,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={FileCode}
                   title="Timbrado de Facturas CFDI 4.0"
                   description="Pre-validación y timbrado con Facturapi v2 (preview)."
-                  badge="PRO"
-                  badgeVariant="gold"
                   onSelect={() => onSelectTool('timbrado')}
                 />
                 <ToolCard
@@ -1166,8 +1162,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Scale}
                   title="Guía Requerimientos SAT / IMSS"
                   description="Metodología en 8 pasos para responder auditorías."
-                  badge="PRO"
-                  badgeVariant="gold"
                   onSelect={() => onSelectTool('guia-sat-imss')}
                 />
                 <ToolCard
