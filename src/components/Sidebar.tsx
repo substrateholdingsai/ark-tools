@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { ChevronDown, Crown } from 'lucide-react';
+import { ChevronDown, Crown, LogOut, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { currentBrand } from '@/config/brand';
 import { CanacoLogo } from './brand/CanacoLogo';
 import { TeamModal } from './team/TeamModal';
+import { Button } from './ds';
 
 export interface SidebarNavItem {
   id: string;
@@ -18,16 +19,34 @@ interface SidebarProps {
   onClose: () => void;
 }
 
+const ROLE_LABELS: Record<'owner' | 'admin' | 'member', string> = {
+  owner: 'Titular',
+  admin: 'Administrador',
+  member: 'Miembro',
+};
+
 export function Sidebar({ navItems, activeId, onNavigate, open, onClose }: SidebarProps) {
-  const { user, tenantName, tenants, organization, switchTenant, platformRole } = useAuth();
+  const { user, tenantName, tenants, organization, orgRole, switchTenant, signOut, platformRole } =
+    useAuth();
   const [orgOpen, setOrgOpen] = useState(false);
   const [teamModalOpen, setTeamModalOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const canManageDelegaciones =
     import.meta.env.VITE_CANACO_DELEGACIONES === 'true' &&
     currentBrand.id === 'canaco_merida' &&
     tenants.some((tenant) => tenant.id === 'canaco_merida' && tenant.role !== 'member');
 
   const userInitials = (user?.fullName || user?.email || 'U').slice(0, 2).toUpperCase();
+  const roleLabel = orgRole ? ROLE_LABELS[orgRole] : null;
+
+  const handleSignOut = async () => {
+    setSignOutError('');
+    try {
+      await signOut();
+    } catch (err) {
+      setSignOutError(err instanceof Error ? err.message : 'No se pudo cerrar la sesión.');
+    }
+  };
 
   return (
     <>
@@ -166,19 +185,41 @@ export function Sidebar({ navItems, activeId, onNavigate, open, onClose }: Sideb
             )}
           </nav>
 
-          <div className="flex items-center gap-2.5 border-t border-ds-hairline px-3 py-3">
-            <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-ds-hairline bg-ds-canvas font-sans text-xs font-semibold text-ink">
-              {userInitials}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-sans text-sm font-semibold text-ink">
-                {user?.fullName || 'Contador'}
+          <div className="border-t border-ds-hairline px-3 py-3">
+            <div className="flex items-center gap-2">
+              <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-ds-hairline bg-ds-canvas font-sans text-xs font-semibold text-ink">
+                {userInitials}
               </span>
-              <span className="block truncate font-sans text-xs text-muted">Contador titular</span>
-            </span>
-            <span className="text-body-strong rounded-md border border-ds-hairline bg-surface px-1.5 py-0.5 font-sans text-xs font-medium">
-              PRO
-            </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-sans text-sm font-semibold text-ink">
+                  {user?.fullName || 'Contador'}
+                </span>
+                {roleLabel && (
+                  <span className="block truncate font-sans text-xs text-muted">{roleLabel}</span>
+                )}
+              </span>
+              <Button
+                aria-label="Equipo del despacho"
+                title="Equipo del despacho"
+                onClick={() => setTeamModalOpen(true)}
+                className="h-10 w-10 flex-none border-transparent bg-transparent px-0"
+              >
+                <Users className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+                onClick={() => void handleSignOut()}
+                className="h-10 w-10 flex-none border-transparent bg-transparent px-0 text-ds-error"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
+            {signOutError && (
+              <p role="alert" className="pt-2 font-sans text-xs text-ds-error">
+                {signOutError}
+              </p>
+            )}
           </div>
         </div>
 
