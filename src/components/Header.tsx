@@ -77,11 +77,6 @@ export function Header({
   const [newTenantName, setNewTenantName] = useState('');
   const [actionError, setActionError] = useState('');
   const [teamModalOpen, setTeamModalOpen] = useState(false);
-  const [billingStatus, setBillingStatus] = useState<{
-    isPro: boolean;
-    plan?: string;
-    currentPeriodEnd?: string | null;
-  } | null>(null);
 
   const orgRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
@@ -130,32 +125,6 @@ export function Header({
     import.meta.env.VITE_CANACO_DELEGACIONES === 'true' &&
     currentBrand.id === 'canaco_merida' &&
     tenants.some((tenant) => tenant.id === 'canaco_merida' && tenant.role !== 'member');
-
-  useEffect(() => {
-    const loadBilling = async () => {
-      try {
-        const orgAny = organization as any;
-        const tenantsAny = tenants as any;
-        const userAny = user as any;
-        const currentTenant =
-          orgAny?.id || tenantsAny?.find?.((t: any) => t.isDefault)?.id || userAny?.tenantId;
-        const tenantId = currentTenant || 'ark';
-        const res = await fetch(`/api/billing/status?tenant_id=${encodeURIComponent(tenantId)}`);
-        if (res.ok) {
-          const data = (await res.json()) as any;
-          setBillingStatus({
-            isPro: Boolean(data?.is_pro),
-            plan: data?.plan,
-            currentPeriodEnd: data?.subscription?.currentPeriodEnd || null,
-          });
-        }
-      } catch {
-        // ignore
-      }
-    };
-    void loadBilling();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [(user as any)?.tenantId, organization, tenants]);
 
   return (
     <header
@@ -257,22 +226,6 @@ export function Header({
 
           <SignedIn>
             <div className="flex items-center gap-1.5 sm:gap-3">
-              {/* Plan Badge Pro/Gratis */}
-              <Chip
-                className="hidden xl:inline-flex"
-                title={
-                  billingStatus?.isPro && billingStatus?.currentPeriodEnd
-                    ? `Renueva/caduca: ${billingStatus.currentPeriodEnd}`
-                    : billingStatus?.isPro
-                      ? 'Plan Pro activo'
-                      : 'Plan Gratis'
-                }
-              >
-                <Crown
-                  className={cn('h-3 w-3', billingStatus?.isPro ? 'text-gold-dark' : 'text-muted')}
-                />
-                <span>{billingStatus?.isPro ? 'PRO' : 'GRATIS'}</span>
-              </Chip>
               {/* D1 Cloud Status */}
               <Chip className="hidden text-ds-success xl:inline-flex">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ds-success" />

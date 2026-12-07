@@ -18,12 +18,10 @@ import {
   ShieldAlert,
   ArrowRight,
   CheckCircle2,
-  Lock,
   Users,
   X,
   FileCode,
   MessageSquare,
-  Fingerprint,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Logo } from './Logo';
@@ -38,7 +36,6 @@ interface ToolPreview {
   title: string;
   description: string;
   tag: string;
-  isPremium?: boolean;
 }
 
 type PreviewCategory = 'all' | 'fiscal' | 'sat' | 'cobros' | 'compliance';
@@ -92,7 +89,6 @@ const TOOLS_PREVIEW: ToolPreview[] = [
     description:
       'Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal, Cédula con código QR de verificación de referencia (solo expedientes archivados) y archivo de dispersión bancaria.',
     tag: 'BATCH DOF',
-    isPremium: true,
   },
   {
     icon: ShieldAlert,
@@ -135,7 +131,6 @@ const TOOLS_PREVIEW: ToolPreview[] = [
     description:
       'Pre-validación y timbrado CFDI 4.0 con Facturapi v2 en modo preview / Sandbox SAT (CSD de prueba EKU9003173C9) sin salir de ARK LEDGER.',
     tag: 'Facturapi v2 (Sandbox)',
-    isPremium: true,
   },
   {
     icon: Building2,
@@ -153,7 +148,6 @@ const TOOLS_PREVIEW: ToolPreview[] = [
     description:
       'Metodología en 8 pasos procesales para responder auditorías, cartas invitación y multas con fundamentos legales y plazos estrictos.',
     tag: 'Defensa Fiscal',
-    isPremium: true,
   },
   {
     icon: ShieldAlert,
@@ -470,14 +464,10 @@ export function LandingPage() {
             hacienda estatales. Listo para tus papeles de trabajo.
           </p>
 
-          {/* Caja Freemium: Calculadoras Gratis + Trazabilidad Pro */}
+          {/* Caja de acceso libre */}
           <div className="mx-auto max-w-[800px] rounded-lg border border-ds-hairline bg-ds-canvas p-6 text-left">
             <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 font-sans text-sm font-bold text-ink">
-                  <Fingerprint size={16} className="text-ds-primary" />
-                  <span>Empieza gratis. Sube a Pro cuando lo necesites.</span>
-                </div>
                 <p className="text-sm leading-relaxed text-muted">
                   Las calculadoras y el conversor XML son de acceso libre y sin límite de cálculos
                   diarios. Crea tu cuenta y empieza a calcular en segundos, sin tarjeta.
@@ -566,21 +556,10 @@ export function LandingPage() {
                     </div>
                   </div>
 
-                  {/* Footer de Tarjeta: Gratuito vs Pro */}
-                  {tool.isPremium ? (
-                    <div className="mt-6 flex items-center justify-between border-t border-ds-hairline/60 pt-4 text-xs font-semibold text-ds-primary">
-                      <span className="flex items-center gap-1.5">
-                        <Fingerprint size={13} className="text-ds-primary" />
-                        Requiere Crédito Pro
-                      </span>
-                      <Lock size={13} className="text-muted" />
-                    </div>
-                  ) : (
-                    <div className="mt-6 flex items-center justify-between border-t border-ds-hairline/60 pt-4 text-xs font-semibold text-ink">
-                      <span>Cálculo libre e ilimitado</span>
-                      <CheckCircle2 size={14} className="text-ds-success" />
-                    </div>
-                  )}
+                  <div className="mt-6 flex items-center justify-between border-t border-ds-hairline/60 pt-4 text-xs font-semibold text-ink">
+                    <span>Cálculo libre e ilimitado</span>
+                    <CheckCircle2 size={14} className="text-ds-success" />
+                  </div>
                 </Card>
               );
             })}
@@ -690,62 +669,6 @@ export function LandingPage() {
               <span>Probar herramientas gratis</span>
               <ArrowRight size={15} />
             </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────────────────────
-          MODELO DE NEGOCIO TRANSPARENTE (FREEMIUM)
-      ───────────────────────────────────────────────────────────── */}
-      <section className="border-b border-ds-hairline bg-ds-canvas px-6 py-20 md:px-10">
-        <div className="mx-auto max-w-[1100px] space-y-12">
-          <div className="space-y-3 text-center">
-            <div className="font-sans text-xs font-bold text-ds-primary">Modelo Freemium</div>
-            <h2 className="font-sans text-3xl font-bold leading-[1.1] text-ink md:text-4xl">
-              El valor es gratis. <br />
-              <span className="text-ink">Lo que escala es Pro.</span>
-            </h2>
-            <p className="mx-auto max-w-[620px] text-sm text-muted">
-              Las calculadoras y el conversor XML nunca tendrán costo ni límite de uso diario. Los
-              planes Pro cubren funciones de alto valor operativo: emisión de CFDI 4.0 y
-              automatización masiva para despachos con alto volumen.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="space-y-3 rounded-lg border border-ds-hairline bg-surface p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ds-canvas text-ds-success">
-                <CheckCircle2 size={20} />
-              </div>
-              <h3 className="text-base font-bold text-ink">1. Calculadoras Gratuitas</h3>
-              <p className="text-sm leading-relaxed text-muted">
-                Todas las fórmulas DOF, ISR, IMSS, conversor XML y RESICO son de libre uso. Sin
-                trucos, sin límites de cálculos diarios.
-              </p>
-            </div>
-
-            <div className="space-y-3 rounded-lg border border-ds-hairline bg-surface p-6 ring-1">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ds-canvas font-bold text-ink">
-                <Fingerprint size={20} className="text-ds-primary" />
-              </div>
-              <h3 className="text-base font-bold text-ink">2. Expediente Único</h3>
-              <p className="text-sm leading-relaxed text-muted">
-                Algunas funciones de archivo y generación de documentos pueden requerir un plan de
-                pago. El Folio de Integridad es una referencia interna; no es un sello SHA-256, una
-                constancia NOM-151 ni una certificación oficial.
-              </p>
-            </div>
-
-            <div className="space-y-3 rounded-lg border border-ds-hairline bg-surface p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-ds-canvas font-bold text-ink">
-                <FileCode size={20} className="text-ink" />
-              </div>
-              <h3 className="text-base font-bold text-ink">3. Timbrado & Automatización Masiva</h3>
-              <p className="text-sm leading-relaxed text-muted">
-                Pre-validación y timbrado CFDI 4.0 en modo preview (Sandbox SAT) y procesamiento
-                masivo de nóminas para despachos que manejan alto volumen.
-              </p>
-            </div>
           </div>
         </div>
       </section>

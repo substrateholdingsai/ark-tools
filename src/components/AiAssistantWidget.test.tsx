@@ -130,8 +130,9 @@ describe('AiAssistantWidget', () => {
     fireEvent.click(screen.getByTitle('Enviar mensaje'));
 
     await waitFor(() => {
-      expect(screen.getByText(/ACTIVAR PRO — \$399 MXN \/ MES/i)).toBeInTheDocument();
-      expect(screen.getByText(/Desbloquear ARK LEDGER Pro/i)).toBeInTheDocument();
+      expect(screen.getByText(/Llegaste al límite de consultas de este mes/i)).toBeInTheDocument();
     });
+    expect(screen.queryByText(/PRO/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$399/)).not.toBeInTheDocument();
   });
 });
