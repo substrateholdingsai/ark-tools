@@ -58,7 +58,7 @@ export function Sidebar({ navItems, activeId, onNavigate, open, onClose }: Sideb
         aria-hidden="true"
       />
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden border-r border-ds-hairline bg-surface transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden border-r border-ds-hairline bg-surface transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

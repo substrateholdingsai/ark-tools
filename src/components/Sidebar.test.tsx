@@ -112,4 +112,13 @@ describe('Sidebar', () => {
     expect(screen.queryByText('Titular')).not.toBeInTheDocument();
     expect(screen.queryByText('Contador titular')).not.toBeInTheDocument();
   });
+
+  it('en escritorio la barra es sticky fija a la ventana con altura completa', () => {
+    const { container } = renderSidebar();
+
+    const aside = container.querySelector('aside')!;
+    expect(aside.className).toContain('md:sticky');
+    expect(aside.className).toContain('md:top-0');
+    expect(aside.className).toContain('md:h-screen');
+  });
 });
