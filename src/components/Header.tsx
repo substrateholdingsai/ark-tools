@@ -216,7 +216,6 @@ export function Header({
             <div className="flex items-center gap-1.5">
               <Chip className="hidden sm:inline-flex">
                 <Crown className="h-3 w-3 text-muted" />
-                <span>GRATIS</span>
               </Chip>
               <Button variant="primary" onClick={() => onOpenAuthModal?.()}>
                 ACCESO DESPACHOS

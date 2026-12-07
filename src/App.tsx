@@ -1026,7 +1026,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Calculator}
                   title="Calculadora ISN 2026"
                   description="Impuesto Sobre Nómina en los 32 estados. Tasas oficiales y base gravable."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('isn')}
                 />
@@ -1042,7 +1041,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Building2}
                   title="Calculadora SBC 2026"
                   description="Salario Base de Cotización con factor de integración y tope de 25 UMAs."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('sbc')}
                 />
@@ -1050,7 +1048,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Wallet}
                   title="Nómina Rápida 2026"
                   description="ISR + IMSS obrero. Tarifas progresivas, subsidio al empleo y neto a pagar."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('nomina')}
                 />
@@ -1058,7 +1055,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Scale}
                   title="Finiquitos y Liquidaciones"
                   description="Cálculo LFT con Vacaciones Dignas 2023, aguinaldo y prima de antigüedad."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('finiquitos')}
                 />
@@ -1066,7 +1062,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Calculator}
                   title="Calculadora RESICO 2026"
                   description="ISR e IVA para Personas Físicas (1%-2.5%) y Morales (flujo)."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('resico')}
                 />
@@ -1080,7 +1075,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Calculator}
                   title="Simulador Modalidad 40"
                   description="Proyección de pensión Ley 73 con el Acuerdo DOF 21/10/2026."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('modalidad40')}
                 />
@@ -1088,7 +1082,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Calculator}
                   title="Actualización y Recargos CFF"
                   description="Art. 17-A CFF. Factor INPC y tasa de mora vigente."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('recargos')}
                 />
@@ -1106,7 +1099,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={FileSpreadsheet}
                   title="Conversor XML a CSV/Excel"
                   description="Extrae CFDI 3.3 y 4.0 a CSV. Hasta 200 archivos."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('xml-excel')}
                 />
@@ -1114,7 +1106,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={ShieldCheck}
                   title="Validador de XMLs"
                   description="Verificación de sellos digitales y cotejo preventivo 69-B."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('validador')}
                 />
@@ -1122,7 +1113,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={FileSpreadsheet}
                   title="Conciliación Anexo 24"
                   description="Cruce CFDI vs Catálogo y Balanza Anexo 24."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('anexo24')}
                 />
@@ -1140,7 +1130,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Globe}
                   title="Generador Links de Pago SPEI"
                   description="Links de cobro instantáneos vía SPEI / Clip Checkout."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('spei')}
                 />
@@ -1154,7 +1143,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Building2}
                   title="Calculadora Leasing"
                   description="Simulador financiero y fiscal de arrendamiento."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('leasing')}
                 />
@@ -1178,7 +1166,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={ShieldAlert}
                   title="Auditoría Legal de Cobranza"
                   description="Compara contratos vs bitácoras CRM, detecta conductas ilícitas."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('auditor-cobranza')}
                 />
@@ -1186,7 +1173,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={Sparkles}
                   title="Mapa de Activos Virtuales"
                   description="Matriz legal sobre 12 conductas con criptoactivos."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('mapa-activos')}
                 />
@@ -1194,7 +1180,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={FileSpreadsheet}
                   title="Balance General Comparativo"
                   description="Análisis Horizontal y Vertical, validación A=P+C."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('balance-general')}
                 />
@@ -1202,7 +1187,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={ShieldAlert}
                   title="Monitor LFPIORPI"
                   description="Evaluación determinista Art. 17 LFPIORPI, semáforo por cliente."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('monitor-lfpiorpi')}
                 />
@@ -1210,7 +1194,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={ShieldAlert}
                   title="Auditor CFDI Atípico"
                   description="Detector de atípicos y matriz de riesgo 5x5."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('auditor-cfdi-atipico')}
                 />
@@ -1218,7 +1201,6 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
                   icon={ShieldAlert}
                   title="Rastreador REPSE"
                   description="Control de proveedores servicios especializados con REPSE vigente. Alertas de expiración y riesgo deducibilidad."
-                  badge="GRATIS"
                   badgeVariant="neutral"
                   onSelect={() => onSelectTool('repse')}
                 />
