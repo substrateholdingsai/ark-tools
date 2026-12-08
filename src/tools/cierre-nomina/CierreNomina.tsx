@@ -29,7 +29,7 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
-import { Button, Select, SegmentedControl, Field, Card, DataTile } from '@/components/ds';
+import { Button, Select, SegmentedControl, Field, Card, DataTile, Chip } from '@/components/ds';
 import { ESTADOS, getEstadoById } from '../isn/data/estados';
 import type { Periodo } from '../nomina/types';
 import type {
@@ -471,7 +471,7 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
               </Button>
               <Button
                 type="button"
-                variant="primary"
+                variant="secondary"
 
                 onClick={handleCargarEjemplo}
                 className="text-xs"
@@ -494,7 +494,7 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
               </Button>
               <Button
                 type="button"
-                variant="primary"
+                variant="secondary"
 
                 onClick={handleCargarMuestraCruce}
                 className="text-xs"
@@ -518,6 +518,9 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
         onChange={setActiveTab}
         className="flex flex-wrap gap-2 border-b border-line pb-1"
       />
+      <div className="flex justify-end">
+        <Chip>LFT 132 · SAT 27</Chip>
+      </div>
 
       {/* ══════════════════════════════════════════════════════════════════════════
           PESTAÑA 1: BATCH DOF — CIERRE DE NÓMINA MASIVO
@@ -930,13 +933,13 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
 
                   <Button
                     type="button"
-                    variant="primary"
+                    variant="secondary"
 
                     onClick={() => setShowCedulaModal(true)}
                     className="text-xs"
                   >
                     <Printer size={14} className="mr-1.5" />
-                    Ver Cédula Oficial (PDF & Sello)
+                    Ver CÃ©dula Oficial (PDF & Sello)
                   </Button>
                 </div>
               </div>
@@ -997,7 +1000,18 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
                 </div>
                 <DataTile
                   label="ISN Estatal"
-                  value={`$${cierreCalculado.resumen.totalISNEstatal.toLocaleString('es-MX', { minimumFractionDigits: 2 })}`}
+                  value={
+                    <>
+                      $
+                      {cierreCalculado.resumen.totalISNEstatal.toLocaleString('es-MX', {
+                        minimumFractionDigits: 2,
+                      })}
+                      <p className="mt-0.5 text-xs text-muted">
+                        {cierreCalculado.resumen.isnTasaEfectiva.toFixed(2)}% efectiva ·{' '}
+                        {cierreCalculado.resumen.isnRegimen.replace('_', ' ')}
+                      </p>
+                    </>
+                  }
                   className="rounded-lg border border-warn-wash bg-warn-wash p-4"
                 />
                 <DataTile
@@ -1096,7 +1110,7 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
                 {activeClient ? (
                   <Button
                     type="button"
-                    variant={archivedHash ? 'secondary' : 'primary'}
+                    variant="secondary"
 
                     disabled={isArchiving || Boolean(archivedHash)}
                     onClick={handleArchivarEnExpediente}
@@ -1380,7 +1394,7 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
                   </Button>
                   <Button
                     type="button"
-                    variant="primary"
+                    variant="secondary"
 
                     onClick={() => setShowCedulaCruceModal(true)}
                     className="text-xs"
@@ -1399,7 +1413,9 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
                     <span className="text-xs font-normal text-muted">/100</span>
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-muted">Score de Consistencia</span>
+                    <span className="block text-xs font-bold text-muted">
+                      Score de Consistencia
+                    </span>
                     <span className="text-xs text-muted">Materialidad LISR & LFT</span>
                   </div>
                 </div>
@@ -1427,22 +1443,45 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <DataTile
                   label="Auditados Totales"
-                  value={dictamenCruce.totalColaboradoresAuditados}
+                  value={
+                    <>
+                      {dictamenCruce.totalColaboradoresAuditados}
+                      <p className="mt-1 text-xs text-muted">colaboradores en el lote</p>
+                    </>
+                  }
                   className="rounded-lg border border-line bg-surface-2 p-4"
                 />
                 <DataTile
                   label="Con Discrepancia"
-                  value={dictamenCruce.colaboradoresConDiscrepancia}
+                  value={
+                    <>
+                      {dictamenCruce.colaboradoresConDiscrepancia}
+                      <p className="mt-1 text-xs text-rose-800">requieren aclaración</p>
+                    </>
+                  }
                   className="rounded-lg border border-bad-wash bg-bad-wash p-4"
                 />
                 <DataTile
                   label="Horas Extras Checador"
-                  value={`${dictamenCruce.totalHorasExtrasChecador} hrs`}
+                  value={
+                    <>
+                      {dictamenCruce.totalHorasExtrasChecador} hrs
+                      <p className="mt-1 text-xs text-amber-800">registradas en biométrico</p>
+                    </>
+                  }
                   className="rounded-lg border border-warn-wash bg-warn-wash p-4"
                 />
                 <DataTile
                   label="Horas Extras CFDI"
-                  value={`${dictamenCruce.totalHorasExtrasPagadasCfdi} hrs`}
+                  value={
+                    <>
+                      {dictamenCruce.totalHorasExtrasPagadasCfdi} hrs
+                      <p className="mt-1 text-xs text-blue-800">
+                        Dif: {dictamenCruce.diferenciaNetaHorasExtras > 0 ? '+' : ''}
+                        {dictamenCruce.diferenciaNetaHorasExtras} hrs
+                      </p>
+                    </>
+                  }
                   className="rounded-lg border border-info-wash bg-info-wash p-4"
                 />
               </div>
@@ -1564,7 +1603,7 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
                 {activeClient ? (
                   <Button
                     type="button"
-                    variant={archivedCruceHash ? 'secondary' : 'primary'}
+                    variant="secondary"
 
                     disabled={isArchivingCruce || Boolean(archivedCruceHash)}
                     onClick={handleArchivarCruceEnExpediente}
