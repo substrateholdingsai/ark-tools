@@ -39,6 +39,7 @@ import {
 } from './server/staypuft/staypuftConnector';
 import { cleanupExpiredAuditLogs } from './server/mcpAuditCleanup';
 import { limpiarValidacionesCfdiVencidas } from './server/cfdiValidacion';
+import { handleCfdiValidacionApiRequest } from './server/cfdiValidacionApi';
 
 export interface Env {
   // Assets (SPA)
@@ -506,6 +507,19 @@ async function handleApiRequest(
   );
   if (facturapiResponse) {
     return finalizeApiResponse(facturapiResponse);
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+  // Validador CFDI con registro (web; mismo registro que MCP validar_cfdi)
+  // ─────────────────────────────────────────────────────────────────
+  const cfdiValidacionResponse = await handleCfdiValidacionApiRequest(
+    request,
+    env,
+    corsHeaders,
+    authPrincipal
+  );
+  if (cfdiValidacionResponse) {
+    return finalizeApiResponse(cfdiValidacionResponse);
   }
 
   // Endpoints de API
