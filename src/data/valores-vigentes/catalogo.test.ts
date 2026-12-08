@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CATALOGO_2026, VALORES_POR_ID } from './catalogo';
+import { CATALOGO_2026, FECHA_CORTE_CATALOGO, VALORES_POR_ID } from './catalogo';
 import { evaluarVigencia } from './vigencia';
 
 describe('catálogo de valores vigentes', () => {
@@ -75,5 +75,14 @@ describe('catálogo de valores vigentes', () => {
     expect(obtener('ISN_YUC_2026_GENERAL')).toBe(3.75);
     expect(obtener('ISN_YUC_2026_MICROPEQUENA_NETA')).toBe(3.0);
     expect(obtener('ISN_YUC_2026_GOBIERNO_ESTATAL')).toBe(4.75);
+  });
+});
+
+describe('FECHA_CORTE_CATALOGO', () => {
+  it('es la verificación fechada más reciente del catálogo', () => {
+    const fechas = CATALOGO_2026.flatMap((v) => v.verificadoPor.match(/\d{4}-\d{2}-\d{2}/g) ?? []);
+    expect(fechas.length).toBeGreaterThan(0);
+    expect(FECHA_CORTE_CATALOGO).toBe([...fechas].sort().at(-1));
+    expect(FECHA_CORTE_CATALOGO).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

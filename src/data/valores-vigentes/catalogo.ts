@@ -549,3 +549,15 @@ export const VALORES_POR_ID: ReadonlyMap<string, ValorFiscal> = new Map(
 
 /** Alias de compatibilidad hacia atrás */
 export const CATALOGO_VALORES = CATALOGO_2026;
+
+/**
+ * Fecha de corte del catálogo: la verificación fechada más reciente que consta en
+ * `verificadoPor` (formato YYYY-MM-DD). Se deriva; no se escribe a mano. La usa el
+ * Panel en el chip "Corte".
+ */
+export const FECHA_CORTE_CATALOGO: string = CATALOGO_2026.reduce((max, v) => {
+  for (const fecha of v.verificadoPor.match(/\d{4}-\d{2}-\d{2}/g) ?? []) {
+    if (fecha > max) max = fecha;
+  }
+  return max;
+}, '');
