@@ -289,6 +289,12 @@ Buscar el `key_id` y verificar que su `status` sea `active`. Si es `revoked`, la
 
 ---
 
+## 11. Limitaciones del modo remoto (commit `300f5a5`)
+
+Con este commit, `rotate` y `deactivate` no funcionan en modo remoto (fallan con mensaje claro). `emit` y `revoke` sí funcionan. `deactivate` (baja de despachos) debe resolverse antes del piloto; propuesta pendiente.
+
+---
+
 ## Apéndice: comandos de referencia
 
 ```powershell

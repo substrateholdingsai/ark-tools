@@ -77,3 +77,29 @@ Esto significa que una llave con columna `environment = 'production'` solo auten
 | `ENVIRONMENT`                | `test` (confirmado vía `wrangler versions view`, versión b17d56d0, 2026-11-29) |
 
 Staging no hereda variables, D1 ni IA. Las llaves solo se prueban contra el Worker de pruebas `ark-tools-test-mcp` (ENVIRONMENT=test).
+
+## 6. Comando de deploy y `ENVIRONMENT=test`
+
+El Worker `ark-tools-test-mcp` **no está declarado** en el `wrangler.toml` de este repositorio (ver Sección 2), por lo que ningún script de despliegue de `package.json` lo despliega ni puede fijar su `ENVIRONMENT`.
+
+| Script              | Comando wrangler                                 | `ENVIRONMENT` resultante | ¿Aplica a `ark-tools-test-mcp`? |
+| ------------------- | ------------------------------------------------ | ------------------------ | ------------------------------- |
+| `deploy:preview`    | `pnpm build && wrangler deploy`                  | `development`            | No                              |
+| `deploy:staging`    | `pnpm build && wrangler deploy --env staging`    | `staging`                | No                              |
+| `deploy:production` | `pnpm build && wrangler deploy --env production` | `production`             | No                              |
+
+**No es posible fijar `ENVIRONMENT=test` mediante un comando de deploy de este repositorio.** No existe un `[env.test]` ni un `name = "ark-tools-test-mcp"` en `wrangler.toml`.
+
+El valor `ENVIRONMENT = "test"` de `ark-tools-test-mcp` se confirmó sobre la versión desplegada `b17d56d0-df15-4ab0-bf01-69c67378f089` vía:
+
+```
+wrangler versions view b17d56d0-df15-4ab0-bf01-69c67378f089 --name ark-tools-test-mcp
+```
+
+Salida:
+
+```
+env.ENVIRONMENT ("test")                                     Environment Variable
+```
+
+Para desplegar `ark-tools-test-mcp` con `ENVIRONMENT=test` hay que dirigir el despliegue a ese Worker por separado (su propio proyecto/wrangler.toml o el Dashboard de Cloudflare) y fijar allí la variable `ENVIRONMENT = "test"`.

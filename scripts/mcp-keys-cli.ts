@@ -2,6 +2,9 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { execFileSync } from 'child_process';
+import { pathToFileURL } from 'url';
+
 // ============================================================================
 // Tipos de base de datos D1 (compatibles con Cloudflare Workers D1Database)
 // ============================================================================
@@ -16,6 +19,117 @@ interface D1Statement {
 interface DbLike {
   prepare(sql: string): D1Statement;
   batch(statements: D1Statement[]): Promise<{ results: Array<{ meta: { changes: number } }> }>;
+}
+
+// ============================================================================
+// Implementación de DbLike sobre D1 remoto (wrangler d1 execute --remote)
+// ============================================================================
+
+function sqlLiteral(value: unknown): string {
+  if (value === null || value === undefined) return 'NULL';
+  if (typeof value === 'boolean') return value ? '1' : '0';
+  if (typeof value === 'number') return String(value);
+  const s = String(value);
+  return `'${s.replace(/'/g, "''")}'`;
+}
+
+function interpolate(sql: string, params: unknown[]): string {
+  let i = 0;
+  return sql.replace(/\?/g, () => sqlLiteral(params[i++]));
+}
+
+// Executor inyectable para pruebas. Por defecto usa execFileSync real.
+export const d1Executor = {
+  execute: (
+    cmd: string,
+    args: string[],
+    options: { encoding?: string; maxBuffer?: number }
+  ): Buffer | string => execFileSync(cmd, args, options),
+};
+
+function d1RawExecute(sql: string): any {
+  // Colapsar espacios en blanco (incluidos saltos de línea) para que el SQL viaje en una línea
+  const normalizedSql = sql.replace(/\s+/g, ' ').trim();
+  // execFileSync con arreglo de argumentos: sin shell, sin escape de cmd.exe.
+  // d1Executor puede ser sobrescrito en pruebas para evitar llamar a wrangler real.
+  const output = d1Executor.execute(
+    'wrangler',
+    ['d1', 'execute', 'ark_tools_db', '--remote', '--command', normalizedSql],
+    { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 }
+  );
+  // Extraer el bloque JSON robusto: buscar la primera '[' y la última ']' que cierren un JSON válido
+  const firstBracket = output.indexOf('[');
+  if (firstBracket === -1) throw new Error(`No JSON en la salida de wrangler:\n${output}`);
+  let parsed: any = null;
+  for (let i = firstBracket; i < output.length; i++) {
+    if (output[i] !== '[') continue;
+    let depth = 0;
+    let end = -1;
+    for (let j = i; j < output.length; j++) {
+      if (output[j] === '[') depth++;
+      else if (output[j] === ']') {
+        depth--;
+        if (depth === 0) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (end === -1) continue;
+    try {
+      parsed = JSON.parse(output.slice(i, end + 1));
+      break;
+    } catch {
+      /* intentar siguiente '[' */
+    }
+  }
+  if (!parsed) throw new Error(`No se pudo parsear JSON de wrangler:\n${output}`);
+  return parsed[0];
+}
+
+export class RemoteStatement implements D1Statement {
+  sql: string;
+  private bound = false;
+
+  constructor(sql: string) {
+    this.sql = sql;
+  }
+
+  bind(...params: unknown[]): D1Statement {
+    this.sql = interpolate(this.sql, params);
+    this.bound = true;
+    return this;
+  }
+
+  async run(): Promise<{ meta: { changes: number } }> {
+    const result = d1RawExecute(this.sql);
+    return { meta: { changes: result?.meta?.changes ?? 0 } };
+  }
+
+  async first<T = unknown>(): Promise<T | null> {
+    const result = d1RawExecute(this.sql);
+    const rows = result?.results ?? [];
+    return rows.length > 0 ? (rows[0] as T) : null;
+  }
+
+  async all<T = unknown>(): Promise<{ results: T[] }> {
+    const result = d1RawExecute(this.sql);
+    return { results: result?.results ?? [] };
+  }
+}
+
+export class RemoteDb implements DbLike {
+  prepare(sql: string): D1Statement {
+    return new RemoteStatement(sql);
+  }
+
+  async batch(
+    _statements: D1Statement[]
+  ): Promise<{ results: Array<{ meta: { changes: number } }> }> {
+    throw new Error(
+      'Operaciones atómicas (rotate/deactivate) no soportadas en modo remoto: RemoteDb.batch no usa transacciones D1. Use MockD1Database para pruebas.'
+    );
+  }
 }
 
 // ============================================================================
@@ -37,7 +151,8 @@ export const MCP_TOOL_SCOPES: readonly string[] = [
 
 export const MCP_TOOL_SCOPE_SET = new Set<string>(MCP_TOOL_SCOPES);
 
-const TENANT_AGENT_ID_REGEX = /^[a-z0-9-]{3,32}$/;
+const TENANT_ID_REGEX = /^[a-z0-9_-]{3,64}$/;
+const AGENT_ID_REGEX = /^[a-z0-9-]{3,32}$/;
 const KEY_ID_REGEX = /^[a-zA-Z0-9]+$/;
 
 const DEFAULT_EXPIRES_DAYS = 365;
@@ -74,10 +189,18 @@ export async function hashSecret(secret: string): Promise<string> {
 // Validaciones
 // ============================================================================
 
-export function validateTenantAgentId(value: string, fieldName: string): void {
-  if (!TENANT_AGENT_ID_REGEX.test(value)) {
+export function validateTenantId(value: string): void {
+  if (!TENANT_ID_REGEX.test(value)) {
     throw new Error(
-      `${fieldName} debe tener 3-32 caracteres: minúsculas, números y guiones únicamente.`
+      'tenant_id debe tener 3-64 caracteres: minúsculas, números, guiones y guiones bajos únicamente.'
+    );
+  }
+}
+
+export function validateAgentId(value: string): void {
+  if (!AGENT_ID_REGEX.test(value)) {
+    throw new Error(
+      'agent_id debe tener 3-32 caracteres: minúsculas, números y guiones únicamente.'
     );
   }
 }
@@ -99,6 +222,14 @@ export function validateEnvironment(env: string): void {
 export function validateKeyId(keyId: string): void {
   if (!KEY_ID_REGEX.test(keyId)) {
     throw new Error('key_id debe ser alfanumérico (sin guiones bajos ni caracteres especiales).');
+  }
+}
+
+export function validateOperator(value: string): void {
+  if (!/^[A-Za-z0-9 _.@-]{1,64}$/.test(value)) {
+    throw new Error(
+      'operador debe tener 1-64 caracteres: letras, números, espacios, punto, guion bajo, arroba o guion únicamente.'
+    );
   }
 }
 
@@ -140,11 +271,12 @@ export interface EmitArgs {
   scopes: string[];
   env: string;
   createdBy: string;
+  expiresAt?: string;
 }
 
 export async function emitKey(db: DbLike, args: EmitArgs): Promise<string> {
-  validateTenantAgentId(args.tenant, 'tenant_id');
-  validateTenantAgentId(args.agent, 'agent_id');
+  validateTenantId(args.tenant);
+  validateAgentId(args.agent);
   validateScopes(args.scopes);
   validateEnvironment(args.env);
 
@@ -154,7 +286,9 @@ export async function emitKey(db: DbLike, args: EmitArgs): Promise<string> {
   const secreto = generateSecret();
   const secretHash = await hashSecret(secreto);
   const now = new Date().toISOString();
-  const expiresAt = new Date(Date.now() + DEFAULT_EXPIRES_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = args.expiresAt
+    ? new Date(args.expiresAt).toISOString()
+    : new Date(Date.now() + DEFAULT_EXPIRES_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
   await db
     .prepare(
@@ -347,7 +481,7 @@ export interface DeactivateArgs {
 }
 
 export async function deactivateTenant(db: DbLike, args: DeactivateArgs): Promise<void> {
-  validateTenantAgentId(args.tenant, 'tenant_id');
+  validateTenantId(args.tenant);
 
   const now = new Date().toISOString();
 
@@ -477,20 +611,26 @@ interface ParsedArgs {
   args: Record<string, string>;
 }
 
-function parseArgs(argv: string[]): ParsedArgs {
+export function parseArgs(argv: string[]): ParsedArgs {
   const command = argv[0] ?? '';
   const args: Record<string, string> = {};
+  // Flags booleanos (no consumen el siguiente argumento).
+  const BOOLEAN_FLAGS = new Set(['remote']);
 
   for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
-      const next = argv[i + 1];
-      if (next !== undefined && !next.startsWith('--')) {
-        args[key] = next;
-        i++;
+      if (BOOLEAN_FLAGS.has(key)) {
+        args[key] = 'true';
       } else {
-        args[key] = '';
+        const next = argv[i + 1];
+        if (next !== undefined && !next.startsWith('--')) {
+          args[key] = next;
+          i++;
+        } else {
+          args[key] = '';
+        }
       }
     }
   }
@@ -522,6 +662,23 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
   const parsed = parseArgs(argv);
   const { command, args } = parsed;
 
+  // --remote es obligatorio para cualquier operación contra D1 remoto.
+  if (args.remote === undefined) {
+    console.error('Error: Falta el argumento requerido: --remote');
+    console.error('El CLI solo escribe en la base de datos D1 remota (ark_tools_db).');
+    console.error(
+      'Ejemplo: mcp-keys-cli emit --remote --tenant <id> --agent <id> --scopes <s> --env local --created-by <op>'
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  // Imprimir destino antes de cualquier escritura.
+  const writeCommands = new Set(['emit', 'rotate', 'revoke', 'deactivate']);
+  if (writeCommands.has(command)) {
+    console.error(`Destino: D1 remota 'ark_tools_db' (COMPARTIDA con producción), modo --remote`);
+  }
+
   try {
     switch (command) {
       case 'emit': {
@@ -530,14 +687,17 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
         const scopes = parseScopes(requireArg(args, 'scopes'));
         const env = requireArg(args, 'env');
         const createdBy = requireArg(args, 'created-by');
+        validateOperator(createdBy);
+        const expiresAt = args['expires-at'] ?? args.expira ?? undefined;
 
-        await emitKey(db, { tenant, agent, scopes, env, createdBy });
+        await emitKey(db, { tenant, agent, scopes, env, createdBy, expiresAt });
         break;
       }
 
       case 'rotate': {
         const keyId = requireArg(args, 'key-id');
         const createdBy = requireArg(args, 'created-by');
+        validateOperator(createdBy);
 
         await rotateKey(db, { keyId, createdBy });
         break;
@@ -546,6 +706,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
       case 'revoke': {
         const keyId = requireArg(args, 'key-id');
         const createdBy = requireArg(args, 'created-by');
+        validateOperator(createdBy);
 
         await revokeKey(db, { keyId, createdBy });
         break;
@@ -554,6 +715,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
       case 'deactivate': {
         const tenant = requireArg(args, 'tenant');
         const operator = requireArg(args, 'operator');
+        validateOperator(operator);
 
         await deactivateTenant(db, { tenant, operator });
         break;
@@ -569,15 +731,22 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
         console.error('Uso: mcp-keys-cli <emit|rotate|revoke|list> [opciones]');
         console.error('');
         console.error('Opciones comunes:');
+        console.error('  --remote              Obligatorio: escribe en D1 remota (ark_tools_db)');
         console.error(
-          '  --tenant <id>       ID del tenant (3-32 chars, minúsculas/números/guiones)'
+          '  --tenant <id>       ID del tenant (3-64 chars, minúsculas/números/guiones/guiones bajos)'
         );
         console.error(
           '  --agent <id>        ID del agente (3-32 chars, minúsculas/números/guiones)'
         );
         console.error('  --scopes <list>     Lista de scopes separados por comas');
         console.error('  --env <local|production>  Entorno');
-        console.error('  --created-by <op>   Operador que ejecuta la acción');
+        console.error(
+          '  --expires-at <date>  Fecha de expiración ISO 8601 (opcional, alias --expira)'
+        );
+        console.error('  --expira <date>      Alias de --expires-at');
+        console.error(
+          '  --created-by <op>   Operador que ejecuta la acción (1-64 chars, alfanumérico/espacio/punto/guion bajo/arroba/guion)'
+        );
         console.error('  --key-id <id>       ID de la llave (para rotate/revoke)');
         console.error('  --operator <op>     Operador que ejecuta la baja (para deactivate)');
         process.exitCode = 1;
@@ -588,13 +757,7 @@ export async function runCli(db: DbLike, argv: string[]): Promise<void> {
   }
 }
 
-if (typeof import.meta !== 'undefined' && import.meta.url === `file://${process.argv[1]}`) {
-  const db = {
-    prepare: () => {
-      throw new Error(
-        'DB no inyectada: provea una implementación de DbLike conectada a D1 (local o remota).'
-      );
-    },
-  } as unknown as DbLike;
+if (typeof import.meta !== 'undefined' && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const db = new RemoteDb();
   void runCli(db, process.argv.slice(2));
 }
