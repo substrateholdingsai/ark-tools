@@ -939,7 +939,7 @@ export function CierreNomina({ onBack }: CierreNominaProps) {
                     className="text-xs"
                   >
                     <Printer size={14} className="mr-1.5" />
-                    Ver CÃ©dula Oficial (PDF & Sello)
+                    Ver Cédula Oficial (PDF & Sello)
                   </Button>
                 </div>
               </div>
