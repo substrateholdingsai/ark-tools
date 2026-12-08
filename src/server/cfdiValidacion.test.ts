@@ -8,7 +8,9 @@ import {
   MAX_XML_CFDI_LENGTH,
   MOTOR_VALIDADOR_CFDI_VERSION,
   VALIDAR_CFDI_TOOL,
+  corteRetencionCfdi,
   ejecutarValidarCfdi,
+  limpiarValidacionesCfdiVencidas,
   enmascararRfc,
   sha256Hex,
 } from './cfdiValidacion';
@@ -61,8 +63,8 @@ function d1ConMigracion() {
         bind(...params: unknown[]) {
           return {
             async run() {
-              sqlite.prepare(sql).run(...(params as never[]));
-              return { success: true };
+              const r = sqlite.prepare(sql).run(...(params as never[]));
+              return { success: true, meta: { changes: Number(r.changes) } };
             },
           };
         },
@@ -282,5 +284,43 @@ describe('validar_cfdi por MCP', () => {
     const payload = (await res.json()) as any;
     expect(payload.result.isError).toBe(true);
     expect(payload.result.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe('retención de un año', () => {
+  it('el corte es la misma fecha un año antes, también en bisiesto', () => {
+    expect(corteRetencionCfdi(new Date('2026-12-08T12:00:00.000Z'))).toBe(
+      '2025-12-08T12:00:00.000Z'
+    );
+    expect(corteRetencionCfdi(new Date('2028-02-29T00:00:00.000Z'))).toBe(
+      '2027-03-01T00:00:00.000Z'
+    );
+  });
+
+  it('borra solo los registros con más de un año', async () => {
+    const { sqlite, db } = d1ConMigracion();
+    const env = { DB: db } as any;
+    await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, new Date('2025-12-01T00:00:00.000Z'));
+    await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, new Date('2025-12-09T00:00:00.000Z'));
+    await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, FECHA);
+    const borrados = await limpiarValidacionesCfdiVencidas(env, FECHA);
+    expect(borrados).toBe(1);
+    expect(filas(sqlite).map((f) => f.created_at)).toEqual([
+      '2025-12-09T00:00:00.000Z',
+      '2026-12-08T12:00:00.000Z',
+    ]);
+  });
+
+  it('no rompe el cron si la tabla no existe', async () => {
+    const db = {
+      prepare: () => ({
+        bind: () => ({
+          run: async () => {
+            throw new Error('no such table');
+          },
+        }),
+      }),
+    };
+    expect(await limpiarValidacionesCfdiVencidas({ DB: db } as any, FECHA)).toBe(0);
   });
 });

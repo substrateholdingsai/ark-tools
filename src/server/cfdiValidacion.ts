@@ -206,3 +206,32 @@ export async function ejecutarValidarCfdi(
     },
   };
 }
+
+/** Retención decidida por Pavel (2026-12-08): un año desde la fecha de cada registro. */
+export const RETENCION_CFDI_VALIDACIONES_ANIOS = 1;
+
+/** Fecha de corte: misma fecha y hora, un año antes (respeta años bisiestos). */
+export function corteRetencionCfdi(ahora: Date): string {
+  const corte = new Date(ahora.getTime());
+  corte.setUTCFullYear(corte.getUTCFullYear() - RETENCION_CFDI_VALIDACIONES_ANIOS);
+  return corte.toISOString();
+}
+
+/** Borra registros con más de un año. Lo llama el cron horario. Nunca lanza. */
+export async function limpiarValidacionesCfdiVencidas(
+  env: Env,
+  ahora: Date = new Date()
+): Promise<number> {
+  const db = getD1(env);
+  if (!db) return 0;
+  try {
+    const result = await db
+      .prepare('DELETE FROM cfdi_validaciones WHERE created_at < ?')
+      .bind(corteRetencionCfdi(ahora))
+      .run();
+    return result.meta?.changes ?? 0;
+  } catch {
+    // Tabla ausente (migración 0021 no aplicada) u otro error de D1: no romper el cron.
+    return 0;
+  }
+}

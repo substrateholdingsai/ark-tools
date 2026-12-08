@@ -6,7 +6,8 @@
 --   - RFC de emisor y receptor solo enmascarados (3 primeros + 3 últimos).
 --   - reglas_falladas: arreglo JSON de {codigo, severidad}; sin descripciones
 --     ni valores, porque el detalle de una regla puede citar RFC o importes.
--- Sin retención automática todavía: el plazo queda pendiente de decisión.
+-- Retención: un año desde created_at (decisión de Pavel, 2026-12-08); la borra
+-- el cron horario con limpiarValidacionesCfdiVencidas.
 
 CREATE TABLE IF NOT EXISTS cfdi_validaciones (
     id TEXT PRIMARY KEY,

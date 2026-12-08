@@ -38,6 +38,7 @@ import {
   verifyStayPuftKey,
 } from './server/staypuft/staypuftConnector';
 import { cleanupExpiredAuditLogs } from './server/mcpAuditCleanup';
+import { limpiarValidacionesCfdiVencidas } from './server/cfdiValidacion';
 
 export interface Env {
   // Assets (SPA)
@@ -232,6 +233,7 @@ export default {
     if (env.ARK_TOOLS_DB) {
       ctx.waitUntil(expireCanacoPaymentIntents(env.ARK_TOOLS_DB, new Date().toISOString()));
       ctx.waitUntil(cleanupExpiredAuditLogs(env));
+      ctx.waitUntil(limpiarValidacionesCfdiVencidas(env));
     }
   },
 } satisfies ExportedHandler<Env>;
