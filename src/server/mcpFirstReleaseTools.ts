@@ -8,4 +8,5 @@ export const MCP_FIRST_RELEASE_TOOL_NAMES = [
   'calc_recargos',
   'calc_retencion_clinicas',
   'get_fiscal_values',
+  'validar_cfdi',
 ] as const;

@@ -32,6 +32,7 @@ export const MCP_TOOL_SCOPES: readonly string[] = [
   'calc_recargos',
   'calc_retencion_clinicas',
   'get_fiscal_values',
+  'validar_cfdi',
 ] as const;
 
 export const MCP_TOOL_SCOPE_SET = new Set<string>(MCP_TOOL_SCOPES);
