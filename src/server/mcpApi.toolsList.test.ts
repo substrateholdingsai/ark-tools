@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { handleMcpApiRequest } from './mcpApi';
-import { AI_TOOLS_CATALOG } from './ai/tools';
+import { MCP_TOOL_DEFINITIONS } from './mcpToolDefinitions';
 import { MCP_FIRST_RELEASE_TOOLS } from './mcpApi';
 import { generateLlmsTxt } from './llmsTxt';
 
@@ -27,7 +27,7 @@ async function listTools() {
 }
 
 describe('MCP tools/list', () => {
-  it('exposes only the nine first-release tools with inputSchema', async () => {
+  it('exposes only the first-release tools with inputSchema', async () => {
     const tools = await listTools();
     expect(tools.map((t) => t.name)).toEqual(MCP_FIRST_RELEASE_TOOLS.map((t) => t.name));
     for (const tool of tools) {
@@ -36,9 +36,9 @@ describe('MCP tools/list', () => {
     }
   });
 
-  it('tools/list returns exactly the nine first-release tools', async () => {
+  it('tools/list returns exactly the ten first-release tools', async () => {
     const tools = await listTools();
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
     expect(tools.map((t) => t.name)).toEqual(MCP_FIRST_RELEASE_TOOLS.map((t) => t.name));
     const expected = new Set([
       'calc_isn',
@@ -50,6 +50,7 @@ describe('MCP tools/list', () => {
       'calc_recargos',
       'calc_retencion_clinicas',
       'get_fiscal_values',
+      'validar_cfdi',
     ]);
     expect(new Set(tools.map((t) => t.name))).toEqual(expected);
   });
@@ -57,7 +58,7 @@ describe('MCP tools/list', () => {
   it('forwards annotations verbatim from the catalog', async () => {
     const tools = await listTools();
     for (const tool of tools) {
-      const source = AI_TOOLS_CATALOG.find((t) => t.name === tool.name)!;
+      const source = MCP_TOOL_DEFINITIONS.find((t) => t.name === tool.name)!;
       if (!source.annotations) {
         expect(tool.annotations).toBeUndefined();
         continue;
@@ -99,7 +100,7 @@ describe('MCP tools/list', () => {
     }
   });
 
-  it('the nine names in /llms.txt match the nine names tools/list returns', async () => {
+  it('the names in /llms.txt match the names tools/list returns', async () => {
     const tools = await listTools();
     const text = generateLlmsTxt();
     const toolNames = tools.map((t) => t.name);

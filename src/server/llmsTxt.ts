@@ -9,7 +9,7 @@
 import { CATALOGO_2026 } from '../data/valores-vigentes/catalogo';
 import { CATALOGO_HERRAMIENTAS, TOTAL_HERRAMIENTAS } from '../data/catalogo-herramientas';
 import { CURRENT_CATALOG_VERSION } from './d1Api.expediente';
-import { AI_TOOLS_CATALOG } from './ai/tools';
+import { MCP_TOOL_DEFINITIONS } from './mcpToolDefinitions';
 import type { AiToolFunction } from './ai/types';
 import { MCP_FIRST_RELEASE_TOOL_NAMES } from './mcpFirstReleaseTools';
 
@@ -56,7 +56,7 @@ function renderCatalogoHerramientas(): string {
 function mcpFirstReleaseTools(): AiToolFunction[] {
   const result: AiToolFunction[] = [];
   for (const name of MCP_FIRST_RELEASE_TOOL_NAMES) {
-    const tool = AI_TOOLS_CATALOG.find((t) => t.name === name);
+    const tool = MCP_TOOL_DEFINITIONS.find((t) => t.name === name);
     if (tool) result.push(tool);
   }
   return result;
@@ -72,7 +72,7 @@ function renderMcpDiscoveryShort(): string {
 - **Endpoint:** https://ledger.arksystems.site/mcp
 - **Autenticación:** API key dedicada y acotada por tenant (OAuth diferido al gateway Sentinela).
 - **Scopes:** \`mcp:read\`, \`mcp:calculate\`
-- **Herramientas (9):**
+- **Herramientas (${mcpFirstReleaseTools().length}):**
 ${lines.join('\n')}
 `;
 }

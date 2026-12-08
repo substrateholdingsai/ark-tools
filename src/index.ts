@@ -9,6 +9,7 @@
  * @see wrangler.toml — Configuración del worker
  */
 
+import { limpiarValidacionesCfdiVencidas } from './server/cfdiValidacion';
 import { handleD1ApiRequest } from './server/d1Api';
 import { handleAiApiRequest } from './server/ai/aiApi';
 import { handleMcpApiRequest } from './server/mcpApi';
@@ -226,6 +227,7 @@ export default {
   ): Promise<void> {
     if (env.ARK_TOOLS_DB) {
       ctx.waitUntil(expireCanacoPaymentIntents(env.ARK_TOOLS_DB, new Date().toISOString()));
+      ctx.waitUntil(limpiarValidacionesCfdiVencidas(env));
     }
   },
 } satisfies ExportedHandler<Env>;

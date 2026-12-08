@@ -4,13 +4,15 @@ import { STAYPUFT_OPERATOR_ID } from './staypuft/staypuftConnector';
 import { hasStayPuftHeader } from './staypuft/staypuftConnector';
 import { resolveTenantById } from './staypuft/staypuftConnector';
 import { timingSafeEqual } from './canacoConektaService';
-import { executeAiTool, AI_TOOLS_CATALOG } from './ai/tools';
+import { executeAiTool } from './ai/tools';
+import { MCP_TOOL_DEFINITIONS } from './mcpToolDefinitions';
+import { VALIDAR_CFDI_TOOL_NAME, ejecutarValidarCfdi } from './cfdiValidacion';
 import { makeMcpToolError, type McpToolError } from './ai/mcpErrors';
 import { MCP_FIRST_RELEASE_TOOL_NAMES } from './mcpFirstReleaseTools';
 
 const MCP_FIRST_RELEASE_TOOL_NAME_SET = new Set<string>(MCP_FIRST_RELEASE_TOOL_NAMES);
 
-export const MCP_FIRST_RELEASE_TOOLS = AI_TOOLS_CATALOG.filter((t) =>
+export const MCP_FIRST_RELEASE_TOOLS = MCP_TOOL_DEFINITIONS.filter((t) =>
   MCP_FIRST_RELEASE_TOOL_NAME_SET.has(t.name)
 );
 
@@ -197,7 +199,8 @@ function validateToolArgs(
   }
   for (const [k, v] of Object.entries(args)) {
     const pschema = props[k] as
-      { type?: string; enum?: unknown[]; minimum?: number; maximum?: number } | undefined;
+      | { type?: string; enum?: unknown[]; minimum?: number; maximum?: number; maxLength?: number }
+      | undefined;
     if (!pschema) continue;
     if (pschema.type === 'number' && typeof v !== 'number') {
       return makeMcpToolError('VALIDATION_ERROR', `El campo ${k} debe ser numérico.`, k);
@@ -205,10 +208,11 @@ function validateToolArgs(
     if (pschema.type === 'string' && typeof v !== 'string') {
       return makeMcpToolError('VALIDATION_ERROR', `El campo ${k} debe ser texto.`, k);
     }
-    if (typeof v === 'string' && v.length > MAX_USER_TEXT_LENGTH) {
+    const maxLength = pschema.maxLength ?? MAX_USER_TEXT_LENGTH;
+    if (typeof v === 'string' && v.length > maxLength) {
       return makeMcpToolError(
         'VALIDATION_ERROR',
-        `El campo ${k} excede ${MAX_USER_TEXT_LENGTH} caracteres.`,
+        `El campo ${k} excede ${maxLength} caracteres.`,
         k
       );
     }
@@ -329,7 +333,10 @@ async function handleOneImpl(req: any, env: Env, tenantId: string): Promise<any 
       }
 
       try {
-        const result = await executeAiTool(name, args, env, tenantId);
+        const result =
+          name === VALIDAR_CFDI_TOOL_NAME
+            ? await ejecutarValidarCfdi(env, args, { tenantId, keyId: null, agentId: null })
+            : await executeAiTool(name, args, env, tenantId);
         if (!result.success) {
           const err =
             result.mcpError ||
@@ -418,7 +425,7 @@ export async function handleMcpApiRequest(
 
   if (request.method === 'GET') {
     return Response.json(
-      { name: 'ARK LEDGER MCP', version: env.APP_VERSION, tools: AI_TOOLS_CATALOG.length },
+      { name: 'ARK LEDGER MCP', version: env.APP_VERSION, tools: MCP_TOOL_DEFINITIONS.length },
       { headers: { ...corsHeaders, 'Cache-Control': 'no-store' } }
     );
   }
