@@ -35,7 +35,7 @@ import { useAuth } from '@/context/AuthContext';
 import apiClient, { type FacturapiInvoiceInputPayload, type ClientRecord } from '@/lib/apiClient';
 import { FacturapiConnectModal } from './components/FacturapiConnectModal';
 import { useFacturapi } from './useFacturapi';
-import { Button, Card, Field, Select, SummaryRow } from '@/components/ds';
+import { Button, Card, Field, SegmentedControl, Select, SummaryRow } from '@/components/ds';
 
 interface TimbradoFacturasProps {
   onBack?: () => void;
@@ -566,44 +566,44 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
       {hasConnectedAccount && (
         <div className="space-y-6">
           {/* Navegación por Pestañas */}
-          <div className="flex items-center gap-2 border-b border-ds-hairline">
-            <Button
-              variant={activeTab === 'nueva' ? 'primary' : 'secondary'}
-              onClick={() => setActiveTab('nueva')}
-              className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold ${
-                activeTab === 'nueva'
-                  ? 'border-ds-primary text-ds-success'
-                  : 'border-transparent text-muted'
-              }`}
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              Nueva Factura
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setActiveTab('historial')}
-              className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold ${
-                activeTab === 'historial'
-                  ? 'border-ds-primary text-ds-success'
-                  : 'border-transparent text-muted'
-              }`}
-            >
-              <History className="h-4 w-4" />
-              Historial Emitido ({(invoices || []).length})
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setActiveTab('cuentas')}
-              className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-bold ${
-                activeTab === 'cuentas'
-                  ? 'border-ds-primary text-ds-success'
-                  : 'border-transparent text-muted'
-              }`}
-            >
-              <Settings className="h-4 w-4" />
-              Cuentas Conectadas ({(accounts || []).length})
-            </Button>
-          </div>
+          <SegmentedControl
+            label="Navegación Timbrado"
+            options={[
+              {
+                value: 'nueva',
+                label: (
+                  <>
+                    <FileSpreadsheet className="h-4 w-4" />
+                    Nueva Factura
+                  </>
+                ),
+                testId: 'tab-nueva',
+              },
+              {
+                value: 'historial',
+                label: (
+                  <>
+                    <History className="h-4 w-4" />
+                    Historial Emitido ({invoices.length})
+                  </>
+                ),
+                testId: 'tab-historial',
+              },
+              {
+                value: 'cuentas',
+                label: (
+                  <>
+                    <Settings className="h-4 w-4" />
+                    Cuentas Conectadas ({accounts.length})
+                  </>
+                ),
+                testId: 'tab-cuentas',
+              },
+            ]}
+            value={activeTab}
+            onChange={setActiveTab}
+            className="border-b border-ds-hairline"
+          />
 
           {/* MENSAJES DE ERROR O ESTADO */}
           {error && (
@@ -717,9 +717,6 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-ds-success" />
-                    <span className="text-xs font-bold text-ds-body-strong">
-                      Empresa Emisora (Cuenta Facturapi)
-                    </span>
                   </div>
                   {accounts.length > 1 && (
                     <span className="text-xs text-muted">
@@ -764,7 +761,7 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
 
               {/* SECCIÓN 1: DATOS DEL RECEPTOR */}
               <Card
-                title="1. Datos Fiscales del Receptor (Cliente)"
+                title="Datos Fiscales del Receptor (Cliente)"
                 step={1}
                 className="space-y-4 p-6"
               >
@@ -883,11 +880,11 @@ export const TimbradoFacturas: React.FC<TimbradoFacturasProps> = ({
               </Card>
 
               {/* SECCIÓN 2: CONCEPTOS / PARTIDAS */}
-              <Card title="2. Conceptos y Servicios a Facturar" step={2} className="space-y-4 p-6">
+              <Card title="Conceptos y Servicios a Facturar" step={2} className="space-y-4 p-6">
                 <div className="flex items-center justify-between border-b border-ds-hairline pb-3">
                   <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
                     <Layers className="h-4 w-4 text-ds-success" />
-                    2. Conceptos y Servicios a Facturar
+                    Conceptos y Servicios a Facturar
                   </h3>
                   <Button
                     type="button"
