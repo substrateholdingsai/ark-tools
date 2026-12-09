@@ -3,7 +3,6 @@ import {
   Target,
   Download,
   RefreshCw,
-  Search,
   Users,
   MessageSquare,
   Sparkles,
@@ -37,6 +36,7 @@ import {
   normalizeMexicanPhone,
   type WhatsAppTenantKey,
 } from '../../lib/whatsappStudio';
+import { Button, Card, DataTile, Field, Select } from '@/components/ds';
 
 interface Lead {
   id: string;
@@ -64,31 +64,31 @@ const STATUSES = [
 const STATUS_LABELS: Record<string, { label: string; badgeClass: string }> = {
   Nuevo: {
     label: 'Nuevo',
-    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+    badgeClass: 'border-ds-primary bg-ds-primary-tint text-ds-primary',
   },
   Mail_enviado_091026: {
     label: 'Mail (09/Oct)',
-    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-ds-body-strong',
   },
   Mail_enviado_121026: {
     label: 'Mail (12/Oct)',
-    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-ds-body-strong',
   },
   WhatsApp_enviado: {
     label: 'WhatsApp Enviado',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-ds-success',
   },
   Respondio_2_whats: {
     label: 'Respondió 2 WA',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-300 font-semibold',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-ds-warning font-semibold',
   },
   Anti_spam: {
     label: 'Anti-Spam',
-    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-muted',
   },
   Bloqueado: {
     label: 'Bloqueado',
-    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-ds-error',
   },
 };
 
@@ -105,7 +105,7 @@ function getStatusBadge(status: string | null): { label: string; badgeClass: str
   }
   return {
     label: s,
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+    badgeClass: 'border-ds-hairline bg-ds-canvas text-ds-body-strong',
   };
 }
 
@@ -584,10 +584,10 @@ export default function LeadsApp() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy/10 text-navy">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ds-primary-tint text-ds-primary">
               <Target size={18} />
             </span>
-            <h2 className="font-orbitron text-lg font-bold text-navy">CRM Prospectos Contables</h2>
+            <h2 className="font-sans text-lg font-bold text-ink">CRM Prospectos Contables</h2>
           </div>
           <p className="mt-1 text-xs text-muted">
             Embudo pericial de prospección y captación de despachos para ARK Tools Platform.
@@ -600,179 +600,188 @@ export default function LeadsApp() {
             target="_blank"
             rel="noopener noreferrer"
             title="Abrir Manual de Usuario del Ecosistema en Google NotebookLM"
-            className="flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/80 px-3.5 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-blue-800 shadow-sm transition hover:bg-blue-100 hover:text-blue-900 active:scale-95"
+            className="flex items-center gap-1.5 rounded-md border border-ds-border-input bg-ds-canvas px-3 py-2 font-sans text-sm font-semibold text-ds-primary shadow-sm transition hover:bg-ds-canvas hover:text-ds-primary"
           >
-            <BookOpen size={14} className="text-blue-600" />
+            <BookOpen size={14} className="text-ds-primary" />
             <span>Manual del Ecosistema</span>
             <ExternalLink size={12} className="opacity-70" />
           </a>
-          <button
+          <Button
+            variant="primary"
             onClick={() => {
               setCreateError(null);
               setIsCreateModalOpen(true);
             }}
-            className="flex items-center gap-1.5 rounded-xl bg-navy px-4 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-navy-dark active:scale-95"
+            disabled={creatingLead}
           >
             <UserPlus size={14} />
             Nuevo Prospecto
-          </button>
-          <button
-            onClick={load}
-            disabled={loading}
-            className="hover:bg-slate-50 flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink shadow-sm transition active:scale-95 disabled:opacity-50"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin text-navy' : 'text-muted'} />
+          </Button>
+          <Button variant="secondary" onClick={load} disabled={loading || creatingLead}>
+            <RefreshCw
+              size={14}
+              className={loading ? 'animate-spin text-ds-primary' : 'text-muted'}
+            />
             Actualizar
-          </button>
-          <button
-            onClick={exportCsv}
-            disabled={leads.length === 0}
-            className="flex items-center gap-2 rounded-xl border border-gold/40 bg-gradient-to-r from-amber-50 to-amber-100/60 px-4 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-navy shadow-sm transition hover:bg-amber-100 active:scale-95 disabled:opacity-50"
-          >
-            <Download size={14} className="text-gold-dark" />
+          </Button>
+          <Button variant="secondary" onClick={exportCsv} disabled={leads.length === 0}>
+            <Download size={14} className="text-ds-primary" />
             Exportar CSV
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* KPI Cards — ARK Design System */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <DataTile
+          label={
+            <span className="flex items-center gap-1.5">
+              <Users size={14} className="text-ds-primary" />
               Total Leads
             </span>
-            <Users size={16} className="text-navy" />
-          </div>
-          <div className="mt-2 font-orbitron text-2xl font-bold text-navy">{stats.total}</div>
-          <p className="mt-1 text-[11px] text-muted">Catálogo consolidado</p>
-        </div>
+          }
+          value={
+            <>
+              <span className="block">{stats.total}</span>
+              <span className="block text-xs text-muted">Catálogo consolidado</span>
+            </>
+          }
+        />
 
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <DataTile
+          label={
+            <span className="flex items-center gap-1.5">
+              <Sparkles size={14} className="text-ds-primary" />
               Nuevos
             </span>
-            <Sparkles size={16} className="text-blue-600" />
-          </div>
-          <div className="mt-2 font-orbitron text-2xl font-bold text-blue-600">{stats.nuevos}</div>
-          <p className="mt-1 text-[11px] text-muted">Pendientes de contacto</p>
-        </div>
+          }
+          value={
+            <>
+              <span className="block">{stats.nuevos}</span>
+              <span className="block text-xs text-muted">Pendientes de contacto</span>
+            </>
+          }
+        />
 
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <DataTile
+          label={
+            <span className="flex items-center gap-1.5">
+              <Phone size={14} className="text-ds-body-strong" />
               Contactados
             </span>
-            <Phone size={16} className="text-indigo-600" />
-          </div>
-          <div className="mt-2 font-orbitron text-2xl font-bold text-indigo-600">
-            {stats.contactados}
-          </div>
-          <p className="mt-1 text-[11px] text-muted">Mail / WA emitido</p>
-        </div>
+          }
+          value={
+            <>
+              <span className="block">{stats.contactados}</span>
+              <span className="block text-xs text-muted">Mail / WA emitido</span>
+            </>
+          }
+        />
 
-        <div className="rounded-2xl border border-gold/40 bg-gradient-to-br from-white to-amber-50/30 p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-orbitron text-[11px] font-semibold uppercase tracking-wider text-navy">
+        <DataTile
+          label={
+            <span className="flex items-center gap-1.5">
+              <MessageSquare size={14} className="text-ds-success" />
               Respondieron
             </span>
-            <MessageSquare size={16} className="text-gold" />
-          </div>
-          <div className="mt-2 font-orbitron text-2xl font-bold text-emerald-600">
-            {stats.respondieron}
-          </div>
-          <p className="mt-1 text-[11px] font-medium text-gold-dark">Interés calificado</p>
-        </div>
+          }
+          value={
+            <>
+              <span className="block">{stats.respondieron}</span>
+              <span className="block text-xs font-medium text-ds-success">Interés calificado</span>
+            </>
+          }
+        />
 
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
+        <DataTile
+          label={
+            <span className="flex items-center gap-1.5">
+              <ShieldAlert size={14} className="text-ds-error" />
               Bajas / Spam
             </span>
-            <ShieldAlert size={16} className="text-purple-600" />
-          </div>
-          <div className="mt-2 font-orbitron text-2xl font-bold text-purple-600">
-            {stats.antispam}
-          </div>
-          <p className="mt-1 text-[11px] text-muted">Descartados</p>
-        </div>
+          }
+          value={
+            <>
+              <span className="block">{stats.antispam}</span>
+              <span className="block text-xs text-muted">Descartados</span>
+            </>
+          }
+        />
       </div>
 
       {/* Barra de Búsqueda y Filtros */}
-      <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
-            />
+      <Card className="p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+          <Field htmlFor="leads-buscador" label="Buscar por despacho, web, email o contacto...">
             <input
+              id="leads-buscador"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && load()}
               placeholder="Buscar por despacho, web, email o contacto..."
-              className="bg-slate-50/60 w-full rounded-xl border border-line py-2 pl-9 pr-3 text-xs font-medium text-ink transition placeholder:text-muted focus:border-navy focus:bg-white focus:outline-none"
+              className="w-full rounded-md border border-ds-border-input bg-surface pl-9 pr-4 text-sm text-ink outline-none focus:border-ds-primary"
             />
-          </div>
+          </Field>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={ciudad}
-              onChange={(e) => setCiudad(e.target.value)}
-              className="bg-slate-50/60 rounded-xl border border-line px-3 py-2 text-xs font-medium text-ink transition focus:border-navy focus:bg-white focus:outline-none"
-            >
-              <option value="">Todas las ciudades</option>
-              <option value="Merida">Mérida</option>
-              <option value="Metropolitana">Metropolitana</option>
-              <option value="Durango">Durango</option>
-            </select>
+            <Field htmlFor="leads-ciudad" label="Buscar ciudad">
+              <Select
+                id="leads-ciudad"
+                value={ciudad}
+                onChange={(e) => setCiudad(e.target.value)}
+                className="w-auto min-w-[150px]"
+              >
+                <option value="">Todas las ciudades</option>
+                <option value="Merida">Mérida</option>
+                <option value="Metropolitana">Metropolitana</option>
+                <option value="Durango">Durango</option>
+              </Select>
+            </Field>
 
-            <select
-              value={especialidad}
-              onChange={(e) => setEspecialidad(e.target.value)}
-              className="bg-slate-50/60 rounded-xl border border-line px-3 py-2 text-xs font-medium text-ink transition focus:border-navy focus:bg-white focus:outline-none"
-            >
-              <option value="">Todas las especialidades</option>
-              <option value="Crypto">Crypto</option>
-              <option value="General">General</option>
-              <option value="Cobranza">Cobranza</option>
-              <option value="Abogados">Abogados</option>
-            </select>
+            <Field htmlFor="leads-especialidad" label="Buscar especialidad">
+              <Select
+                id="leads-especialidad"
+                value={especialidad}
+                onChange={(e) => setEspecialidad(e.target.value)}
+                className="w-auto min-w-[150px]"
+              >
+                <option value="">Todas las especialidades</option>
+                <option value="Crypto">Crypto</option>
+                <option value="General">General</option>
+                <option value="Cobranza">Cobranza</option>
+                <option value="Abogados">Abogados</option>
+              </Select>
+            </Field>
 
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="bg-slate-50/60 rounded-xl border border-line px-3 py-2 text-xs font-medium text-ink transition focus:border-navy focus:bg-white focus:outline-none"
-            >
-              <option value="">Todos los estatus</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {STATUS_LABELS[s]?.label || s}
-                </option>
-              ))}
-            </select>
+            <Field htmlFor="leads-estatus" label="Buscar estatus">
+              <Select
+                id="leads-estatus"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="w-auto min-w-[180px]"
+              >
+                <option value="">Todos los estatus</option>
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {STATUS_LABELS[s]?.label || s}
+                  </option>
+                ))}
+              </Select>
+            </Field>
 
-            <button
-              onClick={load}
-              className="rounded-xl bg-navy px-4 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-navy-dark active:scale-95"
-            >
+            <Button variant="secondary" onClick={load}>
               Filtrar
-            </button>
+            </Button>
 
             {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                title="Limpiar filtros"
-                className="hover:bg-slate-50 flex items-center gap-1 rounded-xl border border-line px-3 py-2 text-xs font-medium text-muted transition hover:text-ink"
-              >
+              <Button variant="secondary" onClick={clearFilters} title="Limpiar filtros">
                 <FilterX size={14} />
                 Limpiar
-              </button>
+              </Button>
             )}
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Errores */}
       {error && (
@@ -782,17 +791,17 @@ export default function LeadsApp() {
       )}
 
       {/* Tabla de Prospectos */}
-      <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-        <div className="bg-slate-50/80 flex items-center justify-between border-b border-line px-6 py-4">
+      <div className="overflow-hidden rounded-lg border border-ds-hairline bg-surface shadow-sh1">
+        <div className="flex items-center justify-between border-b border-ds-hairline px-6 py-4">
           <div className="flex items-center gap-2">
-            <Building2 size={16} className="text-navy" />
-            <h3 className="font-orbitron text-xs font-bold uppercase tracking-wider text-navy">
+            <Building2 size={16} className="text-ds-primary" />
+            <h3 className="font-sans text-xs font-bold text-ink">
               Directorio de Prospectos ({leads.length})
             </h3>
           </div>
           {loading && (
             <span className="flex items-center gap-1.5 text-xs text-muted">
-              <RefreshCw size={12} className="animate-spin text-navy" />
+              <RefreshCw size={12} className="animate-spin text-ds-primary" />
               Cargando registros...
             </span>
           )}
@@ -800,26 +809,42 @@ export default function LeadsApp() {
 
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
-            <thead className="bg-slate-50/60 border-b border-line font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <thead className="border-b border-ds-hairline bg-ds-canvas text-xs font-semibold text-muted">
               <tr>
-                <th className="px-5 py-3.5">Despacho / Web</th>
-                <th className="px-5 py-3.5">Contacto</th>
-                <th className="px-5 py-3.5">Canales Directos</th>
-                <th className="px-5 py-3.5">Ubicación</th>
-                <th className="px-5 py-3.5">Especialidad</th>
-                <th className="px-5 py-3.5">Estatus</th>
-                <th className="px-5 py-3.5">Último Contacto</th>
-                <th className="px-5 py-3.5 text-right">Acción Comercial</th>
+                <th scope="col" className="px-5 py-3.5">
+                  Despacho / Web
+                </th>
+                <th scope="col" className="px-5 py-3.5">
+                  Contacto
+                </th>
+                <th scope="col" className="px-5 py-3.5">
+                  Canales Directos
+                </th>
+                <th scope="col" className="px-5 py-3.5">
+                  Ubicación
+                </th>
+                <th scope="col" className="px-5 py-3.5">
+                  Especialidad
+                </th>
+                <th scope="col" className="px-5 py-3.5">
+                  Estatus
+                </th>
+                <th scope="col" className="px-5 py-3.5">
+                  Último Contacto
+                </th>
+                <th scope="col" className="px-5 py-3.5 text-right">
+                  Acción Comercial
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-slate-100 divide-y">
+            <tbody className="divide-y divide-ds-hairline">
               {leads.length === 0 && !loading ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-12 text-center text-muted">
-                    <div className="bg-slate-100 mx-auto flex h-12 w-12 items-center justify-center rounded-full text-muted">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ds-canvas text-muted">
                       <Target size={24} />
                     </div>
-                    <p className="mt-3 font-orbitron text-xs font-semibold text-navy">
+                    <p className="mt-3 font-sans text-xs font-semibold text-ink">
                       No se encontraron prospectos
                     </p>
                     <p className="mt-1 text-xs text-muted">
@@ -832,7 +857,7 @@ export default function LeadsApp() {
                   const statusConfig = getStatusBadge(l.status);
 
                   return (
-                    <tr key={l.id} className="hover:bg-slate-50/80 transition">
+                    <tr key={l.id} className="transition hover:bg-ds-canvas">
                       {/* Web / Dominio */}
                       <td className="px-5 py-3.5 font-medium">
                         {l.web ? (
@@ -840,7 +865,7 @@ export default function LeadsApp() {
                             href={l.web.startsWith('http') ? l.web : `https://${l.web}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-navy hover:text-navy-dark hover:underline"
+                            className="inline-flex items-center gap-1 font-mono text-ds-primary hover:text-ds-primary hover:underline"
                           >
                             <Globe size={13} className="text-muted" />
                             {l.web.replace(/^https?:\/\/(www\.)?/, '')}
@@ -850,9 +875,7 @@ export default function LeadsApp() {
                           <span className="italic text-muted">Sin web registrada</span>
                         )}
                         {l.notas && (
-                          <p className="mt-0.5 max-w-[200px] truncate text-[11px] text-muted">
-                            {l.notas}
-                          </p>
+                          <p className="mt-0.5 max-w-xs truncate text-xs text-muted">{l.notas}</p>
                         )}
                       </td>
 
@@ -871,18 +894,18 @@ export default function LeadsApp() {
                               href={`https://wa.me/${l.whatsapp}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 hover:underline"
+                              className="inline-flex items-center gap-1 font-mono text-xs text-ds-success hover:underline"
                             >
-                              <Phone size={12} className="text-emerald-600" />
+                              <Phone size={12} className="text-ds-success" />
                               {l.whatsapp}
                             </a>
                           ) : (
-                            <span className="text-[11px] text-muted">—</span>
+                            <span className="text-xs text-muted">—</span>
                           )}
                           {l.email && (
                             <a
                               href={`mailto:${l.email}`}
-                              className="inline-flex items-center gap-1 font-mono text-[11px] text-muted hover:text-navy hover:underline"
+                              className="inline-flex items-center gap-1 font-mono text-xs text-muted hover:text-ds-primary hover:underline"
                             >
                               <Mail size={12} />
                               {l.email}
@@ -902,10 +925,10 @@ export default function LeadsApp() {
                       {/* Especialidad */}
                       <td className="px-5 py-3.5">
                         <span
-                          className={`inline-block rounded-lg border px-2 py-0.5 text-[11px] font-medium ${
+                          className={`inline-block rounded-md border px-2 py-0.5 text-xs font-medium ${
                             l.especialidad === 'Crypto'
                               ? 'border-amber-300 bg-amber-50 text-amber-800'
-                              : 'border-slate-200 bg-slate-50 text-slate-700'
+                              : 'border-ds-hairline bg-ds-canvas text-ds-body-strong'
                           }`}
                         >
                           {l.especialidad || 'General'}
@@ -919,7 +942,7 @@ export default function LeadsApp() {
                             value={l.status || 'Nuevo'}
                             disabled={updatingId === l.id}
                             onChange={(e) => handleUpdateStatus(l.id, e.target.value)}
-                            className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition focus:outline-none focus:ring-1 focus:ring-navy ${statusConfig.badgeClass}`}
+                            className={`rounded-md border px-2 py-1 text-xs font-medium transition focus:outline-none focus:ring-1 focus:ring-ds-primary ${statusConfig.badgeClass}`}
                           >
                             {STATUSES.map((s) => (
                               <option key={s} value={s}>
@@ -928,14 +951,14 @@ export default function LeadsApp() {
                             ))}
                           </select>
                           {updatingId === l.id && (
-                            <RefreshCw size={12} className="animate-spin text-navy" />
+                            <RefreshCw size={12} className="animate-spin text-ds-primary" />
                           )}
                         </div>
                       </td>
 
                       {/* Último contacto */}
                       <td className="px-5 py-3.5">
-                        <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+                        <span className="inline-flex items-center gap-1 text-xs text-muted">
                           <Clock size={12} />
                           {l.last_contact || 'Sin registrar'}
                         </span>
@@ -945,31 +968,31 @@ export default function LeadsApp() {
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {l.whatsapp && (
-                            <button
+                            <Button
+                              variant="secondary"
                               onClick={() => openWhatsAppStudioModal(l)}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 font-orbitron text-[11px] font-semibold text-emerald-800 shadow-sm transition hover:bg-emerald-600 hover:text-white active:scale-95"
                               title={`Abrir WhatsApp Studio para ${l.whatsapp}`}
                             >
                               <MessageSquare size={11} />
                               WhatsApp Studio
-                            </button>
+                            </Button>
                           )}
                           {l.email ? (
-                            <button
+                            <Button
+                              variant="secondary"
                               onClick={() => openEmailModal(l)}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-navy/20 bg-navy/5 px-2.5 py-1.5 font-orbitron text-[11px] font-semibold text-navy shadow-sm transition hover:bg-navy hover:text-white active:scale-95"
                               title={`Enviar propuesta a ${l.email}`}
                             >
                               <Send size={11} />
                               Enviar Propuesta
-                            </button>
+                            </Button>
                           ) : (
-                            <span className="text-[11px] italic text-muted">Sin email</span>
+                            <span className="text-xs italic text-muted">Sin email</span>
                           )}
                           <button
                             onClick={() => setLeadToDelete(l)}
                             disabled={deletingLead && leadToDelete?.id === l.id}
-                            className="border-slate-200 inline-flex h-7 w-7 items-center justify-center rounded-lg border bg-white text-muted transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95 disabled:opacity-50"
+                            className="rounded-md border border-ds-hairline bg-ds-canvas px-2 py-1 text-xs text-muted transition hover:text-ds-error disabled:opacity-50"
                             title="Eliminar prospecto"
                           >
                             <Trash2 size={13} />
@@ -987,17 +1010,15 @@ export default function LeadsApp() {
 
       {/* MODAL DE CREACIÓN DE PROSPECTO */}
       {isCreateModalOpen && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center justify-between border-b border-line pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-ds-hairline bg-surface p-6 shadow-sh1 sm:p-8">
+            <div className="flex items-center justify-between border-b border-ds-hairline pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy/10 text-navy">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ds-primary-tint text-ds-primary">
                   <UserPlus size={20} />
                 </div>
                 <div>
-                  <h3 className="font-orbitron text-base font-bold text-navy">
-                    Añadir Nuevo Prospecto
-                  </h3>
+                  <h3 className="font-sans text-base font-bold text-ink">Añadir Nuevo Prospecto</h3>
                   <p className="text-xs text-muted">
                     Registrar despacho o contacto en el CRM de ARK Tools
                   </p>
@@ -1006,7 +1027,7 @@ export default function LeadsApp() {
               <button
                 onClick={() => setIsCreateModalOpen(false)}
                 disabled={creatingLead}
-                className="hover:bg-slate-100 rounded-lg p-1.5 text-muted transition hover:text-ink"
+                className="rounded-md p-1.5 text-muted transition hover:bg-ds-canvas hover:text-ds-primary disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -1014,151 +1035,144 @@ export default function LeadsApp() {
 
             <form onSubmit={handleCreateLead} className="mt-5 space-y-4">
               {createError && (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                  <AlertCircle size={15} className="shrink-0 text-rose-600" />
+                <div className="flex items-center gap-2 rounded-md border border-ds-error bg-ds-error/10 p-3 text-xs text-ds-error">
+                  <AlertCircle size={15} className="shrink-0 text-ds-error" />
                   <span>{createError}</span>
                 </div>
               )}
 
-              <div>
-                <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Nombre del Despacho o Contacto *
-                </label>
+              <Field htmlFor="lead-contacto" label="Nombre del Despacho o Contacto *">
                 <input
+                  id="lead-contacto"
                   required
                   value={newLeadForm.contacto_nombre}
                   onChange={(e) =>
                     setNewLeadForm({ ...newLeadForm, contacto_nombre: e.target.value })
                   }
                   placeholder="ej. Despacho Pérez & Asociados / CP Juan Pérez"
-                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
+                  className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
                 />
-              </div>
+              </Field>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Correo Electrónico
-                  </label>
-                  <input
-                    type="email"
-                    value={newLeadForm.email}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
-                    placeholder="contacto@despacho.mx"
-                    className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
+                  <Field htmlFor="lead-email" label="Correo Electrónico">
+                    <input
+                      id="lead-email"
+                      type="email"
+                      value={newLeadForm.email}
+                      onChange={(e) => setNewLeadForm({ ...newLeadForm, email: e.target.value })}
+                      placeholder="contacto@despacho.mx"
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    WhatsApp (E.164 o 10 dígitos)
-                  </label>
-                  <input
-                    value={newLeadForm.whatsapp}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, whatsapp: e.target.value })}
-                    placeholder="ej. 5219991234567 o 9991234567"
-                    className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Sitio Web
-                  </label>
-                  <input
-                    value={newLeadForm.web}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, web: e.target.value })}
-                    placeholder="https://despacho.mx"
-                    className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Ciudad
-                  </label>
-                  <select
-                    value={newLeadForm.ciudad}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, ciudad: e.target.value })}
-                    className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  >
-                    <option value="Merida">Mérida</option>
-                    <option value="Metropolitana">Metropolitana</option>
-                    <option value="Durango">Durango</option>
-                    <option value="Guadalajara">Guadalajara</option>
-                    <option value="Monterrey">Monterrey</option>
-                    <option value="Nacional">Nacional</option>
-                  </select>
+                  <Field htmlFor="lead-whatsapp" label="WhatsApp (E.164 o 10 dígitos)">
+                    <input
+                      id="lead-whatsapp"
+                      value={newLeadForm.whatsapp}
+                      onChange={(e) => setNewLeadForm({ ...newLeadForm, whatsapp: e.target.value })}
+                      placeholder="ej. 5219991234567 o 9991234567"
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Especialidad
-                  </label>
-                  <select
-                    value={newLeadForm.especialidad}
-                    onChange={(e) =>
-                      setNewLeadForm({ ...newLeadForm, especialidad: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  >
-                    <option value="General">General</option>
-                    <option value="Fiscal">Fiscal</option>
-                    <option value="Crypto">Crypto</option>
-                    <option value="Cobranza">Cobranza</option>
-                    <option value="Abogados">Abogados</option>
-                  </select>
+                  <Field htmlFor="lead-web" label="Sitio Web">
+                    <input
+                      id="lead-web"
+                      value={newLeadForm.web}
+                      onChange={(e) => setNewLeadForm({ ...newLeadForm, web: e.target.value })}
+                      placeholder="https://despacho.mx"
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Estatus Inicial
-                  </label>
-                  <select
-                    value={newLeadForm.status}
-                    onChange={(e) => setNewLeadForm({ ...newLeadForm, status: e.target.value })}
-                    className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {STATUS_LABELS[s]?.label || s}
-                      </option>
-                    ))}
-                  </select>
+                  <Field htmlFor="lead-ciudad" label="Ciudad">
+                    <Select
+                      id="lead-ciudad"
+                      value={newLeadForm.ciudad}
+                      onChange={(e) => setNewLeadForm({ ...newLeadForm, ciudad: e.target.value })}
+                      className="w-full"
+                    >
+                      <option value="Merida">Mérida</option>
+                      <option value="Metropolitana">Metropolitana</option>
+                      <option value="Durango">Durango</option>
+                      <option value="Guadalajara">Guadalajara</option>
+                      <option value="Monterrey">Monterrey</option>
+                      <option value="Nacional">Nacional</option>
+                    </Select>
+                  </Field>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <Field htmlFor="lead-especialidad" label="Especialidad">
+                    <Select
+                      id="lead-especialidad"
+                      value={newLeadForm.especialidad}
+                      onChange={(e) =>
+                        setNewLeadForm({ ...newLeadForm, especialidad: e.target.value })
+                      }
+                      className="w-full"
+                    >
+                      <option value="General">General</option>
+                      <option value="Fiscal">Fiscal</option>
+                      <option value="Crypto">Crypto</option>
+                      <option value="Cobranza">Cobranza</option>
+                      <option value="Abogados">Abogados</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div>
+                  <Field htmlFor="lead-status" label="Estatus Inicial">
+                    <Select
+                      id="lead-status"
+                      value={newLeadForm.status}
+                      onChange={(e) => setNewLeadForm({ ...newLeadForm, status: e.target.value })}
+                      className="w-full"
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {STATUS_LABELS[s]?.label || s}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Notas / Observaciones
-                </label>
-                <textarea
-                  rows={3}
-                  value={newLeadForm.notas}
-                  onChange={(e) => setNewLeadForm({ ...newLeadForm, notas: e.target.value })}
-                  placeholder="Información relevante sobre el despacho o necesidades de software..."
-                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                />
+                <Field htmlFor="lead-notas" label="Notas / Observaciones">
+                  <textarea
+                    id="lead-notas"
+                    rows={3}
+                    value={newLeadForm.notas}
+                    onChange={(e) => setNewLeadForm({ ...newLeadForm, notas: e.target.value })}
+                    placeholder="Información relevante sobre el despacho o necesidades de software..."
+                    className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                  />
+                </Field>
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
-                <button
-                  type="button"
+              <div className="mt-6 flex items-center justify-end gap-3 border-t border-ds-hairline pt-4">
+                <Button
+                  variant="secondary"
                   onClick={() => setIsCreateModalOpen(false)}
                   disabled={creatingLead}
-                  className="hover:bg-slate-50 rounded-xl border border-line px-4 py-2 text-xs font-semibold text-muted transition hover:text-ink active:scale-95"
                 >
                   Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={creatingLead}
-                  className="flex items-center gap-2 rounded-xl bg-navy px-5 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-navy-dark active:scale-95 disabled:opacity-50"
-                >
+                </Button>
+                <Button variant="secondary" type="submit" disabled={creatingLead}>
                   {creatingLead ? (
                     <>
                       <RefreshCw size={14} className="animate-spin" />
@@ -1170,7 +1184,7 @@ export default function LeadsApp() {
                       Guardar Prospecto
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             </form>
           </div>
@@ -1179,16 +1193,14 @@ export default function LeadsApp() {
 
       {/* MODAL DE CONFIRMACIÓN DE ELIMINACIÓN */}
       {leadToDelete && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg border border-ds-hairline bg-surface p-6 shadow-sh1 sm:p-7">
             <div className="flex items-start gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 text-rose-600">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ds-error bg-ds-error/10 text-ds-error">
                 <AlertTriangle size={22} />
               </div>
               <div className="flex-1">
-                <h3 className="font-orbitron text-base font-bold text-navy">
-                  ¿Eliminar Prospecto?
-                </h3>
+                <h3 className="font-sans text-base font-bold text-ink">¿Eliminar Prospecto?</h3>
                 <p className="mt-2 text-xs leading-relaxed text-muted">
                   ¿Estás seguro de que deseas eliminar a{' '}
                   <strong className="text-ink">
@@ -1202,21 +1214,15 @@ export default function LeadsApp() {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
-              <button
-                type="button"
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-ds-hairline pt-4">
+              <Button
+                variant="secondary"
                 onClick={() => setLeadToDelete(null)}
                 disabled={deletingLead}
-                className="hover:bg-slate-50 rounded-xl border border-line px-4 py-2 text-xs font-semibold text-muted transition hover:text-ink active:scale-95"
               >
                 Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteLead}
-                disabled={deletingLead}
-                className="flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-rose-700 active:scale-95 disabled:opacity-50"
-              >
+              </Button>
+              <Button variant="secondary" onClick={handleDeleteLead} disabled={deletingLead}>
                 {deletingLead ? (
                   <>
                     <RefreshCw size={14} className="animate-spin" />
@@ -1228,22 +1234,22 @@ export default function LeadsApp() {
                     Eliminar Definitivamente
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
       )}
       {selectedLeadForEmail && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-ds-hairline bg-surface p-6 shadow-sh1 sm:p-8">
             {/* Header del modal */}
-            <div className="flex items-center justify-between border-b border-line pb-4">
+            <div className="flex items-center justify-between border-b border-ds-hairline pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy/10 text-navy">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ds-primary-tint text-ds-primary">
                   <Mail size={20} />
                 </div>
                 <div>
-                  <h3 className="font-orbitron text-base font-bold text-navy">
+                  <h3 className="font-sans text-base font-bold text-ink">
                     Enviar Propuesta Institucional
                   </h3>
                   <p className="text-xs text-muted">
@@ -1254,7 +1260,7 @@ export default function LeadsApp() {
               <button
                 onClick={closeEmailModal}
                 disabled={sendingEmail}
-                className="hover:bg-slate-100 rounded-lg p-1.5 text-muted transition hover:text-ink"
+                className="rounded-md p-1.5 text-muted transition hover:bg-ds-canvas hover:text-ds-primary disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -1264,39 +1270,41 @@ export default function LeadsApp() {
             <div className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Destinatario Oficial
-                  </label>
-                  <div className="bg-slate-50 rounded-xl border border-line px-3 py-2 font-mono text-xs font-medium text-ink">
-                    {selectedLeadForEmail.email}
-                  </div>
+                  <Field htmlFor="email-destinatario" label="Destinatario Oficial">
+                    <div
+                      id="email-destinatario"
+                      className="rounded-md border border-ds-hairline bg-ds-canvas px-3 py-2 font-mono text-xs font-medium text-ink"
+                    >
+                      {selectedLeadForEmail.email}
+                    </div>
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Nombre del Socio / Director
-                  </label>
-                  <input
-                    value={emailRecipientName}
-                    onChange={(e) => setEmailRecipientName(e.target.value)}
-                    placeholder="ej. Lic. Pérez / Director(a)"
-                    className="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
+                  <Field htmlFor="email-recipient-name" label="Nombre del Socio / Director">
+                    <input
+                      id="email-recipient-name"
+                      value={emailRecipientName}
+                      onChange={(e) => setEmailRecipientName(e.target.value)}
+                      placeholder="ej. Lic. Pérez / Director(a)"
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
               </div>
 
               {/* Opción de prueba */}
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5">
-                <label className="mb-1 block font-orbitron text-[11px] font-bold uppercase tracking-wider text-amber-900">
-                  Dirección de Prueba (Opcional)
-                </label>
-                <input
-                  value={emailTestTarget}
-                  onChange={(e) => setEmailTestTarget(e.target.value)}
-                  placeholder="ej. tu-correo@ejemplo.com (dejar vacío para enviar al prospecto real)"
-                  className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 font-mono text-xs font-medium text-ink placeholder:text-muted focus:border-navy focus:outline-none"
-                />
-                <p className="mt-1 text-[11px] text-amber-800">
+              <div className="rounded-md border border-ds-warning bg-ds-warning/10 p-3.5">
+                <Field htmlFor="email-test-target" label="Dirección de Prueba (Opcional)">
+                  <input
+                    id="email-test-target"
+                    value={emailTestTarget}
+                    onChange={(e) => setEmailTestTarget(e.target.value)}
+                    placeholder="ej. tu-correo@ejemplo.com (dejar vacío para enviar al prospecto real)"
+                    className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 font-mono text-xs font-medium text-ink placeholder:text-muted focus:border-ds-primary focus:outline-none"
+                  />
+                </Field>
+                <p className="mt-1 text-xs text-ds-warning">
                   Si escribes un correo aquí, Resend lo enviará solo a esa dirección para que lo
                   revises primero y no cambiará el estatus del prospecto en la base de datos.
                 </p>
@@ -1323,12 +1331,12 @@ export default function LeadsApp() {
 
               {/* Vista previa colapsable */}
               {showHtmlPreview && (
-                <div className="bg-slate-50 max-h-[280px] space-y-3 overflow-y-auto rounded-2xl border border-line p-4 text-xs">
-                  <div className="flex items-center justify-between border-b border-line pb-2">
-                    <span className="font-orbitron font-bold text-navy">
+                <div className="max-h-[280px] space-y-3 overflow-y-auto rounded-lg border border-ds-hairline bg-ds-canvas p-3 text-xs">
+                  <div className="flex items-center justify-between border-b border-ds-hairline pb-2">
+                    <span className="font-sans font-bold text-ink">
                       Asunto: Infraestructura Tecnológica para su Firma
                     </span>
-                    <span className="text-[11px] text-muted">Logo: /logo-email.png</span>
+                    <span className="text-xs text-muted">Logo: /logo-email.png</span>
                   </div>
                   <p className="font-semibold text-ink">
                     Hola <strong>{emailRecipientName || 'Director(a)'}</strong>,
@@ -1339,7 +1347,7 @@ export default function LeadsApp() {
                     software genérico de terceros donde pierden el control y privacidad de sus
                     datos...
                   </p>
-                  <div className="border-slate-200 text-slate-700 rounded-xl border bg-white p-3 font-mono text-[11px]">
+                  <div className="rounded-lg border border-ds-hairline bg-surface p-3 font-mono text-xs text-ds-body-strong">
                     <strong>Plan Corporate Firm (Marca Blanca)</strong>
                     <ul className="mt-1 list-disc space-y-0.5 pl-4">
                       <li>Branding Total en su propio subdominio</li>
@@ -1348,7 +1356,7 @@ export default function LeadsApp() {
                       <li>Noah (AI Privado)</li>
                     </ul>
                   </div>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-xs text-muted">
                     Llamada de coordinación vía WhatsApp: <strong>+52 56 5706 2511</strong>
                   </p>
                 </div>
@@ -1357,16 +1365,16 @@ export default function LeadsApp() {
               {/* Feedback de resultado */}
               {emailFeedback && (
                 <div
-                  className={`flex items-center gap-2 rounded-2xl border p-3.5 text-xs font-medium ${
+                  className={`flex items-center gap-2 rounded-md border p-3.5 text-xs font-medium ${
                     emailFeedback.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-rose-200 bg-rose-50 text-rose-800'
+                      ? 'border-ds-success bg-ds-success/10 text-ds-success'
+                      : 'border-ds-error bg-ds-error/10 text-ds-error'
                   }`}
                 >
                   {emailFeedback.type === 'success' ? (
-                    <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+                    <CheckCircle2 size={16} className="shrink-0 text-ds-success" />
                   ) : (
-                    <AlertCircle size={16} className="shrink-0 text-rose-600" />
+                    <AlertCircle size={16} className="shrink-0 text-ds-error" />
                   )}
                   <span>{emailFeedback.message}</span>
                 </div>
@@ -1374,21 +1382,11 @@ export default function LeadsApp() {
             </div>
 
             {/* Footer con acciones */}
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
-              <button
-                type="button"
-                onClick={closeEmailModal}
-                disabled={sendingEmail}
-                className="hover:bg-slate-50 rounded-xl border border-line px-4 py-2 text-xs font-semibold text-muted transition hover:text-ink active:scale-95"
-              >
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-ds-hairline pt-4">
+              <Button variant="secondary" onClick={closeEmailModal} disabled={sendingEmail}>
                 Cerrar
-              </button>
-              <button
-                type="button"
-                onClick={handleSendProposalEmail}
-                disabled={sendingEmail}
-                className="flex items-center gap-2 rounded-xl bg-navy px-5 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-navy-dark active:scale-95 disabled:opacity-50"
-              >
+              </Button>
+              <Button variant="secondary" onClick={handleSendProposalEmail} disabled={sendingEmail}>
                 {sendingEmail ? (
                   <>
                     <RefreshCw size={14} className="animate-spin" />
@@ -1402,7 +1400,7 @@ export default function LeadsApp() {
                       : 'Confirmar y Enviar al Prospecto'}
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1410,18 +1408,18 @@ export default function LeadsApp() {
 
       {/* MODAL WHATSAPP STUDIO (ENVÍO OUTBOUND CERO COSTO + AUDITORÍA D1) */}
       {selectedLeadForWa && (
-        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-ds-hairline bg-surface p-6 shadow-sh1 sm:p-8">
             {/* Header del modal */}
-            <div className="flex items-center justify-between border-b border-line pb-4">
+            <div className="flex items-center justify-between border-b border-ds-hairline pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ds-success/10 text-ds-success">
                   <MessageSquare size={20} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-orbitron text-base font-bold text-navy">WhatsApp Studio</h3>
-                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    <h3 className="font-sans text-base font-bold text-ink">WhatsApp Studio</h3>
+                    <span className="rounded-full border border-ds-success bg-ds-success/10 px-2.5 py-0.5 font-mono text-xs font-bold text-ds-success">
                       Cero Costo API · wa.me
                     </span>
                   </div>
@@ -1433,7 +1431,7 @@ export default function LeadsApp() {
               <button
                 onClick={closeWhatsAppStudioModal}
                 disabled={sendingWa}
-                className="hover:bg-slate-100 rounded-lg p-1.5 text-muted transition hover:text-ink"
+                className="rounded-md p-1.5 text-muted transition hover:bg-ds-canvas hover:text-ds-primary disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -1443,52 +1441,57 @@ export default function LeadsApp() {
               {/* Selector de Tenant / Remitente y Teléfono Destino */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    Identidad / Tenant Emisor
-                  </label>
-                  <select
-                    aria-label="Identidad Emisor WhatsApp"
-                    value={waTenant}
-                    onChange={(e) => handleChangeWaTenant(e.target.value as WhatsAppTenantKey)}
-                    className="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-navy focus:border-navy focus:outline-none"
-                  >
-                    <option value="ark">Ark Financial Technologies (Marca Blanca)</option>
-                    <option value="canaco_merida">CANACO SERVYTUR Mérida (Institucional)</option>
-                  </select>
+                  <Field htmlFor="wa-tenant" label="Identidad / Tenant Emisor">
+                    <select
+                      id="wa-tenant"
+                      aria-label="Identidad Emisor WhatsApp"
+                      value={waTenant}
+                      onChange={(e) => handleChangeWaTenant(e.target.value as WhatsAppTenantKey)}
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-ds-primary focus:outline-none"
+                    >
+                      <option value="ark">Ark Financial Technologies (Marca Blanca)</option>
+                      <option value="canaco_merida">CANACO SERVYTUR Mérida (Institucional)</option>
+                    </select>
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                    WhatsApp Destino Normalizado (E.164)
-                  </label>
-                  <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2 font-mono text-xs font-semibold text-emerald-900">
-                    <span>+{normalizeMexicanPhone(selectedLeadForWa.whatsapp)}</span>
-                    <span className="text-[10px] font-normal text-emerald-700">
-                      {selectedLeadForWa.ciudad || 'México'} ·{' '}
-                      {selectedLeadForWa.especialidad || 'General'}
-                    </span>
-                  </div>
+                  <Field htmlFor="wa-destino" label="WhatsApp Destino Normalizado (E.164)">
+                    <div
+                      id="wa-destino"
+                      className="flex items-center justify-between rounded-md border border-ds-success bg-ds-success/10 px-3 py-2 font-mono text-xs font-semibold text-ds-success"
+                    >
+                      <span>+{normalizeMexicanPhone(selectedLeadForWa.whatsapp)}</span>
+                      <span className="text-xs font-normal text-ds-success">
+                        {selectedLeadForWa.ciudad || 'México'} ·{' '}
+                        {selectedLeadForWa.especialidad || 'General'}
+                      </span>
+                    </div>
+                  </Field>
                 </div>
               </div>
 
               {/* Selector de Plantilla Dinámica */}
               <div>
-                <label className="mb-1 block font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  Plantilla Comercial ({WS_TENANT_CONFIGS[waTenant].badge})
-                </label>
-                <select
-                  aria-label="Plantilla Comercial WhatsApp"
-                  value={waTemplateId}
-                  onChange={(e) => handleChangeWaTemplate(e.target.value)}
-                  className="bg-slate-50/70 w-full rounded-xl border border-line px-3 py-2 text-xs font-medium text-ink focus:border-navy focus:bg-white focus:outline-none"
+                <Field
+                  htmlFor="wa-template"
+                  label={`Plantilla Comercial (${WS_TENANT_CONFIGS[waTenant].badge})`}
                 >
-                  {WS_TEMPLATES.filter((t) => t.tenant === waTenant).map((tpl) => (
-                    <option key={tpl.id} value={tpl.id}>
-                      [{tpl.category}] {tpl.name}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-1 text-[11px] text-muted">
+                  <select
+                    id="wa-template"
+                    aria-label="Plantilla Comercial WhatsApp"
+                    value={waTemplateId}
+                    onChange={(e) => handleChangeWaTemplate(e.target.value)}
+                    className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-ds-primary focus:bg-surface focus:outline-none"
+                  >
+                    {WS_TEMPLATES.filter((t) => t.tenant === waTenant).map((tpl) => (
+                      <option key={tpl.id} value={tpl.id}>
+                        [{tpl.category}] {tpl.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <p className="mt-1 text-xs text-muted">
                   {WS_TEMPLATES.find((t) => t.id === waTemplateId)?.description}
                 </p>
               </div>
@@ -1496,50 +1499,50 @@ export default function LeadsApp() {
               {/* Variables en tiempo real */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-orbitron text-[10px] font-semibold uppercase tracking-wider text-muted">
-                    Destinatario (&#123;NOMBRE&#125;)
-                  </label>
-                  <input
-                    value={waRecipientName}
-                    onChange={(e) =>
-                      handleUpdateWaVars(e.target.value, waSenderName, waSenderPhone)
-                    }
-                    placeholder="Socio(a) Director(a)"
-                    className="w-full rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
+                  <Field htmlFor="wa-recipient" label="Destinatario (NOMBRE)">
+                    <input
+                      id="wa-recipient"
+                      value={waRecipientName}
+                      onChange={(e) =>
+                        handleUpdateWaVars(e.target.value, waSenderName, waSenderPhone)
+                      }
+                      placeholder="Socio(a) Director(a)"
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-orbitron text-[10px] font-semibold uppercase tracking-wider text-muted">
-                    Ejecutivo (&#123;REMITENTE&#125;)
-                  </label>
-                  <input
-                    value={waSenderName}
-                    onChange={(e) =>
-                      handleUpdateWaVars(waRecipientName, e.target.value, waSenderPhone)
-                    }
-                    className="w-full rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
+                  <Field htmlFor="wa-sender-name" label="Ejecutivo (REMITENTE)">
+                    <input
+                      id="wa-sender-name"
+                      value={waSenderName}
+                      onChange={(e) =>
+                        handleUpdateWaVars(waRecipientName, e.target.value, waSenderPhone)
+                      }
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-1.5 text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-orbitron text-[10px] font-semibold uppercase tracking-wider text-muted">
-                    Teléfono Firma (&#123;TEL_REMITENTE&#125;)
-                  </label>
-                  <input
-                    value={waSenderPhone}
-                    onChange={(e) =>
-                      handleUpdateWaVars(waRecipientName, waSenderName, e.target.value)
-                    }
-                    className="w-full rounded-xl border border-line bg-white px-3 py-1.5 font-mono text-xs font-medium text-ink focus:border-navy focus:outline-none"
-                  />
+                  <Field htmlFor="wa-sender-phone" label="Teléfono Firma (TEL_REMITENTE)">
+                    <input
+                      id="wa-sender-phone"
+                      value={waSenderPhone}
+                      onChange={(e) =>
+                        handleUpdateWaVars(waRecipientName, waSenderName, e.target.value)
+                      }
+                      className="w-full rounded-md border border-ds-border-input bg-surface px-3 py-1.5 font-mono text-xs font-medium text-ink focus:border-ds-primary focus:outline-none"
+                    />
+                  </Field>
                 </div>
               </div>
 
               {/* Editor de mensaje en vivo */}
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="font-orbitron text-[11px] font-semibold uppercase tracking-wider text-muted">
+                  <label className="font-sans text-xs font-semibold text-muted">
                     Mensaje Compilado (Editable antes de abrir WhatsApp)
                   </label>
                   {waIsCustomEdited && (
@@ -1558,7 +1561,7 @@ export default function LeadsApp() {
                           )
                         );
                       }}
-                      className="text-[11px] font-semibold text-navy hover:underline"
+                      className="text-xs font-semibold text-ds-primary hover:underline"
                     >
                       Restaurar plantilla original
                     </button>
@@ -1571,9 +1574,9 @@ export default function LeadsApp() {
                     setWaIsCustomEdited(true);
                     setWaCustomMessage(e.target.value);
                   }}
-                  className="w-full rounded-2xl border border-emerald-200 bg-emerald-50/20 p-3.5 font-sans text-xs leading-relaxed text-ink focus:border-emerald-600 focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-ds-success bg-ds-success/10 p-3.5 font-sans text-xs leading-relaxed text-ink focus:border-ds-success focus:bg-surface focus:outline-none"
                 />
-                <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
+                <div className="mt-1 flex items-center justify-between text-xs text-muted">
                   <span>
                     Al disparar el envío se marcará como <strong>WhatsApp Enviado</strong> y se
                     anexará nota de auditoría.
@@ -1585,16 +1588,16 @@ export default function LeadsApp() {
               {/* Feedback de resultado */}
               {waFeedback && (
                 <div
-                  className={`flex items-center gap-2 rounded-2xl border p-3.5 text-xs font-medium ${
+                  className={`flex items-center gap-2 rounded-md border p-3.5 text-xs font-medium ${
                     waFeedback.type === 'success'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-rose-200 bg-rose-50 text-rose-800'
+                      ? 'border-ds-success bg-ds-success/10 text-ds-success'
+                      : 'border-ds-error bg-ds-error/10 text-ds-error'
                   }`}
                 >
                   {waFeedback.type === 'success' ? (
-                    <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+                    <CheckCircle2 size={16} className="shrink-0 text-ds-success" />
                   ) : (
-                    <AlertCircle size={16} className="shrink-0 text-rose-600" />
+                    <AlertCircle size={16} className="shrink-0 text-ds-error" />
                   )}
                   <span>{waFeedback.message}</span>
                 </div>
@@ -1602,20 +1605,14 @@ export default function LeadsApp() {
             </div>
 
             {/* Footer con acciones */}
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
-              <button
-                type="button"
-                onClick={closeWhatsAppStudioModal}
-                disabled={sendingWa}
-                className="hover:bg-slate-50 rounded-xl border border-line px-4 py-2 text-xs font-semibold text-muted transition hover:text-ink active:scale-95"
-              >
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-ds-hairline pt-4">
+              <Button variant="secondary" onClick={closeWhatsAppStudioModal} disabled={sendingWa}>
                 Cerrar
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
                 onClick={handleDispatchWhatsApp}
                 disabled={sendingWa || !waCustomMessage.trim()}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 font-orbitron text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
               >
                 {sendingWa ? (
                   <>
@@ -1628,7 +1625,7 @@ export default function LeadsApp() {
                     Abrir en WhatsApp y Registrar Actividad
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -398,7 +398,7 @@ export function TeamModal({ isOpen, onClose }: TeamModalProps) {
                                     ? 'border border-amber-300 bg-amber-50 text-amber-900'
                                     : isMemberAdmin
                                       ? 'border border-sky-300 bg-sky-50 text-sky-900'
-                                      : 'border-slate-200 bg-slate-50 text-slate-700 border'
+                                      : 'border border-ds-hairline bg-ds-canvas text-ds-body-strong'
                                 )}
                               >
                                 {isMemberOwner ? (
@@ -406,7 +406,7 @@ export function TeamModal({ isOpen, onClose }: TeamModalProps) {
                                 ) : isMemberAdmin ? (
                                   <Shield size={12} className="text-sky-600" />
                                 ) : (
-                                  <UserCheck size={12} className="text-slate-500" />
+                                  <UserCheck size={12} className="text-muted" />
                                 )}
                                 <span>
                                   {isMemberOwner
@@ -538,7 +538,7 @@ export function TeamModal({ isOpen, onClose }: TeamModalProps) {
                         : 'border-line bg-surface-2 hover:bg-surface'
                     )}
                   >
-                    <UserCheck size={18} className="text-slate-600 shrink-0" />
+                    <UserCheck size={18} className="shrink-0 text-ink-2" />
                     <div>
                       <div className="text-[12px] font-bold text-navy">Colaborador</div>
                       <div className="text-[10px] text-muted">
