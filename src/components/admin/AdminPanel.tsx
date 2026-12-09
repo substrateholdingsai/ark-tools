@@ -25,12 +25,13 @@ import { CanacoAdminPadron } from '../canaco/CanacoAdminPadron';
 
 interface AdminPanelProps {
   onBack: () => void;
+  initialTab?: 'overview' | 'tenants' | 'users' | 'leads' | 'canaco';
 }
 
-export function AdminPanel({ onBack }: AdminPanelProps) {
+export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'overview' | 'tenants' | 'users' | 'leads' | 'canaco'>(
-    'overview'
+    initialTab
   );
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -191,6 +192,8 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
         {/* Tab Selector */}
         <div className="mb-6 flex border-b border-line">
           <button
+            role="tab"
+            aria-selected={activeTab === 'overview'}
             onClick={() => setActiveTab('overview')}
             className={`flex items-center gap-2 border-b-2 px-5 py-3 font-orbitron text-[12px] font-bold tracking-wider transition ${
               activeTab === 'overview'
@@ -202,6 +205,8 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
             MÉTRICAS & SALUD
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'tenants'}
             onClick={() => setActiveTab('tenants')}
             className={`flex items-center gap-2 border-b-2 px-5 py-3 font-orbitron text-[12px] font-bold tracking-wider transition ${
               activeTab === 'tenants'
@@ -213,6 +218,8 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
             DESPACHOS ({tenants.length})
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'users'}
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 border-b-2 px-5 py-3 font-orbitron text-[12px] font-bold tracking-wider transition ${
               activeTab === 'users'
@@ -224,6 +231,8 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
             USUARIOS ({users.length})
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'leads'}
             onClick={() => setActiveTab('leads')}
             className={`flex items-center gap-2 border-b-2 px-5 py-3 font-orbitron text-[12px] font-bold tracking-wider transition ${
               activeTab === 'leads'
@@ -235,6 +244,8 @@ export function AdminPanel({ onBack }: AdminPanelProps) {
             CRM PROSPECTOS
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'canaco'}
             onClick={() => setActiveTab('canaco')}
             className={`flex items-center gap-2 border-b-2 px-5 py-3 font-orbitron text-[12px] font-bold tracking-wider transition ${
               activeTab === 'canaco'

@@ -50,6 +50,7 @@ import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
 import { currentBrand } from '@/config/brand';
 import { CanacoPortalBanner, CanacoAdminPadron, CanacoLandingPage } from '@/components/canaco';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { canOpenAdmin } from '@/lib/adminAccess';
 
 // Lazy-loaded tools para optimización máxima de bundle (<150 KB chunk inicial) con resiliencia ante despliegues
 const CalculadoraISN = lazyWithRetry(() =>
@@ -201,6 +202,7 @@ export function App() {
     tenants.some((tenant) => tenant.id === 'canaco_merida' && tenant.role !== 'member');
   const { loadDemoData } = useExpediente();
   const [activeTool, setActiveTool] = useState<ToolId>(readToolFromLocation);
+  const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'leads'>('overview');
   const [activeNavFilter, setActiveNavFilter] = useState<NavFilter>('dashboard');
   const [showSiemWelcome, setShowSiemWelcome] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -262,10 +264,21 @@ export function App() {
 
     if (id === 'admin') {
       if (
-        platformRole === 'super_admin' ||
-        user?.email?.toLowerCase() === 'horus.i2d@gmail.com' ||
-        canManageDelegaciones
+        canOpenAdmin({
+          platformRole,
+          email: user?.email,
+          canManageDelegaciones,
+        })
       ) {
+        setAdminInitialTab('overview');
+        navigateTo('admin');
+      }
+      return;
+    }
+
+    if (id === 'admin-crm') {
+      if (platformRole === 'super_admin') {
+        setAdminInitialTab('leads');
         navigateTo('admin');
       }
       return;
@@ -325,7 +338,7 @@ export function App() {
           );
         }
         return platformRole === 'super_admin' ? (
-          <AdminPanel onBack={goToDashboard} />
+          <AdminPanel key={adminInitialTab} onBack={goToDashboard} initialTab={adminInitialTab} />
         ) : (
           <Dashboard
             onSelectTool={navigateTo}
@@ -602,7 +615,13 @@ export function App() {
           <div className="flex min-h-screen bg-paper font-sans text-ink antialiased">
             <Sidebar
               navItems={navItems}
-              activeId={activeTool === 'admin' ? 'admin' : activeNavFilter}
+              activeId={
+                activeTool === 'admin'
+                  ? adminInitialTab === 'leads'
+                    ? 'admin-crm'
+                    : 'admin'
+                  : activeNavFilter
+              }
               onNavigate={handleNavigate}
               open={sidebarOpen}
               onClose={() => setSidebarOpen(false)}
