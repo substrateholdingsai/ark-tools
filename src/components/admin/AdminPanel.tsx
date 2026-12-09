@@ -137,9 +137,9 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
             <div>
               <div className="flex items-center gap-2">
                 <Crown size={18} className="text-ds-primary" />
-                <h1 className="font-sans text-base font-bold text-ink">SUPER ADMIN CONSOLE</h1>
+                <h1 className="font-sans text-base font-bold text-ink">Consola Super Admin</h1>
                 <Chip className="border-ds-primary bg-ds-primary-tint font-bold text-ds-primary">
-                  ROOT
+                  Root
                 </Chip>
               </div>
               <p className="text-xs text-muted">
@@ -201,7 +201,7 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
             className={tabClassName('overview')}
           >
             <Activity size={16} />
-            MÉTRICAS & SALUD
+            Métricas y salud
           </button>
           <button
             role="tab"
@@ -210,7 +210,7 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
             className={tabClassName('tenants')}
           >
             <Building2 size={16} />
-            DESPACHOS ({tenants.length})
+            Despachos ({tenants.length})
           </button>
           <button
             role="tab"
@@ -219,7 +219,7 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
             className={tabClassName('users')}
           >
             <Users size={16} />
-            USUARIOS ({users.length})
+            Usuarios ({users.length})
           </button>
           <button
             role="tab"
@@ -228,7 +228,7 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
             className={tabClassName('leads')}
           >
             <Target size={16} />
-            CRM PROSPECTOS
+            CRM de prospectos
           </button>
           <button
             role="tab"
@@ -237,7 +237,7 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
             className={tabClassName('canaco')}
           >
             <Building2 size={16} className="text-ds-primary" />
-            CANACO MÉRIDA
+            CANACO Mérida
           </button>
         </div>
 

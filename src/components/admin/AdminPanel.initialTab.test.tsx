@@ -63,18 +63,18 @@ describe('AdminPanel initialTab', () => {
   it('sin initialTab: la pestaña activa es overview (MÉTRICAS & SALUD)', async () => {
     renderAdminPanel();
 
-    await waitFor(() => expect(screen.getByText(/MÉTRICAS & SALUD/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Métricas y salud/i)).toBeInTheDocument());
 
-    const overviewTab = screen.getByRole('tab', { name: /MÉTRICAS & SALUD/i });
+    const overviewTab = screen.getByRole('tab', { name: /Métricas y salud/i });
     expect(overviewTab).toHaveAttribute('aria-selected', 'true');
   });
 
   it('initialTab="leads": la pestaña CRM PROSPECTOS está activa y renderiza LeadsApp', async () => {
     renderAdminPanel('leads');
 
-    await waitFor(() => expect(screen.getByText(/CRM PROSPECTOS/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/CRM de prospectos/i)).toBeInTheDocument());
 
-    const leadsTab = screen.getByRole('tab', { name: /CRM PROSPECTOS/i });
+    const leadsTab = screen.getByRole('tab', { name: /CRM de prospectos/i });
     expect(leadsTab).toHaveAttribute('aria-selected', 'true');
 
     expect(screen.getByTestId('leads-app')).toBeInTheDocument();

@@ -155,7 +155,7 @@ function tilePorEtiqueta(label: string): HTMLElement {
 
 async function renderPanel() {
   render(<AdminPanel onBack={vi.fn()} />);
-  await screen.findByRole('tab', { name: 'DESPACHOS (2)' });
+  await screen.findByRole('tab', { name: 'Despachos (2)' });
 }
 
 describe('AdminPanel render', () => {
@@ -170,9 +170,9 @@ describe('AdminPanel render', () => {
     await renderPanel();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'SUPER ADMIN CONSOLE' })
+      screen.getByRole('heading', { level: 1, name: 'Consola Super Admin' })
     ).toBeInTheDocument();
-    expect(screen.getByText('ROOT', { exact: true })).toBeInTheDocument();
+    expect(screen.getByText('Root', { exact: true })).toBeInTheDocument();
 
     const volver = screen.getByRole('button', { name: /Volver al Dashboard/ });
     let header: HTMLElement = volver;
@@ -193,11 +193,11 @@ describe('AdminPanel render', () => {
   it('pestañas con conteos y nombres exactos', async () => {
     await renderPanel();
 
-    expect(screen.getByRole('tab', { name: 'MÉTRICAS & SALUD' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'DESPACHOS (2)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'USUARIOS (3)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'CRM PROSPECTOS' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'CANACO MÉRIDA' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Métricas y salud' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Despachos (2)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Usuarios (3)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'CRM de prospectos' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'CANACO Mérida' })).toBeInTheDocument();
   });
 
   it('KPIs del overview con valores y subtextos', async () => {
@@ -252,7 +252,7 @@ describe('AdminPanel render', () => {
   it('pestaña despachos: encabezado + 2 filas con conteos', async () => {
     await renderPanel();
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'DESPACHOS (2)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Despachos (2)' }));
 
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(3));
     expect(screen.getByText('Despacho')).toBeInTheDocument();
@@ -273,7 +273,7 @@ describe('AdminPanel render', () => {
   it('pestaña usuarios: encabezado + 3 filas, roles y acciones', async () => {
     await renderPanel();
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'USUARIOS (3)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Usuarios (3)' }));
 
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(4));
     expect(screen.getByText('Despacho(s)')).toBeInTheDocument();
