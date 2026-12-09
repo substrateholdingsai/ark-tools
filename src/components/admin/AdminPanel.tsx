@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { apiClient, type AdminOverview, type AdminUser, type AdminTenant } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
-import { Button, Card, Chip, DataTile } from '@/components/ds';
+import { Button, Card, Chip } from '@/components/ds';
 import LeadsApp from './LeadsApp';
 import { CanacoAdminPadron } from '../canaco/CanacoAdminPadron';
 
@@ -245,102 +245,72 @@ export function AdminPanel({ onBack, initialTab = 'overview' }: AdminPanelProps)
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* KPI Cards */}
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              <DataTile
-                label={
-                  <span className="flex items-center gap-1.5">
-                    <Building2 size={14} className="text-ds-primary" />
-                    Despachos
-                  </span>
-                }
-                value={
-                  <>
-                    <span className="block">{overview?.counts.totalTenants ?? '—'}</span>
-                    <span className="block text-xs text-muted">Organizaciones</span>
-                  </>
-                }
-              />
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+              <Card className="border border-ds-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <Building2 size={14} className="text-ds-primary" />
+                  <span className="text-xs font-medium text-muted">Despachos</span>
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">
+                  {overview?.counts.totalTenants ?? '—'}
+                </p>
+                <p className="text-xs text-muted">Organizaciones</p>
+              </Card>
 
-              <DataTile
-                label={
-                  <span className="flex items-center gap-1.5">
-                    <Users size={14} className="text-ds-primary" />
-                    Usuarios
-                  </span>
-                }
-                value={
-                  <>
-                    <span className="block">{overview?.counts.totalUsers ?? '—'}</span>
-                    <span className="block text-xs font-medium text-ds-success">
-                      {overview?.counts.verifiedUsers ?? 0} verificados
-                    </span>
-                  </>
-                }
-              />
+              <Card className="border border-ds-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <Users size={14} className="text-ds-primary" />
+                  <span className="text-xs font-medium text-muted">Usuarios</span>
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">
+                  {overview?.counts.totalUsers ?? '—'}
+                </p>
+                <p className="text-xs text-muted">
+                  {overview?.counts.verifiedUsers ?? 0} verificados
+                </p>
+              </Card>
 
-              <DataTile
-                label={
-                  <span className="flex items-center gap-1.5">
-                    <UserCheck size={14} className="text-ds-primary" />
-                    Clientes
-                  </span>
-                }
-                value={
-                  <>
-                    <span className="block">{overview?.counts.totalClients ?? '—'}</span>
-                    <span className="block text-xs text-muted">En catálogos D1</span>
-                  </>
-                }
-              />
+              <Card className="border border-ds-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <UserCheck size={14} className="text-ds-primary" />
+                  <span className="text-xs font-medium text-muted">Clientes</span>
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">
+                  {overview?.counts.totalClients ?? '—'}
+                </p>
+                <p className="text-xs text-muted">En catálogos D1</p>
+              </Card>
 
-              <DataTile
-                label={
-                  <span className="flex items-center gap-1.5">
-                    <FileSpreadsheet size={14} className="text-ds-primary" />
-                    Expedientes
-                  </span>
-                }
-                value={
-                  <>
-                    <span className="block">{overview?.counts.totalExpedientes ?? '—'}</span>
-                    <span className="block text-xs text-muted">
-                      Archivados (Folio de Integridad)
-                    </span>
-                  </>
-                }
-              />
+              <Card className="border border-ds-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <FileSpreadsheet size={14} className="text-ds-primary" />
+                  <span className="text-xs font-medium text-muted">Expedientes</span>
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">
+                  {overview?.counts.totalExpedientes ?? '—'}
+                </p>
+                <p className="text-xs text-muted">Archivados (Folio de Integridad)</p>
+              </Card>
 
-              <DataTile
-                label={
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-ds-primary" />
-                    Ledger
-                  </span>
-                }
-                value={
-                  <>
-                    <span className="block">{overview?.counts.totalLedgerEntries ?? '—'}</span>
-                    <span className="block text-xs text-muted">Asientos auditables</span>
-                  </>
-                }
-              />
+              <Card className="border border-ds-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={14} className="text-ds-primary" />
+                  <span className="text-xs font-medium text-muted">Ledger</span>
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">
+                  {overview?.counts.totalLedgerEntries ?? '—'}
+                </p>
+                <p className="text-xs text-muted">Asientos auditables</p>
+              </Card>
 
-              <DataTile
-                label={
-                  <span className="flex items-center gap-1.5">
-                    <Crown size={14} className="text-ds-primary" />
-                    Adopción
-                  </span>
-                }
-                value={
-                  <>
-                    <span className="block">100%</span>
-                    <span className="block text-xs font-medium text-ds-primary">
-                      Multi-Tenant Nativo
-                    </span>
-                  </>
-                }
-              />
+              <Card className="border border-ds-hairline bg-surface p-4">
+                <div className="flex items-center gap-2">
+                  <Crown size={14} className="text-ds-primary" />
+                  <span className="text-xs font-medium text-muted">Adopción</span>
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">100%</p>
+                <p className="text-xs text-muted">Multi-Tenant Nativo</p>
+              </Card>
             </div>
 
             {/* Health Grid */}

@@ -36,7 +36,7 @@ import {
   normalizeMexicanPhone,
   type WhatsAppTenantKey,
 } from '../../lib/whatsappStudio';
-import { Button, Card, DataTile, Field, Select } from '@/components/ds';
+import { Button, Card, Field, Select } from '@/components/ds';
 
 interface Lead {
   id: string;
@@ -632,99 +632,74 @@ export default function LeadsApp() {
       </div>
 
       {/* KPI Cards — ARK Design System */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <DataTile
-          label={
-            <span className="flex items-center gap-1.5">
-              <Users size={14} className="text-ds-primary" />
-              Total Leads
-            </span>
-          }
-          value={
-            <>
-              <span className="block">{stats.total}</span>
-              <span className="block text-xs text-muted">Catálogo consolidado</span>
-            </>
-          }
-        />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+        <Card className="border border-ds-hairline bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <Users size={14} className="text-ds-primary" />
+            <span className="text-xs font-medium text-muted">Total Leads</span>
+          </div>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{stats.total}</p>
+          <p className="text-xs text-muted">Catálogo consolidado</p>
+        </Card>
 
-        <DataTile
-          label={
-            <span className="flex items-center gap-1.5">
-              <Sparkles size={14} className="text-ds-primary" />
-              Nuevos
-            </span>
-          }
-          value={
-            <>
-              <span className="block">{stats.nuevos}</span>
-              <span className="block text-xs text-muted">Pendientes de contacto</span>
-            </>
-          }
-        />
+        <Card className="border border-ds-hairline bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <Sparkles size={14} className="text-ds-primary" />
+            <span className="text-xs font-medium text-muted">Nuevos</span>
+          </div>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{stats.nuevos}</p>
+          <p className="text-xs text-muted">Pendientes de contacto</p>
+        </Card>
 
-        <DataTile
-          label={
-            <span className="flex items-center gap-1.5">
-              <Phone size={14} className="text-ds-body-strong" />
-              Contactados
-            </span>
-          }
-          value={
-            <>
-              <span className="block">{stats.contactados}</span>
-              <span className="block text-xs text-muted">Mail / WA emitido</span>
-            </>
-          }
-        />
+        <Card className="border border-ds-hairline bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <Phone size={14} className="text-ds-body-strong" />
+            <span className="text-xs font-medium text-muted">Contactados</span>
+          </div>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{stats.contactados}</p>
+          <p className="text-xs text-muted">Mail / WA emitido</p>
+        </Card>
 
-        <DataTile
-          label={
-            <span className="flex items-center gap-1.5">
-              <MessageSquare size={14} className="text-ds-success" />
-              Respondieron
-            </span>
-          }
-          value={
-            <>
-              <span className="block">{stats.respondieron}</span>
-              <span className="block text-xs font-medium text-ds-success">Interés calificado</span>
-            </>
-          }
-        />
+        <Card className="border border-ds-hairline bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <MessageSquare size={14} className="text-ds-success" />
+            <span className="text-xs font-medium text-muted">Respondieron</span>
+          </div>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{stats.respondieron}</p>
+          <p className="text-xs text-muted">Interés calificado</p>
+        </Card>
 
-        <DataTile
-          label={
-            <span className="flex items-center gap-1.5">
-              <ShieldAlert size={14} className="text-ds-error" />
-              Bajas / Spam
-            </span>
-          }
-          value={
-            <>
-              <span className="block">{stats.antispam}</span>
-              <span className="block text-xs text-muted">Descartados</span>
-            </>
-          }
-        />
+        <Card className="border border-ds-hairline bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <ShieldAlert size={14} className="text-ds-error" />
+            <span className="text-xs font-medium text-muted">Bajas / Spam</span>
+          </div>
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">{stats.antispam}</p>
+          <p className="text-xs text-muted">Descartados</p>
+        </Card>
       </div>
 
       {/* Barra de Búsqueda y Filtros */}
       <Card className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-          <Field htmlFor="leads-buscador" label="Buscar por despacho, web, email o contacto...">
-            <input
-              id="leads-buscador"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && load()}
-              placeholder="Buscar por despacho, web, email o contacto..."
-              className="w-full rounded-md border border-ds-border-input bg-surface pl-9 pr-4 text-sm text-ink outline-none focus:border-ds-primary"
-            />
-          </Field>
+          <div className="min-w-0 flex-1">
+            <Field
+              htmlFor="leads-buscador"
+              label={<span className="sr-only">Buscar por despacho, web, email o contacto...</span>}
+            >
+              <input
+                id="leads-buscador"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && load()}
+                placeholder="Buscar por despacho, web, email o contacto..."
+                className="w-full rounded-md border border-ds-border-input bg-surface pl-9 pr-4 text-sm text-ink outline-none focus:border-ds-primary"
+              />
+            </Field>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Field htmlFor="leads-ciudad" label="Buscar ciudad">
+            <Field htmlFor="leads-ciudad" label={<span className="sr-only">Buscar ciudad</span>}>
               <Select
                 id="leads-ciudad"
                 value={ciudad}
@@ -738,7 +713,10 @@ export default function LeadsApp() {
               </Select>
             </Field>
 
-            <Field htmlFor="leads-especialidad" label="Buscar especialidad">
+            <Field
+              htmlFor="leads-especialidad"
+              label={<span className="sr-only">Buscar especialidad</span>}
+            >
               <Select
                 id="leads-especialidad"
                 value={especialidad}
@@ -753,7 +731,7 @@ export default function LeadsApp() {
               </Select>
             </Field>
 
-            <Field htmlFor="leads-estatus" label="Buscar estatus">
+            <Field htmlFor="leads-estatus" label={<span className="sr-only">Buscar estatus</span>}>
               <Select
                 id="leads-estatus"
                 value={status}
@@ -938,18 +916,20 @@ export default function LeadsApp() {
                       {/* Estatus interactivo */}
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
-                          <select
+                          <Select
+                            id={`lead-status-${l.id}`}
+                            aria-label={`Estatus de ${l.contacto_nombre || 'prospecto'}`}
                             value={l.status || 'Nuevo'}
                             disabled={updatingId === l.id}
                             onChange={(e) => handleUpdateStatus(l.id, e.target.value)}
-                            className={`rounded-md border px-2 py-1 text-xs font-medium transition focus:outline-none focus:ring-1 focus:ring-ds-primary ${statusConfig.badgeClass}`}
+                            className={`h-8 rounded-md border border-ds-border-input bg-surface px-2 text-xs font-medium transition focus:outline-none focus:ring-1 focus:ring-ds-primary ${statusConfig.badgeClass}`}
                           >
                             {STATUSES.map((s) => (
                               <option key={s} value={s}>
                                 {STATUS_LABELS[s]?.label || s}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                           {updatingId === l.id && (
                             <RefreshCw size={12} className="animate-spin text-ds-primary" />
                           )}
@@ -1314,7 +1294,7 @@ export default function LeadsApp() {
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs font-semibold text-muted">
                   Remitente:{' '}
-                  <strong className="text-navy">
+                  <strong className="text-ink">
                     Pavel Cortés &lt;pavel@mail.arksystems.site&gt;
                   </strong>{' '}
                   (Reply-To: pavel@arksystems.site)
@@ -1322,7 +1302,7 @@ export default function LeadsApp() {
                 <button
                   type="button"
                   onClick={() => setShowHtmlPreview(!showHtmlPreview)}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-navy hover:underline"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-ds-primary hover:underline"
                 >
                   <Eye size={14} />
                   {showHtmlPreview ? 'Ocultar Vista Previa' : 'Ver Vista Previa'}
@@ -1442,7 +1422,7 @@ export default function LeadsApp() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Field htmlFor="wa-tenant" label="Identidad / Tenant Emisor">
-                    <select
+                    <Select
                       id="wa-tenant"
                       aria-label="Identidad Emisor WhatsApp"
                       value={waTenant}
@@ -1451,7 +1431,7 @@ export default function LeadsApp() {
                     >
                       <option value="ark">Ark Financial Technologies (Marca Blanca)</option>
                       <option value="canaco_merida">CANACO SERVYTUR Mérida (Institucional)</option>
-                    </select>
+                    </Select>
                   </Field>
                 </div>
 
@@ -1477,7 +1457,7 @@ export default function LeadsApp() {
                   htmlFor="wa-template"
                   label={`Plantilla Comercial (${WS_TENANT_CONFIGS[waTenant].badge})`}
                 >
-                  <select
+                  <Select
                     id="wa-template"
                     aria-label="Plantilla Comercial WhatsApp"
                     value={waTemplateId}
@@ -1489,7 +1469,7 @@ export default function LeadsApp() {
                         [{tpl.category}] {tpl.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Field>
                 <p className="mt-1 text-xs text-muted">
                   {WS_TEMPLATES.find((t) => t.id === waTemplateId)?.description}
