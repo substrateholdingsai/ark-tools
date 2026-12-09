@@ -121,4 +121,72 @@ describe('Sidebar', () => {
     expect(aside.className).toContain('md:top-0');
     expect(aside.className).toContain('md:h-screen');
   });
+
+  it('ark + platformRole super_admin: existe botón "CRM de prospectos" que llama onNavigate admin-crm y onClose', () => {
+    auth.platformRole = 'super_admin';
+    const onNavigate = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <Sidebar
+        navItems={[
+          { id: 'dashboard', label: 'Todas' },
+          { id: 'fiscal', label: 'Fiscal' },
+        ]}
+        activeId="dashboard"
+        onNavigate={onNavigate}
+        open
+        onClose={onClose}
+      />
+    );
+
+    const crmBtn = screen.getByRole('button', { name: /CRM de prospectos/i });
+    expect(crmBtn).toBeInTheDocument();
+
+    fireEvent.click(crmBtn);
+    expect(onNavigate).toHaveBeenCalledWith('admin-crm');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('ark + platformRole user: NO existe "CRM de prospectos" ni "ADMIN"', () => {
+    auth.platformRole = 'user';
+    renderSidebar();
+
+    expect(screen.queryByRole('button', { name: /CRM de prospectos/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /ADMIN/i })).not.toBeInTheDocument();
+  });
+
+  it('canaco_merida + horus.i2d@gmail.com + platformRole user: existe "ADMIN" y NO existe "CRM de prospectos"', () => {
+    auth.platformRole = 'user';
+    auth.user = { email: 'horus.i2d@gmail.com', fullName: 'Horus' };
+    auth.tenants = [
+      { id: 'ark', name: 'Despacho Prueba', slug: 'ark', role: 'owner' as const },
+      {
+        id: 'canaco_merida',
+        name: 'CANACO SERVYTUR MÉRIDA',
+        slug: 'canaco_merida',
+        role: 'admin' as (typeof auth.tenants)[number]['role'],
+      },
+    ];
+    auth.organization = {
+      id: 'canaco_merida',
+      name: 'CANACO SERVYTUR MÉRIDA',
+      slug: 'canaco_merida',
+      role: 'admin' as typeof auth.organization.role,
+    };
+    renderSidebar();
+
+    expect(screen.queryByRole('button', { name: /ADMIN/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /CRM de prospectos/i })).not.toBeInTheDocument();
+  });
+
+  it('ark + super_admin + activeId admin-crm: botón "CRM de prospectos" tiene aria-current="page" y "ADMIN" no', () => {
+    auth.platformRole = 'super_admin';
+    renderSidebar('admin-crm');
+
+    const crmBtn = screen.getByRole('button', { name: /CRM de prospectos/i });
+    expect(crmBtn).toHaveAttribute('aria-current', 'page');
+
+    const adminBtn = screen.getByRole('button', { name: /ADMIN/i });
+    expect(adminBtn).not.toHaveAttribute('aria-current');
+  });
 });
