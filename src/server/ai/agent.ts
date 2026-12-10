@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ARK LEDGER — AI Agent & Tool Orchestrator
  *
  * Coordina la interacción con Cloudflare Workers AI (`env.AI`).
