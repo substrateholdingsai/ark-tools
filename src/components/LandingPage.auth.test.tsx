@@ -265,3 +265,99 @@ describe('LandingPage — login con correo sin confirmar', () => {
     });
   });
 });
+describe('LandingPage — reenvío visible (v70)', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.clearAllMocks();
+    mocks.verifyEmailStatus.mockResolvedValue({ status: 'valid', email: 'k***@muse.ai' });
+  });
+
+  it('modo resend exitoso muestra bloque role=status y oculta formulario', async () => {
+    mocks.resendVerification.mockResolvedValueOnce({
+      message: 'Te enviamos un nuevo correo de confirmación.',
+    });
+    window.history.replaceState({}, '', '/');
+    render(<LandingPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar Ses/ }));
+    fireEvent.change(screen.getByPlaceholderText('ejemplo@despacho.com'), {
+      target: { value: 'pendiente@despacho.mx' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /No confirmaste tu correo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /REENVIAR CONFIRMACIÓN/ }));
+    await waitFor(() => {
+      const status = screen.getByRole('status');
+      expect(status).toHaveTextContent('Listo');
+      expect(status).toHaveTextContent('Te enviamos un nuevo correo de confirmación.');
+      expect(status).toHaveTextContent('pendiente@despacho.mx');
+      expect(status).toHaveTextContent(
+        'Revisa tu bandeja y la carpeta de spam. Si pides otro, el anterior deja de servir.'
+      );
+    });
+    expect(screen.getByRole('button', { name: 'Volver a entrar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reenviar en 60s/ })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /REENVIAR CONFIRMACIÓN/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reenviar en 60s/ }));
+    expect(mocks.resendVerification).toHaveBeenCalledTimes(1);
+  });
+
+  it('rechazo 429 muestra error y mantiene formulario', async () => {
+    mocks.resendVerification.mockRejectedValueOnce(new Error('Too many'));
+    window.history.replaceState({}, '', '/');
+    render(<LandingPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar Ses/ }));
+    fireEvent.change(screen.getByPlaceholderText('ejemplo@despacho.com'), {
+      target: { value: 'pendiente@despacho.mx' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /No confirmaste tu correo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /REENVIAR CONFIRMACIÓN/ }));
+    await waitFor(() => {
+      expect(screen.getByText('Too many')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /REENVIAR CONFIRMACIÓN/ })).toBeInTheDocument();
+  });
+
+  it('reenvío desde bloque vencido muestra bloque status', async () => {
+    mocks.verifyEmailStatus.mockResolvedValueOnce({ status: 'expired', email: 'k***@muse.ai' });
+    mocks.resendVerification.mockResolvedValueOnce({
+      message: 'Te enviamos un nuevo correo de confirmación.',
+    });
+    window.history.replaceState({}, '', '/?auth=verify&token=' + 'e'.repeat(64));
+    render(<LandingPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/El enlace venci/)).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByLabelText(/Correo electr/i), {
+      target: { value: 'pendiente@despacho.mx' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Reenviar correo de confirmaci/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Listo');
+    });
+  });
+
+  it('reenvío desde login 403 muestra bloque status', async () => {
+    mocks.signIn.mockRejectedValueOnce(
+      Object.assign(new Error('Tu correo aún no está confirmado.'), { status: 403 })
+    );
+    mocks.resendVerification.mockResolvedValueOnce({
+      message: 'Te enviamos un nuevo correo de confirmación.',
+    });
+    window.history.replaceState({}, '', '/');
+    render(<LandingPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar Ses/ }));
+    fireEvent.change(screen.getByPlaceholderText('ejemplo@despacho.com'), {
+      target: { value: 'pendiente@despacho.mx' },
+    });
+    fireEvent.change(screen.getByLabelText(/Contrase/), {
+      target: { value: 'una-clave-larga-123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /ENTRAR AL SISTEMA/ }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Reenviar confirmación' })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reenviar confirmación' }));
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('Listo');
+    });
+  });
+});
