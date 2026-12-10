@@ -202,6 +202,7 @@ export function App() {
     action: 'verify' | 'reset';
     token: string;
     maskedEmail: string;
+    status: string | null;
   } | null>(null);
   const canManageDelegaciones =
     import.meta.env.VITE_CANACO_DELEGACIONES === 'true' &&
@@ -248,13 +249,35 @@ export function App() {
     }
     if (!link) return;
     sessionStorage.setItem(PENDING_AUTH_KEY, JSON.stringify(link));
-    setPendingLink({ ...link, maskedEmail: '' });
-    apiClient.auth.verifyEmailStatus(link.token).then((result) => {
-      setPendingLink((prev) =>
-        prev && prev.token === link.token ? { ...prev, maskedEmail: result.email ?? '' } : prev
-      );
-    });
+    setPendingLink({ ...link, maskedEmail: '', status: null });
+    // Un enlace reset no se consulta: verifyEmailStatus solo conoce tokens
+    // verify_email. El aviso no necesita el correo enmascarado de esa cuenta.
+    if (link.action === 'reset') return;
+    apiClient.auth
+      .verifyEmailStatus(link.token)
+      .then((result) => {
+        setPendingLink((prev) =>
+          prev && prev.token === link.token
+            ? { ...prev, maskedEmail: result.email ?? '', status: result.status }
+            : prev
+        );
+      })
+      .catch(() => undefined);
   }, [user, isLoaded]);
+
+  // Descarta el aviso de enlace pendiente: borra la acción guardada y limpia
+  // auth/token de la URL (normalizando /verify-email y /reset-password a /).
+  const dismissPendingLink = () => {
+    sessionStorage.removeItem(PENDING_AUTH_KEY);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('auth');
+    url.searchParams.delete('token');
+    if (url.pathname === '/verify-email' || url.pathname === '/reset-password') {
+      url.pathname = '/';
+    }
+    window.history.replaceState({}, '', url.toString());
+    setPendingLink(null);
+  };
   const navigateTo = (tool: ToolId) => {
     setActiveTool(tool);
     const url = new URL(window.location.href);
@@ -488,21 +511,47 @@ export function App() {
         {pendingLink && (
           <div className="mx-auto max-w-[1280px] px-6 py-3">
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm text-amber-800">
-                Este enlace es para la cuenta <b className="font-mono">{pendingLink.maskedEmail}</b>{' '}
-                y tienes abierta la sesión de <b className="font-mono">{user?.email ?? ''}</b>.
-                Cierra sesión para continuar.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingLink(null);
-                  signOut();
-                }}
-                className="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-200"
-              >
-                Cerrar sesión y continuar
-              </button>
+              {pendingLink.status === 'already_verified' || pendingLink.status === 'used' ? (
+                <>
+                  <p className="text-sm text-amber-800">
+                    Este enlace ya no hace falta: el correo ya está confirmado.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={dismissPendingLink}
+                    className="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-200"
+                  >
+                    Entendido
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-amber-800">
+                    {pendingLink.action === 'reset' ? (
+                      <>Este enlace es para restablecer la contraseña de otra cuenta </>
+                    ) : pendingLink.maskedEmail ? (
+                      <>
+                        Este enlace es para la cuenta{' '}
+                        <b className="font-mono">{pendingLink.maskedEmail}</b>{' '}
+                      </>
+                    ) : (
+                      <>Este enlace es para otra cuenta </>
+                    )}
+                    y tienes abierta la sesión de <b className="font-mono">{user?.email ?? ''}</b>.
+                    Cierra sesión para continuar.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingLink(null);
+                      signOut();
+                    }}
+                    className="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-200"
+                  >
+                    Cerrar sesión y continuar
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
