@@ -1,5 +1,6 @@
 import type { Env } from '../index';
 import { isEmailServiceConfigured, sendTransactionalEmail } from './email/emailService';
+import { TOTAL_HERRAMIENTAS } from '../data/catalogo-herramientas';
 import {
   DEMO_TENANT_ID,
   STAYPUFT_OPERATOR_ID,
@@ -142,6 +143,16 @@ export function passwordIsValid(password: string): boolean {
   return password.length >= 12 && password.length <= 128;
 }
 
+/**
+ * Enmascara un correo para mostrarlo sin revelar la dirección completa:
+ * kilo@muse.ai -> k***@muse.ai
+ */
+export function maskEmail(email: string): string {
+  const at = email.indexOf('@');
+  if (at <= 0) return email;
+  return email.slice(0, 1) + '***' + email.slice(at);
+}
+
 export async function rateLimit(
   env: Env,
   scope: string,
@@ -197,10 +208,10 @@ async function sendAuthEmail(
   url.searchParams.set('token', token);
   const actionUrl = url.toString();
   const isVerify = action === 'verify';
-  const actionLabel = isVerify ? 'Confirmar Cuenta y Activar' : 'Restablecer Contraseña';
+  const actionLabel = isVerify ? 'Confirmar correo y crear contraseña' : 'Restablecer Contraseña';
   const headline = isVerify ? 'Bienvenido a ARK LEDGER' : 'Recuperación de Contraseña';
   const explanation = isVerify
-    ? 'Para completar tu registro y acceder a la suite de 22 herramientas fiscales, nómina y blindaje criptográfico, haz clic en el siguiente botón:'
+    ? `Para crear tu contraseña y acceder a la suite de ${TOTAL_HERRAMIENTAS} herramientas fiscales, nómina y blindaje criptográfico, haz clic en el siguiente botón:`
     : 'Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en ARK LEDGER. Para definir una nueva clave de acceso, haz clic en el siguiente botón:';
 
   const html = `
@@ -257,6 +268,83 @@ https://ledger.arksystems.site`;
   if (!emailResult.success) {
     console.error(
       '[Auth email] Email delivery failed via',
+      emailResult.provider,
+      emailResult.error
+    );
+    throw new Error('Auth email delivery failed');
+  }
+}
+
+function registerSuccessMessage(email: string): string {
+  return `Te enviamos un enlace a ${email}. Ábrelo en este navegador, sin otra sesión abierta: ahí crearás tu contraseña. Vence en 24 h y si pides otro, el anterior deja de servir. Si ya tenías cuenta, revisa tu correo: te enviamos cómo entrar.`;
+}
+
+async function sendAlreadyAccountEmail(env: Env, to: string, resetToken: string): Promise<void> {
+  if (!isEmailServiceConfigured(env)) {
+    throw new Error('Auth email delivery is not configured');
+  }
+  const url = new URL('/', env.APP_URL);
+  url.searchParams.set('auth', 'reset');
+  url.searchParams.set('token', resetToken);
+  const resetUrl = url.toString();
+  const enterUrl = env.APP_URL;
+  const subject = 'Ya tienes una cuenta en ARK LEDGER';
+  const html = `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 580px; margin: 0 auto; padding: 24px; color: #1e293b; background-color: #ffffff;">
+  <div style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #D4AF37; padding-bottom: 16px;">
+    <h1 style="color: #0A192F; font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.025em;">ARK LEDGER</h1>
+    <p style="color: #64748b; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px;">El Sistema Operativo de la Defensa Fiscal</p>
+  </div>
+  <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; margin-bottom: 24px;">
+    <h2 style="font-size: 18px; color: #0A192F; font-weight: 700; margin-top: 0; margin-bottom: 12px;">Ya tienes una cuenta en ARK LEDGER</h2>
+    <p style="font-size: 15px; line-height: 24px; color: #334155;">
+      Ya existe una cuenta asociada a este correo. Puedes entrar directamente o, si no recuerdas tu
+      contraseña, crear una nueva.
+    </p>
+    <div style="text-align: center; margin: 32px 0;">
+      <a href="${enterUrl}" style="background-color: #0A192F; color: #ffffff; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; box-shadow: 0 2px 4px rgba(10, 25, 47, 0.15); letter-spacing: 0.05em; margin-right: 10px;">
+        Entrar a ARK LEDGER
+      </a>
+      <a href="${resetUrl}" style="background-color: #ffffff; color: #0A192F; padding: 14px 32px; border: 1px solid #0A192F; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block;">
+        Crear una contraseña nueva
+      </a>
+    </div>
+    <div style="background-color: #ffffff; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 12px; margin-top: 24px;">
+      <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 18px;">
+        <strong>¿El botón no responde?</strong> Copia y pega estos enlaces directos en tu navegador:<br />
+        <a href="${enterUrl}" style="color: #0A192F; word-break: break-all; font-family: monospace; font-size: 11px;">${enterUrl}</a><br />
+        <a href="${resetUrl}" style="color: #0A192F; word-break: break-all; font-family: monospace; font-size: 11px;">${resetUrl}</a>
+      </p>
+    </div>
+    <p style="font-size: 12px; color: #94a3b8; line-height: 18px; margin-top: 20px; margin-bottom: 0;">
+      El enlace para crear contraseña vence en 30 minutos. Si no solicitaste esta acción, ignora este mensaje.
+    </p>
+  </div>
+  <div style="text-align: center; font-size: 12px; color: #94a3b8;">
+    <p>ARK LEDGER © ${new Date().getFullYear()} — Plataforma de Cumplimiento y Defensa Fiscal<br />
+    <a href="https://ledger.arksystems.site" style="color: #64748b; text-decoration: underline;">ledger.arksystems.site</a></p>
+  </div>
+</div>
+`;
+  const text = `ARK LEDGER — ${subject}
+
+Ya existe una cuenta asociada a este correo. Puedes entrar directamente o crear una nueva contraseña.
+
+Entrar a ARK LEDGER:
+${enterUrl}
+
+Crear una contraseña nueva:
+${resetUrl}
+
+El enlace para crear contraseña vence en 30 minutos. Si no solicitaste esta acción, ignora este mensaje.
+
+ARK LEDGER — Plataforma de Cumplimiento y Defensa Fiscal
+https://ledger.arksystems.site`;
+
+  const emailResult = await sendTransactionalEmail(env, { to, subject, text, html });
+  if (!emailResult.success) {
+    console.error(
+      '[Auth email] Already-account email delivery failed via',
       emailResult.provider,
       emailResult.error
     );
@@ -363,14 +451,19 @@ async function handleRegister(request: Request, env: Env, cors: Record<string, s
     .first<{ id: string; email_verified_at: number | null }>();
 
   if (existing?.email_verified_at) {
-    return json(
-      {
-        success: true,
-        message: 'Si la cuenta puede registrarse, recibirás un correo de verificación.',
-      },
-      cors,
-      202
-    );
+    try {
+      const resetToken = await issueActionToken(
+        env,
+        existing.id,
+        'reset_password',
+        RESET_TTL_SECONDS
+      );
+      await sendAlreadyAccountEmail(env, email, resetToken);
+    } catch (error) {
+      console.error('[Auth register] Already-account email failed', error);
+      return json({ error: 'No se pudo enviar el correo. Intenta nuevamente.' }, cors, 503);
+    }
+    return json({ success: true, message: registerSuccessMessage(email) }, cors, 202);
   }
 
   let userId: string;
@@ -414,7 +507,7 @@ async function handleRegister(request: Request, env: Env, cors: Record<string, s
   return json(
     {
       success: true,
-      message: 'Si la cuenta puede registrarse, recibirás un correo de verificación.',
+      message: registerSuccessMessage(email),
     },
     cors,
     202
@@ -448,12 +541,18 @@ async function handleLogin(request: Request, env: Env, cors: Record<string, stri
     }>();
   const dummyHash = `pbkdf2_sha256$${PASSWORD_ITERATIONS}$${'00'.repeat(16)}$${'00'.repeat(32)}`;
   const matches = await verifyPassword(password, row?.password_hash || dummyHash);
-  if (!row || !matches || !row.email_verified_at) {
+  if (!row || !matches) {
     return json(
-      { error: 'Correo o contraseña incorrectos. Verifica tu correo si aún no lo has confirmado.' },
+      {
+        error:
+          'Correo o contraseña incorrectos. Si te registraste y aún no creas tu contraseña, usa «Reenviar confirmación».',
+      },
       cors,
       401
     );
+  }
+  if (!row.email_verified_at) {
+    return json({ error: 'Tu correo aún no está confirmado.' }, cors, 403);
   }
 
   const principal: AuthPrincipal = {
@@ -547,6 +646,41 @@ async function handleVerifyEmail(request: Request, env: Env, cors: Record<string
   });
 }
 
+async function handleVerifyEmailStatus(
+  request: Request,
+  env: Env,
+  cors: Record<string, string>
+): Promise<Response> {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (await rateLimit(env, 'verify-status:ip', ip, 30, 3600)) {
+    return json({ error: 'Demasiados intentos. Intenta más tarde.' }, cors, 429);
+  }
+  const body = (await request.json()) as { token?: unknown } | null;
+  const token = typeof body?.token === 'string' ? body.token : '';
+  if (!/^[0-9a-f]{64}$/.test(token)) {
+    return json({ status: 'invalid' }, cors, 200);
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const db = env.ARK_TOOLS_DB!;
+  const tokenHash = await sha256(token);
+  const tokenRow = await db
+    .prepare(
+      `SELECT user_id, used_at, expires_at FROM auth_tokens WHERE token_hash = ? AND purpose = 'verify_email' LIMIT 1`
+    )
+    .bind(tokenHash)
+    .first<{ user_id: string; used_at: number | null; expires_at: number }>();
+  if (!tokenRow) return json({ status: 'invalid' }, cors, 200);
+  if (tokenRow.used_at !== null) return json({ status: 'used' }, cors, 200);
+  if (tokenRow.expires_at <= now) return json({ status: 'expired' }, cors, 200);
+  const user = await db
+    .prepare(`SELECT email, email_verified_at FROM users WHERE id = ? LIMIT 1`)
+    .bind(tokenRow.user_id)
+    .first<{ email: string; email_verified_at: number | null }>();
+  if (!user) return json({ status: 'invalid' }, cors, 200);
+  if (user.email_verified_at !== null) return json({ status: 'already_verified' }, cors, 200);
+  return json({ status: 'valid', email: maskEmail(user.email) }, cors, 200);
+}
+
 async function handleRequestPasswordReset(
   request: Request,
   env: Env,
@@ -568,15 +702,26 @@ async function handleRequestPasswordReset(
     );
   }
   const user = await env
-    .ARK_TOOLS_DB!.prepare(
-      'SELECT id FROM users WHERE lower(email) = ? AND email_verified_at IS NOT NULL LIMIT 1'
-    )
+    .ARK_TOOLS_DB!.prepare('SELECT id, email_verified_at FROM users WHERE lower(email) = ? LIMIT 1')
     .bind(email)
-    .first<{ id: string }>();
+    .first<{ id: string; email_verified_at: number | null }>();
   if (user) {
-    const token = await issueActionToken(env, user.id, 'reset_password', RESET_TTL_SECONDS);
+    const token = await issueActionToken(
+      env,
+      user.id,
+      user.email_verified_at ? 'reset_password' : 'verify_email',
+      user.email_verified_at ? RESET_TTL_SECONDS : VERIFY_TTL_SECONDS
+    );
     try {
-      await sendAuthEmail(env, email, 'Restablece tu contraseña de ARK LEDGER', 'reset', token);
+      await sendAuthEmail(
+        env,
+        email,
+        user.email_verified_at
+          ? 'Restablece tu contraseña de ARK LEDGER'
+          : 'Crea tu contraseña de ARK LEDGER',
+        user.email_verified_at ? 'reset' : 'verify',
+        token
+      );
     } catch (error) {
       console.error('[Auth reset] Reset email failed', error);
       return json({ error: 'No se pudo enviar el correo. Intenta nuevamente.' }, cors, 503);
@@ -585,7 +730,52 @@ async function handleRequestPasswordReset(
   return json(
     {
       success: true,
-      message: 'Si existe una cuenta verificada con ese correo, recibirás instrucciones.',
+      message:
+        'Si hay una cuenta con ese correo, te enviamos un enlace para crear o restablecer tu contraseña.',
+    },
+    cors,
+    202
+  );
+}
+
+async function handleResendVerification(
+  request: Request,
+  env: Env,
+  cors: Record<string, string>
+): Promise<Response> {
+  const body = (await request.json()) as { email?: unknown } | null;
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ error: 'Ingresa un correo electrónico válido.' }, cors, 400);
+  }
+  if (await rateLimited(request, env, 'resend-verify', email, 3, 3600)) {
+    return json({ error: 'Demasiados intentos. Intenta más tarde.' }, cors, 429);
+  }
+  if (!isEmailServiceConfigured(env)) {
+    return json(
+      { error: 'El reenvío aún no está disponible: falta configurar el envío de correo.' },
+      cors,
+      503
+    );
+  }
+  const user = await env
+    .ARK_TOOLS_DB!.prepare('SELECT id, email_verified_at FROM users WHERE lower(email) = ? LIMIT 1')
+    .bind(email)
+    .first<{ id: string; email_verified_at: number | null }>();
+  if (user && !user.email_verified_at) {
+    const token = await issueActionToken(env, user.id, 'verify_email', VERIFY_TTL_SECONDS);
+    try {
+      await sendAuthEmail(env, email, 'Verifica tu correo de ARK LEDGER', 'verify', token);
+    } catch (error) {
+      console.error('[Auth resend] Verification email failed', error);
+      return json({ error: 'No se pudo enviar el correo. Intenta nuevamente.' }, cors, 503);
+    }
+  }
+  return json(
+    {
+      success: true,
+      message:
+        'Si hay una cuenta pendiente de confirmar con ese correo, te enviamos un enlace nuevo.',
     },
     cors,
     202
@@ -719,6 +909,12 @@ export async function handleAuthApiRequest(
     }
     if (path === '/api/auth/verify-email' && request.method === 'POST') {
       return await handleVerifyEmail(request, env, cors);
+    }
+    if (path === '/api/auth/verify-email/status' && request.method === 'POST') {
+      return await handleVerifyEmailStatus(request, env, cors);
+    }
+    if (path === '/api/auth/resend-verification' && request.method === 'POST') {
+      return await handleResendVerification(request, env, cors);
     }
     if (path === '/api/auth/request-password-reset' && request.method === 'POST') {
       return await handleRequestPasswordReset(request, env, cors);
