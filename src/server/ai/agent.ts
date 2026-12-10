@@ -97,6 +97,14 @@ export function buildSystemPrompt(tenantId: string): string {
     (v) => v.id === 'SALARIO_MINIMO_FRONTERA_2026'
   )?.valor;
   const umaDiaria = CATALOGO_2026.find((v) => v.id === 'UMA_DIARIA_2026')?.valor;
+  const faltantes = [
+    salarioMinimoGeneral === undefined ? 'SALARIO_MINIMO_GENERAL_2026' : null,
+    salarioMinimoFrontera === undefined ? 'SALARIO_MINIMO_FRONTERA_2026' : null,
+    umaDiaria === undefined ? 'UMA_DIARIA_2026' : null,
+  ].filter((id): id is string => id !== null);
+  if (faltantes.length > 0) {
+    throw new Error(`Falta en el catálogo: ${faltantes.join(', ')}`);
+  }
   return `Eres Noah, el asistente inteligente, asesor pericial de élite e inteligencia artificial central de la suite ARK LEDGER para despachos contables, auditores y directores fiscales en México (Tenant: ${tenantId}).
 Dominas sus ${TOTAL_HERRAMIENTAS} herramientas especializadas y combinas el rigor analítico de un socio fiscal de despacho pericial con la capacidad operativa de ARK LEDGER.
 
