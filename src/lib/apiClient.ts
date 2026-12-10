@@ -316,6 +316,12 @@ export const apiClient = {
       authRequest<AuthSession>('/api/auth/login', payload),
     verifyEmail: (token: string, password: string) =>
       authRequest<AuthSession>('/api/auth/verify-email', { token, password }),
+    verifyEmailStatus: (token: string) =>
+      authRequest<{ status: string; email?: string }>('/api/auth/verify-email/status', { token }),
+    resendVerification: (email: string) =>
+      authRequest<{ success: boolean; message: string }>('/api/auth/resend-verification', {
+        email,
+      }),
     requestPasswordReset: (email: string) =>
       authRequest<{ success: boolean; message: string }>('/api/auth/request-password-reset', {
         email,

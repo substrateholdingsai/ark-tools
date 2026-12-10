@@ -24,6 +24,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { apiClient } from '@/lib/apiClient';
 import { Logo } from './Logo';
 import { Footer } from './Footer';
 import { SimmpleReferralButton } from './SimmpleReferralButton';
@@ -201,12 +202,65 @@ const TOOLS_PREVIEW: ToolPreview[] = [
   },
 ];
 
+export const PENDING_AUTH_KEY = 'ark.auth.pending-action.v1';
+export const EMAIL_CONFIRMED_KEY = 'ark.auth.email-confirmed.v1';
+
+type PendingAction = { action: 'verify' | 'reset'; token: string };
+
+type LinkStatus = 'valid' | 'expired' | 'used' | 'already_verified' | 'invalid';
+
+/**
+ * Lee una acción pendiente desde la URL: ?auth=verify|reset&token= o las rutas
+ * /verify-email?token= y /reset-password?token=.
+ */
+function readPendingFromUrl(): PendingAction | null {
+  if (typeof window === 'undefined') return null;
+  const url = new URL(window.location.href);
+  const action = url.searchParams.get('auth');
+  const token = url.searchParams.get('token');
+  if ((action === 'verify' || action === 'reset') && token) {
+    return { action, token };
+  }
+  const pathname = window.location.pathname;
+  if ((pathname === '/verify-email' || pathname === '/reset-password') && token) {
+    return { action: pathname === '/verify-email' ? 'verify' : 'reset', token };
+  }
+  return null;
+}
+
+function readStoredPending(): PendingAction | null {
+  if (typeof window === 'undefined') return null;
+  const raw = sessionStorage.getItem(PENDING_AUTH_KEY);
+  if (!raw) return null;
+  const parsed = JSON.parse(raw);
+  if (parsed?.action === 'verify' || parsed?.action === 'reset') {
+    return { action: parsed.action, token: String(parsed.token) };
+  }
+  return null;
+}
+
+/**
+ * Limpia auth/token de la URL (y normaliza /verify-email y /reset-password a /)
+ * antes de montar el modal, conservando el resto de la dirección.
+ */
+function clearAuthUrl(): void {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  const hadParams = url.searchParams.has('auth') || url.searchParams.has('token');
+  const isAuthPath = url.pathname === '/verify-email' || url.pathname === '/reset-password';
+  if (!hadParams && !isAuthPath) return;
+  url.searchParams.delete('auth');
+  url.searchParams.delete('token');
+  if (isAuthPath) url.pathname = '/';
+  window.history.replaceState({}, '', url.toString());
+}
+
 export function LandingPage() {
   const { register, signIn, verifyEmail, requestPasswordReset, resetPassword } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'register' | 'login' | 'forgot' | 'reset' | 'verify'>(
-    'register'
-  );
+  const [authMode, setAuthMode] = useState<
+    'register' | 'login' | 'forgot' | 'reset' | 'verify' | 'resend'
+  >('register');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -217,6 +271,28 @@ export function LandingPage() {
   const [authToken, setAuthToken] = useState('');
   const [previewCategory, setPreviewCategory] = useState<PreviewCategory>('all');
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<LinkStatus | null>(null);
+  const [maskedEmail, setMaskedEmail] = useState('');
+  const [resendEmail, setResendEmail] = useState('');
+
+  const handleResendVerification = async (targetEmail: string) => {
+    if (!targetEmail.trim() || loading) return;
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const message = await apiClient.auth.resendVerification(targetEmail.trim());
+      setSuccessMsg(message.message);
+      setResendCooldown(60);
+      sessionStorage.removeItem(PENDING_AUTH_KEY);
+      setPendingStatus(null);
+      setPendingAction(null);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'No se pudo reenviar el correo.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -272,27 +348,43 @@ export function LandingPage() {
     }
   };
 
+  // Inicializa la acción pendiente desde la URL o desde sessionStorage (misma pestaña).
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const action = url.searchParams.get('auth');
-    const token = url.searchParams.get('token');
-    if (!action || !token || action === 'invite') return;
-
-    url.searchParams.delete('auth');
-    url.searchParams.delete('token');
-    window.history.replaceState({}, '', url.toString());
-    setAuthToken(token);
-
-    if (action === 'reset') {
-      setAuthMode('reset');
-      setModalOpen(true);
-      return;
+    const fromUrl = readPendingFromUrl();
+    const stored = readStoredPending();
+    const next = fromUrl || stored;
+    if (!next) return;
+    if (fromUrl) {
+      sessionStorage.setItem(PENDING_AUTH_KEY, JSON.stringify(fromUrl));
+      clearAuthUrl();
     }
-    if (action === 'verify') {
-      setAuthMode('verify');
-      setModalOpen(true);
-    }
+    setPendingAction(next);
+    setModalOpen(true);
+    setAuthMode(next.action);
   }, []);
+
+  // Consulta el estado del enlace sin consumirlo y configura el modal según el resultado.
+  useEffect(() => {
+    if (!pendingAction) return;
+    let cancelled = false;
+    apiClient.auth
+      .verifyEmailStatus(pendingAction.token)
+      .then((result) => {
+        if (cancelled) return;
+        setPendingStatus(result.status as LinkStatus);
+        setMaskedEmail(result.email ?? '');
+        if (result.status === 'valid' && pendingAction.action === 'verify') {
+          setAuthToken(pendingAction.token);
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPendingStatus('invalid');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingAction]);
 
   const openAuth = (mode: 'register' | 'login') => {
     setAuthMode(mode);
@@ -316,8 +408,12 @@ export function LandingPage() {
         await verifyEmail(authToken, password);
         setPassword('');
         setAuthToken('');
+        sessionStorage.setItem(EMAIL_CONFIRMED_KEY, '1');
+        sessionStorage.removeItem(PENDING_AUTH_KEY);
         setModalOpen(false);
         setSuccessMsg('Correo verificado. Tu cuenta está lista y tu sesión está iniciada.');
+        setPendingStatus(null);
+        setPendingAction(null);
       } else if (authMode === 'register') {
         const message = await register({
           email: email.trim(),
@@ -333,6 +429,8 @@ export function LandingPage() {
       } else if (authMode === 'forgot') {
         setSuccessMsg(await requestPasswordReset(email.trim()));
         setResendCooldown(60);
+      } else if (authMode === 'resend') {
+        await handleResendVerification(email.trim());
       } else {
         setSuccessMsg(await resetPassword(authToken, password));
         setPassword('');
@@ -713,6 +811,8 @@ export function LandingPage() {
             {/* Close button */}
             <button
               onClick={() => setModalOpen(false)}
+              title="Cerrar"
+              aria-label="Cerrar"
               className="absolute right-5 top-5 rounded-full p-1.5 text-muted transition hover:bg-ds-canvas hover:text-ink"
             >
               <X size={18} />
@@ -787,16 +887,70 @@ export function LandingPage() {
                 )}
               </div>
             )}
-            {authMode === 'verify' && (
+            {authMode === 'verify' && pendingStatus === 'valid' && maskedEmail && (
+              <p className="text-xs leading-relaxed text-muted">
+                Crear contraseña para <span className="font-semibold">{maskedEmail}</span>. Abre
+                este enlace solo en esta pestaña y sin otra sesión abierta.
+              </p>
+            )}
+            {authMode === 'verify' && pendingStatus === null && (
               <p className="text-xs leading-relaxed text-muted">
                 Confirma tu correo y crea una contraseña para completar tu cuenta. Este paso
                 requiere tu acción explícita.
               </p>
             )}
+            {authMode === 'verify' && pendingStatus !== null && pendingStatus !== 'valid' && (
+              <div className="space-y-3 rounded-md border border-ds-hairline bg-ds-canvas p-4 text-xs text-ds-error">
+                {pendingStatus === 'expired' ? (
+                  <p className="leading-relaxed">El enlace venció (dura 24 h).</p>
+                ) : pendingStatus === 'used' ? (
+                  <p className="leading-relaxed">
+                    Este enlace ya se usó o pediste uno más nuevo; usa el correo más reciente.
+                  </p>
+                ) : pendingStatus === 'already_verified' ? (
+                  <>
+                    <p className="leading-relaxed">Tu correo ya está confirmado. Inicia sesión.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPendingAction(null);
+                        setPendingStatus(null);
+                        setModalOpen(false);
+                        setAuthMode('login');
+                      }}
+                      className="w-full py-2 font-semibold text-ink hover:underline"
+                    >
+                      Entrar
+                    </button>
+                  </>
+                ) : (
+                  <p className="leading-relaxed">El enlace no es válido.</p>
+                )}
+                {pendingStatus !== 'already_verified' && (
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <label className="text-muted">Correo electrónico</label>
+                    <input
+                      type="email"
+                      value={resendEmail}
+                      onChange={(e) => setResendEmail(e.target.value)}
+                      className="h-10 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3 text-sm text-ink"
+                    />
+                    <button
+                      type="button"
+                      disabled={!resendEmail.trim() || loading}
+                      onClick={() => handleResendVerification(resendEmail)}
+                      className="flex-1 py-2 font-semibold text-ds-success underline hover:text-ds-success disabled:opacity-50"
+                    >
+                      Reenviar correo de confirmación
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
-              {['register', 'login', 'forgot'].includes(authMode) && (
+              {['register', 'login', 'forgot', 'resend'].includes(authMode) && (
                 <div>
                   <label className="mb-1 block font-sans text-xs font-bold text-ink">
                     Correo Electrónico *
@@ -844,10 +998,14 @@ export function LandingPage() {
                 </>
               )}
 
-              {['login', 'reset', 'verify'].includes(authMode) && (
+              {(['login', 'reset'].includes(authMode) ||
+                (authMode === 'verify' && pendingStatus === 'valid')) && (
                 <div>
                   <div className="mb-1 flex items-center justify-between">
-                    <label className="block font-sans text-xs font-bold text-ink">
+                    <label
+                      htmlFor="auth-password"
+                      className="block font-sans text-xs font-bold text-ink"
+                    >
                       {authMode === 'login'
                         ? 'Contraseña *'
                         : authMode === 'reset'
@@ -865,6 +1023,7 @@ export function LandingPage() {
                     )}
                   </div>
                   <input
+                    id="auth-password"
                     type={authMode === 'login' ? 'password' : 'text'}
                     required
                     minLength={authMode === 'login' ? undefined : 12}
@@ -912,24 +1071,39 @@ export function LandingPage() {
                             ? 'ACTUALIZAR CONTRASEÑA'
                             : authMode === 'verify'
                               ? 'VERIFICAR Y CREAR CUENTA'
-                              : 'CONFIRMAR CORREO'}
+                              : authMode === 'resend'
+                                ? 'REENVIAR CONFIRMACIÓN'
+                                : 'CONFIRMAR CORREO'}
                 </span>
                 <ArrowRight size={14} />
               </button>
             </form>
 
             {authMode === 'login' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode('forgot');
-                  setErrorMsg('');
-                  setSuccessMsg('');
-                }}
-                className="w-full text-center text-xs font-semibold text-ink hover:underline"
-              >
-                ¿Olvidaste tu contraseña?
-              </button>
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('forgot');
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  className="w-full text-center text-xs font-semibold text-ink hover:underline sm:w-auto"
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('resend');
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  className="w-full text-center text-xs font-semibold text-ink hover:underline sm:w-auto"
+                >
+                  ¿No confirmaste tu correo? Reenviar confirmación
+                </button>
+              </div>
             )}
             {(authMode === 'forgot' || authMode === 'reset' || authMode === 'verify') && (
               <button
@@ -945,6 +1119,19 @@ export function LandingPage() {
                 Te enviaremos un enlace para confirmar tu correo y crear tu contraseña. Sin tarjeta
                 de crédito requerida.
               </p>
+            )}
+            {authMode === 'resend' && successMsg && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setSuccessMsg('');
+                  setEmail('');
+                }}
+                className="w-full text-center text-xs font-semibold text-ink hover:underline"
+              >
+                Volver a entrar
+              </button>
             )}
           </div>
         </div>

@@ -25,6 +25,8 @@ import {
 
 import { SignedIn, SignedOut, useAuth } from '@/context/AuthContext';
 import { useExpediente } from '@/context/ExpedienteContext';
+import { apiClient } from '@/lib/apiClient';
+import { PENDING_AUTH_KEY, EMAIL_CONFIRMED_KEY } from '@/components/LandingPage';
 
 import {
   Header,
@@ -195,7 +197,12 @@ const navItems: NavItem[] = [
 // APP
 // ═════════════════════════════════════════════════════════════════
 export function App() {
-  const { isLoaded, platformRole, user, tenants, tenantId: activeTenantId } = useAuth();
+  const { isLoaded, platformRole, user, tenants, tenantId: activeTenantId, signOut } = useAuth();
+  const [pendingLink, setPendingLink] = useState<{
+    action: 'verify' | 'reset';
+    token: string;
+    maskedEmail: string;
+  } | null>(null);
   const canManageDelegaciones =
     import.meta.env.VITE_CANACO_DELEGACIONES === 'true' &&
     currentBrand.id === 'canaco_merida' &&
@@ -223,6 +230,31 @@ export function App() {
     const params = new URLSearchParams(window.location.search);
     return params.get('auth') === 'invite' ? params.get('token') : null;
   });
+
+  // Cuando hay una sesión abierta y la URL trae un enlace de verificación/recuperación,
+  // guarda la acción en sessionStorage (para que LandingPage la retome tras cerrar sesión)
+  // y muestra un aviso sin confirmar la otra cuenta en segundo plano.
+  useEffect(() => {
+    if (!user || !isLoaded) return;
+    const url = new URL(window.location.href);
+    const action = url.searchParams.get('auth');
+    const token = url.searchParams.get('token');
+    const pathname = window.location.pathname;
+    let link: { action: 'verify' | 'reset'; token: string } | null = null;
+    if ((action === 'verify' || action === 'reset') && token) {
+      link = { action, token };
+    } else if ((pathname === '/verify-email' || pathname === '/reset-password') && token) {
+      link = { action: pathname === '/verify-email' ? 'verify' : 'reset', token };
+    }
+    if (!link) return;
+    sessionStorage.setItem(PENDING_AUTH_KEY, JSON.stringify(link));
+    setPendingLink({ ...link, maskedEmail: '' });
+    apiClient.auth.verifyEmailStatus(link.token).then((result) => {
+      setPendingLink((prev) =>
+        prev && prev.token === link.token ? { ...prev, maskedEmail: result.email ?? '' } : prev
+      );
+    });
+  }, [user, isLoaded]);
   const navigateTo = (tool: ToolId) => {
     setActiveTool(tool);
     const url = new URL(window.location.href);
@@ -453,6 +485,27 @@ export function App() {
       </SignedOut>
 
       <SignedIn>
+        {pendingLink && (
+          <div className="mx-auto max-w-[1280px] px-6 py-3">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm text-amber-800">
+                Este enlace es para la cuenta <b className="font-mono">{pendingLink.maskedEmail}</b>{' '}
+                y tienes abierta la sesión de <b className="font-mono">{user?.email ?? ''}</b>.
+                Cierra sesión para continuar.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingLink(null);
+                  signOut();
+                }}
+                className="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-200"
+              >
+                Cerrar sesión y continuar
+              </button>
+            </div>
+          </div>
+        )}
         {currentBrand.id === 'canaco_merida' ? (
           <div className="min-h-screen bg-surface font-inter text-ink antialiased">
             <RegulatoryTicker onSelectTool={navigateTo} />
@@ -841,8 +894,25 @@ interface DashboardProps {
 }
 
 function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
+  const [showEmailConfirmed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return sessionStorage.getItem(EMAIL_CONFIRMED_KEY) === '1';
+  });
+  useEffect(() => {
+    if (showEmailConfirmed) {
+      sessionStorage.removeItem(EMAIL_CONFIRMED_KEY);
+    }
+  }, [showEmailConfirmed]);
+
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-6 md:px-10">
+      {showEmailConfirmed && (
+        <section className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
+          <p className="text-sm font-semibold text-green-800">
+            Correo confirmado y contraseña creada.
+          </p>
+        </section>
+      )}
       {/* Banner de Ventanilla Institucional CANACO HENEQUÉN */}
       {currentBrand.features.ventanillaPagos && (
         <section className="mb-6">

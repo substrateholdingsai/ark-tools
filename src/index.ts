@@ -339,6 +339,8 @@ async function handleApiRequest(
     (url.pathname === '/api/auth/register' && request.method === 'POST') ||
     (url.pathname === '/api/auth/login' && request.method === 'POST') ||
     (url.pathname === '/api/auth/verify-email' && request.method === 'POST') ||
+    (url.pathname === '/api/auth/verify-email/status' && request.method === 'POST') ||
+    (url.pathname === '/api/auth/resend-verification' && request.method === 'POST') ||
     (url.pathname === '/api/auth/request-password-reset' && request.method === 'POST') ||
     (url.pathname === '/api/auth/reset-password' && request.method === 'POST') ||
     (url.pathname === '/api/afiliaciones/registro' && request.method === 'POST') ||
