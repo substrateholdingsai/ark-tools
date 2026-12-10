@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handleAuthApiRequest } from './auth';
 import type { Env } from '../index';
+import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': 'https://ledger.arksystems.site',
@@ -160,11 +161,6 @@ describe('Native auth API', () => {
   });
 });
 
-function maskEmail(email: string): string {
-  const at = email.indexOf('@');
-  return email.slice(0, 1) + '***' + email.slice(at);
-}
-
 const NOW = Math.floor(Date.now() / 1000);
 const FAR_FUTURE = NOW + 86_400 * 365;
 const FAR_PAST = NOW - 86_400 * 365;
@@ -199,15 +195,16 @@ function createAuthDb({
         }),
         first: vi.fn(async () => {
           const args = bound[bound.length - 1] || [];
-          if (query.includes('INSERT INTO auth_rate_limits')) {
+          const q = String(query).replace(/\s+/g, ' ');
+          if (q.includes('INSERT INTO auth_rate_limits')) {
             return rateLimited ? { attempts: 31 } : { attempts: 1 };
           }
-          if (query.includes('SELECT id, email_verified_at FROM users WHERE lower(email)')) {
+          if (q.includes('SELECT id, email_verified_at FROM users WHERE lower(email)')) {
             const u = usersByEmail.get(String(args[0] ?? '').toLowerCase());
             return u ? { id: u.id, email_verified_at: u.email_verified_at } : null;
           }
           if (
-            query.includes(
+            q.includes(
               'SELECT id, email, full_name, password_hash, email_verified_at, platform_role FROM users WHERE lower(email)'
             )
           ) {
@@ -223,14 +220,14 @@ function createAuthDb({
             };
           }
           if (
-            query.includes('FROM auth_tokens WHERE token_hash') &&
-            query.includes("purpose = 'verify_email'")
+            q.includes('FROM auth_tokens WHERE token_hash') &&
+            q.includes("purpose = 'verify_email'")
           ) {
             const t = tokens[0];
             if (!t) return null;
             return { user_id: t.user_id, used_at: t.used_at, expires_at: t.expires_at };
           }
-          if (query.includes('FROM users WHERE id = ?')) {
+          if (q.includes('FROM users WHERE id = ?')) {
             const u = usersById.get(String(args[0] ?? ''));
             if (!u) return null;
             return { email: u.email, email_verified_at: u.email_verified_at };
@@ -594,34 +591,19 @@ describe('login separation', () => {
   });
 
   it('contraseña correcta pero correo sin confirmar → 403 con texto propio', async () => {
-    const { db } = createAuthDb({
-      users: [
-        {
-          id: 'u-1',
-          email: 'kilo@muse.ai',
-          email_verified_at: null,
-          password_hash: 'x'.repeat(64),
-        },
-      ],
-    });
-    const env = { ARK_TOOLS_DB: db, APP_URL: 'https://ledger.arksystems.site' } as unknown as Env;
-    // password_hash 'x'*64 won't verify; force match by not relying on hash — use a row whose hash verifies.
-    // Simpler: make matches true by giving a password_hash that verifyPassword accepts is complex;
-    // instead we test the branch ordering by mocking verifyPassword via crypto is not stubbed.
-    // Use a real hash of the password.
     const { hashPassword } = await import('./auth');
     const hash = await hashPassword('Secret12345678');
-    const { db: db2 } = createAuthDb({
-      users: [{ id: 'u-2', email: 'kilo@muse.ai', email_verified_at: null, password_hash: hash }],
+    const { db } = createAuthDb({
+      users: [{ id: 'u-1', email: 'kilo@muse.ai', email_verified_at: null, password_hash: hash }],
     });
-    const env2 = { ARK_TOOLS_DB: db2, APP_URL: 'https://ledger.arksystems.site' } as unknown as Env;
+    const env = { ARK_TOOLS_DB: db, APP_URL: 'https://ledger.arksystems.site' } as unknown as Env;
     const response = await handleAuthApiRequest(
       new Request('https://ledger.arksystems.site/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: 'kilo@muse.ai', password: 'Secret12345678' }),
       }),
-      env2,
+      env,
       corsHeaders,
       null
     );

@@ -2,34 +2,24 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { LandingPage } from './LandingPage';
 
-// Todos los mocks se declaran antes de cualquier vi.mock para evitar problemas de izado (TDZ).
-const mockSignIn = vi.fn();
-const mockVerifyEmail = vi.fn();
-const mockRegister = vi.fn();
-const mockRequestPasswordReset = vi.fn();
-const mockResetPassword = vi.fn();
-const mockSignOut = vi.fn();
-const mockVerifyEmailStatus = vi.fn();
-const mockResendVerification = vi.fn();
-
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
     isSignedIn: false,
     user: null,
-    register: mockRegister,
-    signIn: mockSignIn,
-    verifyEmail: mockVerifyEmail,
-    requestPasswordReset: mockRequestPasswordReset,
-    resetPassword: mockResetPassword,
-    signOut: mockSignOut,
+    register: vi.fn(),
+    signIn: vi.fn(),
+    verifyEmail: vi.fn(),
+    requestPasswordReset: vi.fn(),
+    resetPassword: vi.fn(),
+    signOut: vi.fn(),
   }),
 }));
 
 vi.mock('@/lib/apiClient', () => ({
   apiClient: {
     auth: {
-      verifyEmailStatus: mockVerifyEmailStatus,
-      resendVerification: mockResendVerification,
+      verifyEmailStatus: vi.fn(),
+      resendVerification: vi.fn(),
       verifyEmail: vi.fn(),
       requestPasswordReset: vi.fn(),
       resetPassword: vi.fn(),
@@ -40,6 +30,8 @@ vi.mock('@/lib/apiClient', () => ({
 }));
 
 import { apiClient } from '@/lib/apiClient';
+
+const mockVerifyEmailStatus = vi.mocked(apiClient.auth.verifyEmailStatus);
 
 function setUrl(path: string) {
   window.history.replaceState({}, '', path);
