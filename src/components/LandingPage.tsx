@@ -5,7 +5,7 @@
  * Presenta vistas previas de la suite y facilita el acceso al catálogo completo.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Calculator,
   FileSpreadsheet,
@@ -294,6 +294,8 @@ export function LandingPage() {
   const [authToken, setAuthToken] = useState('');
   const [previewCategory, setPreviewCategory] = useState<PreviewCategory>('all');
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendResult, setResendResult] = useState<{ email: string; message: string } | null>(null);
+  const resendStatusRef = useRef<HTMLDivElement>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [pendingStatus, setPendingStatus] = useState<LinkStatus | null>(null);
   const [maskedEmail, setMaskedEmail] = useState('');
@@ -302,12 +304,13 @@ export function LandingPage() {
   const [resetLinkExpired, setResetLinkExpired] = useState(false);
 
   const handleResendVerification = async (targetEmail: string) => {
-    if (!targetEmail.trim() || loading) return;
+    if (!targetEmail.trim() || loading || resendCooldown > 0) return;
     setLoading(true);
     setErrorMsg('');
+    setResendResult(null);
     try {
       const message = await apiClient.auth.resendVerification(targetEmail.trim());
-      setSuccessMsg(message.message);
+      setResendResult({ email: targetEmail.trim(), message: message.message });
       setResendCooldown(60);
       sessionStorage.removeItem(PENDING_AUTH_KEY);
       setPendingStatus(null);
@@ -326,6 +329,12 @@ export function LandingPage() {
     }, 1000);
     return () => clearInterval(interval);
   }, [resendCooldown]);
+
+  useEffect(() => {
+    if (resendResult) {
+      resendStatusRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [resendResult]);
 
   const generatePassphrase = () => {
     const palabras = [
@@ -425,6 +434,7 @@ export function LandingPage() {
     setPassword('');
     setLoginUnverified(false);
     setResetLinkExpired(false);
+    setResendResult(null);
     setModalOpen(true);
   };
 
@@ -439,6 +449,7 @@ export function LandingPage() {
     setSuccessMsg('');
     setLoginUnverified(false);
     setResetLinkExpired(false);
+    setResendResult(null);
     try {
       if (authMode === 'verify') {
         await verifyEmail(authToken, password);
@@ -959,190 +970,236 @@ export function LandingPage() {
                 requiere tu acción explícita.
               </p>
             )}
-            {authMode === 'verify' && pendingStatus !== null && pendingStatus !== 'valid' && (
-              <div className="space-y-3 rounded-md border border-ds-hairline bg-ds-canvas p-4 text-xs text-ds-error">
-                {pendingStatus === 'expired' ? (
-                  <p className="leading-relaxed">El enlace venció (dura 24 h).</p>
-                ) : pendingStatus === 'used' ? (
-                  <p className="leading-relaxed">
-                    Este enlace ya se usó o pediste uno más nuevo; usa el correo más reciente.
-                  </p>
-                ) : pendingStatus === 'already_verified' ? (
-                  <>
-                    <p className="leading-relaxed">Tu correo ya está confirmado. Inicia sesión.</p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sessionStorage.removeItem(PENDING_AUTH_KEY);
-                        setPendingAction(null);
-                        setPendingStatus(null);
-                        setMaskedEmail('');
-                        setAuthToken('');
-                        setPassword('');
-                        setErrorMsg('');
-                        setSuccessMsg('');
-                        setAuthMode('login');
-                      }}
-                      className="w-full py-2 font-semibold text-ink hover:underline"
-                    >
-                      Entrar
-                    </button>
-                  </>
-                ) : (
-                  <p className="leading-relaxed">El enlace no es válido.</p>
-                )}
-                {pendingStatus !== 'already_verified' && (
-                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <label className="text-muted">Correo electrónico</label>
-                    <input
-                      type="email"
-                      value={resendEmail}
-                      onChange={(e) => setResendEmail(e.target.value)}
-                      className="h-10 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3 text-sm text-ink"
-                    />
-                    <button
-                      type="button"
-                      disabled={!resendEmail.trim() || loading}
-                      onClick={() => handleResendVerification(resendEmail)}
-                      className="flex-1 py-2 font-semibold text-ds-success underline hover:text-ds-success disabled:opacity-50"
-                    >
-                      Reenviar correo de confirmación
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {['register', 'login', 'forgot', 'resend'].includes(authMode) && (
-                <div>
-                  <label className="mb-1 block font-sans text-xs font-bold text-ink">
-                    Correo Electrónico *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    autoFocus
-                    autoComplete="email"
-                    placeholder="ejemplo@despacho.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
-                  />
-                </div>
-              )}
-
-              {authMode === 'register' && (
-                <>
-                  <div>
-                    <label className="mb-1 block font-sans text-xs font-bold text-ink">
-                      Nombre Completo
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="C.P. Juan Pérez"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block font-sans text-xs font-bold text-ink">
-                      Nombre de Despacho o Firma
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Pérez & Asociados Asesores S.C."
-                      value={tenantName}
-                      onChange={(e) => setTenantName(e.target.value)}
-                      className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
-                    />
-                  </div>
-                </>
-              )}
-
-              {(['login', 'reset'].includes(authMode) ||
-                (authMode === 'verify' && pendingStatus === 'valid')) && (
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label
-                      htmlFor="auth-password"
-                      className="block font-sans text-xs font-bold text-ink"
-                    >
-                      {authMode === 'login'
-                        ? 'Contraseña *'
-                        : authMode === 'reset'
-                          ? 'Nueva Contraseña *'
-                          : 'Crea una Contraseña *'}
-                    </label>
-                    {authMode !== 'login' && (
+            {authMode === 'verify' &&
+              pendingStatus !== null &&
+              pendingStatus !== 'valid' &&
+              !resendResult && (
+                <div className="space-y-3 rounded-md border border-ds-hairline bg-ds-canvas p-4 text-xs text-ds-error">
+                  {pendingStatus === 'expired' ? (
+                    <p className="leading-relaxed">El enlace venció (dura 24 h).</p>
+                  ) : pendingStatus === 'used' ? (
+                    <p className="leading-relaxed">
+                      Este enlace ya se usó o pediste uno más nuevo; usa el correo más reciente.
+                    </p>
+                  ) : pendingStatus === 'already_verified' ? (
+                    <>
+                      <p className="leading-relaxed">
+                        Tu correo ya está confirmado. Inicia sesión.
+                      </p>
                       <button
                         type="button"
-                        onClick={generatePassphrase}
-                        className="cursor-pointer text-xs font-semibold text-ink hover:underline"
+                        onClick={() => {
+                          sessionStorage.removeItem(PENDING_AUTH_KEY);
+                          setPendingAction(null);
+                          setPendingStatus(null);
+                          setMaskedEmail('');
+                          setAuthToken('');
+                          setPassword('');
+                          setErrorMsg('');
+                          setSuccessMsg('');
+                          setAuthMode('login');
+                        }}
+                        className="w-full py-2 font-semibold text-ink hover:underline"
                       >
-                        Sugerir frase segura
+                        Entrar
                       </button>
-                    )}
-                  </div>
-                  <input
-                    id="auth-password"
-                    type={authMode === 'login' ? 'password' : 'text'}
-                    required
-                    minLength={authMode === 'login' ? undefined : 12}
-                    maxLength={128}
-                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
-                    placeholder={
-                      authMode === 'login' ? '••••••••' : 'ej: auditoria-fiscal-segura-2026'
-                    }
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 font-sans text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
-                  />
-                  {authMode !== 'login' && (
-                    <div className="mt-1 flex items-center justify-between text-xs">
-                      <span
-                        className={
-                          password.length >= 12 ? 'font-medium text-ds-success' : 'text-muted'
-                        }
+                    </>
+                  ) : (
+                    <p className="leading-relaxed">El enlace no es válido.</p>
+                  )}
+                  {pendingStatus !== 'already_verified' && (
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                      <label htmlFor="resend-expired-email" className="text-muted">
+                        Correo electrónico
+                      </label>
+                      <input
+                        id="resend-expired-email"
+                        type="email"
+                        value={resendEmail}
+                        onChange={(e) => setResendEmail(e.target.value)}
+                        className="h-10 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3 text-sm text-ink"
+                      />
+                      <button
+                        type="button"
+                        disabled={!resendEmail.trim() || loading}
+                        onClick={() => handleResendVerification(resendEmail)}
+                        className="flex-1 py-2 font-semibold text-ds-success underline hover:text-ds-success disabled:opacity-50"
                       >
-                        {password.length >= 12
-                          ? '✓ Longitud segura'
-                          : `Mínimo 12 caracteres (${password.length}/12)`}
-                      </span>
-                      <span className="text-muted">Recomendamos una frase de 3 palabras.</span>
+                        Reenviar correo de confirmación
+                      </button>
                     </div>
                   )}
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-ink font-sans text-xs font-bold text-white transition hover:bg-ds-primary-hover"
+            {/* Form */}
+            {resendResult && (
+              <div
+                ref={resendStatusRef}
+                role="status"
+                aria-live="polite"
+                className="space-y-3 rounded-md border border-ds-hairline bg-ds-canvas p-4 text-xs text-ds-success"
               >
-                <span>
-                  {loading
-                    ? 'PROCESANDO...'
-                    : authMode === 'register'
-                      ? 'CREAR CUENTA'
-                      : authMode === 'login'
-                        ? 'ENTRAR AL SISTEMA'
-                        : authMode === 'forgot'
-                          ? 'ENVIAR INSTRUCCIONES'
+                <p className="font-semibold">Listo</p>
+                <p className="leading-relaxed">{resendResult.message}</p>
+                <p className="font-semibold">{resendResult.email}</p>
+                <p className="leading-relaxed">
+                  Revisa tu bandeja y la carpeta de spam. Si pides otro, el anterior deja de servir.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('login');
+                    setResendResult(null);
+                    setEmail('');
+                    setSuccessMsg('');
+                  }}
+                  className="w-full text-center text-xs font-semibold text-ink hover:underline"
+                >
+                  Volver a entrar
+                </button>
+                <button
+                  type="button"
+                  disabled={resendCooldown > 0 || loading}
+                  onClick={() => handleResendVerification(resendResult.email)}
+                  className="w-full text-center text-xs font-semibold text-ds-success underline hover:text-ds-success disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {resendCooldown > 0 ? `Reenviar en ${resendCooldown}s` : 'Reenviar'}
+                </button>
+              </div>
+            )}
+
+            {!resendResult && (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {['register', 'login', 'forgot', 'resend'].includes(authMode) && (
+                  <div>
+                    <label className="mb-1 block font-sans text-xs font-bold text-ink">
+                      Correo Electrónico *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      autoFocus
+                      autoComplete="email"
+                      placeholder="ejemplo@despacho.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
+                    />
+                  </div>
+                )}
+
+                {authMode === 'register' && (
+                  <>
+                    <div>
+                      <label className="mb-1 block font-sans text-xs font-bold text-ink">
+                        Nombre Completo
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="C.P. Juan Pérez"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block font-sans text-xs font-bold text-ink">
+                        Nombre de Despacho o Firma
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Pérez & Asociados Asesores S.C."
+                        value={tenantName}
+                        onChange={(e) => setTenantName(e.target.value)}
+                        className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {(['login', 'reset'].includes(authMode) ||
+                  (authMode === 'verify' && pendingStatus === 'valid')) && (
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label
+                        htmlFor="auth-password"
+                        className="block font-sans text-xs font-bold text-ink"
+                      >
+                        {authMode === 'login'
+                          ? 'Contraseña *'
                           : authMode === 'reset'
-                            ? 'ACTUALIZAR CONTRASEÑA'
-                            : authMode === 'verify'
-                              ? 'VERIFICAR Y CREAR CUENTA'
-                              : authMode === 'resend'
-                                ? 'REENVIAR CONFIRMACIÓN'
-                                : 'CONFIRMAR CORREO'}
-                </span>
-                <ArrowRight size={14} />
-              </button>
-            </form>
+                            ? 'Nueva Contraseña *'
+                            : 'Crea una Contraseña *'}
+                      </label>
+                      {authMode !== 'login' && (
+                        <button
+                          type="button"
+                          onClick={generatePassphrase}
+                          className="cursor-pointer text-xs font-semibold text-ink hover:underline"
+                        >
+                          Sugerir frase segura
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      id="auth-password"
+                      type={authMode === 'login' ? 'password' : 'text'}
+                      required
+                      minLength={authMode === 'login' ? undefined : 12}
+                      maxLength={128}
+                      autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+                      placeholder={
+                        authMode === 'login' ? '••••••••' : 'ej: auditoria-fiscal-segura-2026'
+                      }
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-11 w-full rounded-md border border-ds-hairline bg-ds-canvas px-3.5 font-sans text-sm text-ink outline-none transition focus:border-ds-primary focus:bg-surface"
+                    />
+                    {authMode !== 'login' && (
+                      <div className="mt-1 flex items-center justify-between text-xs">
+                        <span
+                          className={
+                            password.length >= 12 ? 'font-medium text-ds-success' : 'text-muted'
+                          }
+                        >
+                          {password.length >= 12
+                            ? '✓ Longitud segura'
+                            : `Mínimo 12 caracteres (${password.length}/12)`}
+                        </span>
+                        <span className="text-muted">Recomendamos una frase de 3 palabras.</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-ink font-sans text-xs font-bold text-white transition hover:bg-ds-primary-hover"
+                >
+                  <span>
+                    {loading
+                      ? 'PROCESANDO...'
+                      : authMode === 'register'
+                        ? 'CREAR CUENTA'
+                        : authMode === 'login'
+                          ? 'ENTRAR AL SISTEMA'
+                          : authMode === 'forgot'
+                            ? 'ENVIAR INSTRUCCIONES'
+                            : authMode === 'reset'
+                              ? 'ACTUALIZAR CONTRASEÑA'
+                              : authMode === 'verify'
+                                ? 'VERIFICAR Y CREAR CUENTA'
+                                : authMode === 'resend'
+                                  ? 'REENVIAR CONFIRMACIÓN'
+                                  : 'CONFIRMAR CORREO'}
+                  </span>
+                  <ArrowRight size={14} />
+                </button>
+              </form>
+            )}
 
             {authMode === 'login' && (
               <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
