@@ -230,13 +230,36 @@ function readPendingFromUrl(): PendingAction | null {
 
 function readStoredPending(): PendingAction | null {
   if (typeof window === 'undefined') return null;
-  const raw = sessionStorage.getItem(PENDING_AUTH_KEY);
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
-  if (parsed?.action === 'verify' || parsed?.action === 'reset') {
-    return { action: parsed.action, token: String(parsed.token) };
+  try {
+    const raw = sessionStorage.getItem(PENDING_AUTH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { action?: unknown; token?: unknown } | null;
+    if (
+      (parsed?.action === 'verify' || parsed?.action === 'reset') &&
+      typeof parsed.token === 'string' &&
+      parsed.token
+    ) {
+      return { action: parsed.action, token: parsed.token };
+    }
+    return null;
+  } catch {
+    try {
+      sessionStorage.removeItem(PENDING_AUTH_KEY);
+    } catch {
+      // Almacenamiento no disponible: no hay clave que limpiar.
+    }
+    return null;
   }
-  return null;
+}
+
+/**
+ * El login responde 403 ("Tu correo aún no está confirmado.") cuando la cuenta
+ * existe pero el correo sigue sin verificar. El status ya viaja en el error
+ * (ApiAuthorizationError de apiFetch); el texto exacto del servidor es respaldo.
+ */
+function isUnverifiedLoginError(err: unknown, message: string): boolean {
+  const status = (err as { status?: unknown } | null)?.status;
+  return status === 403 || message === 'Tu correo aún no está confirmado.';
 }
 
 /**
@@ -275,6 +298,8 @@ export function LandingPage() {
   const [pendingStatus, setPendingStatus] = useState<LinkStatus | null>(null);
   const [maskedEmail, setMaskedEmail] = useState('');
   const [resendEmail, setResendEmail] = useState('');
+  const [loginUnverified, setLoginUnverified] = useState(false);
+  const [resetLinkExpired, setResetLinkExpired] = useState(false);
 
   const handleResendVerification = async (targetEmail: string) => {
     if (!targetEmail.trim() || loading) return;
@@ -364,8 +389,15 @@ export function LandingPage() {
   }, []);
 
   // Consulta el estado del enlace sin consumirlo y configura el modal según el resultado.
+  // Los enlaces reset no se consultan aquí: ese endpoint solo conoce tokens
+  // verify_email y el token de recuperación se entrega directo al formulario;
+  // si venció, el servidor responde al enviar.
   useEffect(() => {
     if (!pendingAction) return;
+    if (pendingAction.action === 'reset') {
+      setAuthToken(pendingAction.token);
+      return;
+    }
     let cancelled = false;
     apiClient.auth
       .verifyEmailStatus(pendingAction.token)
@@ -391,6 +423,8 @@ export function LandingPage() {
     setErrorMsg('');
     setSuccessMsg('');
     setPassword('');
+    setLoginUnverified(false);
+    setResetLinkExpired(false);
     setModalOpen(true);
   };
 
@@ -403,6 +437,8 @@ export function LandingPage() {
     setLoading(true);
     setErrorMsg('');
     setSuccessMsg('');
+    setLoginUnverified(false);
+    setResetLinkExpired(false);
     try {
       if (authMode === 'verify') {
         await verifyEmail(authToken, password);
@@ -435,10 +471,24 @@ export function LandingPage() {
         setSuccessMsg(await resetPassword(authToken, password));
         setPassword('');
         setAuthToken('');
+        sessionStorage.removeItem(PENDING_AUTH_KEY);
+        setPendingStatus(null);
+        setPendingAction(null);
         setAuthMode('login');
       }
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : 'No se pudo completar la solicitud.');
+      const message = err instanceof Error ? err.message : 'No se pudo completar la solicitud.';
+      setErrorMsg(message);
+      if (authMode === 'login' && isUnverifiedLoginError(err, message)) {
+        setLoginUnverified(true);
+      }
+      if (authMode === 'reset' && message.includes('no es válido o expiró')) {
+        sessionStorage.removeItem(PENDING_AUTH_KEY);
+        setPendingStatus(null);
+        setPendingAction(null);
+        setAuthToken('');
+        setResetLinkExpired(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -864,6 +914,16 @@ export function LandingPage() {
             {errorMsg && (
               <div className="rounded-md border border-ds-error bg-ds-canvas p-3 text-xs text-ds-error">
                 {errorMsg}
+                {authMode === 'login' && loginUnverified && (
+                  <button
+                    type="button"
+                    disabled={loading || !email.trim()}
+                    onClick={() => handleResendVerification(email)}
+                    className="mt-2 block font-semibold text-ds-error underline hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Reenviar confirmación
+                  </button>
+                )}
               </div>
             )}
             {successMsg && (
@@ -913,9 +973,14 @@ export function LandingPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        sessionStorage.removeItem(PENDING_AUTH_KEY);
                         setPendingAction(null);
                         setPendingStatus(null);
-                        setModalOpen(false);
+                        setMaskedEmail('');
+                        setAuthToken('');
+                        setPassword('');
+                        setErrorMsg('');
+                        setSuccessMsg('');
                         setAuthMode('login');
                       }}
                       className="w-full py-2 font-semibold text-ink hover:underline"
@@ -1104,6 +1169,19 @@ export function LandingPage() {
                   ¿No confirmaste tu correo? Reenviar confirmación
                 </button>
               </div>
+            )}
+            {authMode === 'reset' && resetLinkExpired && (
+              <button
+                type="button"
+                onClick={() => {
+                  setResetLinkExpired(false);
+                  setErrorMsg('');
+                  setAuthMode('forgot');
+                }}
+                className="w-full text-center text-xs font-semibold text-ink hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
             )}
             {(authMode === 'forgot' || authMode === 'reset' || authMode === 'verify') && (
               <button
