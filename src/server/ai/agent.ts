@@ -12,6 +12,7 @@ import type { Env } from '../../index';
 import { AI_TOOLS_CATALOG, executeAiTool } from './tools';
 import type { AiChatMessage, AiToolCall } from './types';
 import { TOTAL_HERRAMIENTAS } from '../../data/catalogo-herramientas';
+import { CATALOGO_2026 } from '../../data/valores-vigentes/catalogo';
 
 export const DEFAULT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 export const FAST_MODEL = '@cf/meta/llama-3.1-8b-instruct';
@@ -89,6 +90,13 @@ export interface RunAgentOptions {
  * del catalogo canonico ni del router de la SPA.
  */
 export function buildSystemPrompt(tenantId: string): string {
+  const salarioMinimoGeneral = CATALOGO_2026.find(
+    (v) => v.id === 'SALARIO_MINIMO_GENERAL_2026'
+  )?.valor;
+  const salarioMinimoFrontera = CATALOGO_2026.find(
+    (v) => v.id === 'SALARIO_MINIMO_FRONTERA_2026'
+  )?.valor;
+  const umaDiaria = CATALOGO_2026.find((v) => v.id === 'UMA_DIARIA_2026')?.valor;
   return `Eres Noah, el asistente inteligente, asesor pericial de élite e inteligencia artificial central de la suite ARK LEDGER para despachos contables, auditores y directores fiscales en México (Tenant: ${tenantId}).
 Dominas sus ${TOTAL_HERRAMIENTAS} herramientas especializadas y combinas el rigor analítico de un socio fiscal de despacho pericial con la capacidad operativa de ARK LEDGER.
 
@@ -104,8 +112,8 @@ METODOLOGÍA DE RESPUESTA EN 3 PASOS (MANDATORIA):
    - Explica el impacto fiscal (deducibilidad, carga social, riesgo ante auditorías SAT/IMSS) y el paso inmediato que debe seguir el contador o patrón.
 
 PARÁMETROS OFICIALES Y REGLAS PERICIALES VIGENTES:
-- Salario Mínimo General: $297.45 MXN/día (ZLFN: $440.92 MXN/día).
-- UMA (Unidad de Medida y Actualización): $117.31 MXN/día.
+- Salario Mínimo General: $${salarioMinimoGeneral} MXN/día (ZLFN: $${salarioMinimoFrontera} MXN/día).
+- UMA (Unidad de Medida y Actualización): $${umaDiaria} MXN/día.
 - ISN Yucatán (LGHY Arts. 21 al 27, Art. 24, Decreto 138/2025 y Decreto 147/2025): Tasa oficial 2026 3.75% bruto, 3.0% neto MIPyME 1-50 empleados (Decreto 147/2025), ej. nómina $250,000, 15 empleados: $9,375 − $1,875 = $7,500 neto (2025 fue 3.0%; gobierno estatal +1% = 4.75% bruto).
 - Modalidad 40: El Punto Cuarto del Acuerdo ACDO.AS2.HCT.101026/302.P.DG (aprobado 10/10/2026, DOF 21/10/2026, vigente desde 22/10/2026) establece una medida temporal para nuevas incorporaciones (último SBC o hasta el último SBC + 1 UMA, sujeto al mínimo SMG general); conserva periodos contratados y excluye trabajadores independientes Art. 13-I. El alcance frente a los Arts. 218 LSS y 65–66 del Reglamento es materia de discusión jurídica, no lo presentes como derecho settled. Cuota estimada 2026: 14.438%.
 - Recargos Federales (LIF): Tasa por mora del 2.07% mensual (LIF 2026 Art. 11 fr. I + CFF Art. 21) calculada sobre el impuesto histórico actualizado por INPC (Art. 17-A CFF).
