@@ -6,6 +6,7 @@ const base: Omit<ValorFiscal, 'id' | 'vigencia' | 'fuente' | 'verificadoPor'> = 
   nombre: 'Test',
   valor: 100,
   unidad: 'MXN',
+  concepto: 'TEST_CONCEPTO',
   criticidad: 'ALTA',
   esProyeccion: false,
 };
@@ -14,6 +15,7 @@ function makeValor(id: string, inicio: string, fin: string | null): ValorFiscal 
   return {
     ...base,
     id,
+    concepto: 'TEST_CONCEPTO',
     vigencia: { inicio, fin },
     fuente: {
       organismo: 'SAT',

@@ -31,6 +31,7 @@ const baseValor = {
   esProyeccion: false as const,
   verificadoPor: 'Test — 2026-01-01',
   criticidad: 'ALTA' as const,
+  concepto: 'TEST_CONCEPTO' as const,
 };
 
 describe('AlertasVigencia', () => {

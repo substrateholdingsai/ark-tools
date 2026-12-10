@@ -41,6 +41,7 @@ export interface Vigencia {
  */
 export interface ValorFiscal {
   readonly id: string;
+  readonly concepto: string;
   readonly nombre: string;
   readonly valor: unknown;
   readonly unidad: UnidadFiscal;
