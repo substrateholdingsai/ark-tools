@@ -100,6 +100,12 @@ class MockD1 {
     const key = sql.replace(/\s+/g, ' ').trim();
     return {
       bind: (...params: unknown[]) => {
+        const placeholders = (key.match(/\?/g) || []).length;
+        if (params.length !== placeholders) {
+          throw new Error(
+            `bind arity mismatch: ${params.length} values for ${placeholders} placeholders`
+          );
+        }
         this.statements.push({ sql: key, params });
         return {
           run: async () => {
@@ -139,11 +145,26 @@ class MockD1 {
                 created_at: params[4],
               });
             } else if (key.startsWith('UPDATE firma_documentos')) {
-              const doc = this.docs.find((d) => d.id === params[3] && d.tenant_id === params[4]);
-              if (doc) {
-                doc.estado = params[0];
-                if (params[1] !== undefined) doc.signed_at = params[1];
-                doc.updated_at = params[2];
+              if (key.includes('xml_sha256')) {
+                const doc = this.docs.find((d) => d.id === params[2] && d.tenant_id === params[3]);
+                if (doc) {
+                  doc.xml_sha256 = params[0];
+                  doc.updated_at = params[1];
+                }
+              } else {
+                const doc = this.docs.find(
+                  (d) =>
+                    d.id === params[params.length - 2] && d.tenant_id === params[params.length - 1]
+                );
+                if (doc) {
+                  if (key.includes('estado = ?')) {
+                    doc.estado = params[0];
+                    if (params[1] !== undefined && key.includes('signed_at = ?'))
+                      doc.signed_at = params[1];
+                  }
+                  const updIdx = key.includes('updated_at = ?') ? params.length - 3 : -1;
+                  if (updIdx >= 0) doc.updated_at = params[updIdx];
+                }
               }
             } else if (key.startsWith('UPDATE firma_firmantes')) {
               const firmante = this.firmantes.find(
@@ -163,15 +184,10 @@ class MockD1 {
               );
               return { results: m ? [m] : [] };
             }
-            if (
-              key.startsWith('SELECT * FROM firma_documentos WHERE tenant_id') ||
-              key.startsWith(
-                'SELECT id, tenant_id, expediente_id, mifiel_document_id, nombre, original_hash, estado, callback_token_hash, signed_at, xml_sha256, created_by, created_at, updated_at FROM firma_documentos WHERE tenant_id'
-              )
-            ) {
+            if (key.includes('FROM firma_documentos') && key.includes('WHERE tenant_id')) {
               return { results: this.docs.filter((d) => d.tenant_id === params[0]) };
             }
-            if (key.startsWith('SELECT * FROM firma_firmantes WHERE documento_id')) {
+            if (key.includes('FROM firma_firmantes')) {
               return { results: this.firmantes.filter((f) => f.documento_id === params[0]) };
             }
             return { results: [] };
@@ -183,7 +199,7 @@ class MockD1 {
               );
               return m || null;
             }
-            if (key.startsWith('SELECT * FROM firma_documentos WHERE id')) {
+            if (key.includes('FROM firma_documentos') && key.includes('WHERE id')) {
               return this.docs.find((d) => d.id === params[0] && d.tenant_id === params[1]) || null;
             }
             return null;
@@ -450,8 +466,8 @@ describe('Firma API — handleFirmaApiRequest (fetch simulado)', () => {
     expect(cuerpo.original_hash).toBe(HASH);
     expect(cuerpo.name).toBe('Contrato de servicios');
     expect(cuerpo.signatories).toEqual([
-      { nombre: 'Ana Pérez', email: 'ana@example.com', tax_id: 'EKU9003173C9' },
-      { nombre: 'Luis Gómez', email: 'luis@example.com', tax_id: 'GODE561231GR8' },
+      { name: 'Ana Pérez', email: 'ana@example.com', tax_id: 'EKU9003173C9' },
+      { name: 'Luis Gómez', email: 'luis@example.com', tax_id: 'GODE561231GR8' },
     ]);
     const token = cuerpo.callback_url.split('/').pop();
     expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
@@ -487,7 +503,7 @@ describe('Firma API — handleFirmaApiRequest (fetch simulado)', () => {
     expect(json.ok).toBe(true);
     expect(json.documento.estado).toBe('pendiente');
     expect(json.documento.mifiel_document_id).toBe('mifiel-doc-1');
-    expect(json.documento.callback_token_hash).toBe(doc.callback_token_hash);
+    expect(json.documento.callback_token_hash).toBeUndefined();
   });
 
   it('listar devuelve solo documentos del despacho propio (últimos 50)', async () => {
@@ -648,7 +664,7 @@ describe('Firma API — handleFirmaApiRequest (fetch simulado)', () => {
     const eventosXml = db.eventos.filter((e) => e.tipo === 'descarga_xml');
     expect(eventosXml).toHaveLength(1);
     expect(JSON.parse(eventosXml[0].detalle).xml_sha256).toBe(await sha256(xml));
-    expect(db.docs[0].xml_sha256).toBeNull();
+    expect(db.docs[0].xml_sha256).toBe(await sha256(xml));
   });
 
   it('GET :id/firmado con 404 de Mifiel reporta no disponible en modo huella', async () => {

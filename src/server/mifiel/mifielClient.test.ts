@@ -36,7 +36,7 @@ describe('MifielClient (sandbox, fetch simulado)', () => {
     const salida = await client.crearDocumentoPorHuella({
       original_hash: 'ab'.repeat(32),
       name: 'Contrato prueba.pdf',
-      signatories: [{ nombre: 'Juan Pérez', email: 'juan@example.com', tax_id: 'EKU9003173C9' }],
+      signatories: [{ name: 'Juan Pérez', email: 'juan@example.com', tax_id: 'EKU9003173C9' }],
       callback_url: 'https://ledger.arksystems.site/api/webhooks/mifiel/tok',
     });
     expect(salida.id).toBe('mifiel_123');
@@ -49,7 +49,7 @@ describe('MifielClient (sandbox, fetch simulado)', () => {
     expect(cuerpo.name).toBe('Contrato prueba.pdf');
     expect(cuerpo.file).toBeUndefined();
     expect(cuerpo.signatories).toEqual([
-      { nombre: 'Juan Pérez', email: 'juan@example.com', tax_id: 'EKU9003173C9' },
+      { name: 'Juan Pérez', email: 'juan@example.com', tax_id: 'EKU9003173C9' },
     ]);
     expect(cuerpo.callback_url).toBe('https://ledger.arksystems.site/api/webhooks/mifiel/tok');
     expect(String(init.headers.get('authorization'))).toMatch(/^APIAuth app-test:/);

@@ -61,11 +61,21 @@ class MockD1 {
     const key = sql.replace(/\s+/g, ' ').trim();
     return {
       bind: (...params: unknown[]) => {
+        const placeholders = (key.match(/\?/g) || []).length;
+        if (params.length !== placeholders) {
+          throw new Error(
+            `bind arity mismatch: ${params.length} values for ${placeholders} placeholders`
+          );
+        }
         this.statements.push({ sql: key, params });
         return {
           run: async () => {
             if (key.startsWith('UPDATE firma_documentos')) {
-              if (this.doc && params.length >= 4) {
+              if (this.doc && key.includes('huella_no_coincide')) {
+                this.doc.estado = 'huella_no_coincide';
+                this.doc.signed_at = null;
+                this.doc.updated_at = params[0];
+              } else if (this.doc && params.length >= 4) {
                 this.doc.estado = params[0];
                 this.doc.signed_at = params[1];
                 this.doc.updated_at = params[2];
