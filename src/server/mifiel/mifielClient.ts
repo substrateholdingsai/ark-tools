@@ -11,7 +11,7 @@ export class MifielError extends Error {
 }
 
 export interface MifielFirmante {
-  nombre: string;
+  name: string;
   email: string;
   tax_id: string;
 }
@@ -127,11 +127,7 @@ export class MifielClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIEMPO_ESPERA_MS);
     try {
-      const headers = await this.authHeaders(
-        'GET',
-        'application/json',
-        `/documents/${encodeURIComponent(documentId)}/file_signed`
-      );
+      const headers = await this.authHeaders('GET', 'application/json', new URL(url).pathname);
       const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
       if (!res.ok) {
         throw new MifielError(`Mifiel respondi\u00f3 ${res.status}`, res.status);
