@@ -27,9 +27,11 @@ describe('AlertasVigencia — integración con fecha simulada', () => {
     const vencidos = CATALOGO_2026.filter(
       (v) => evaluarVigencia(v, { fechaReferencia: hoy, diasAlerta: 60 }).estado === 'vencido'
     ).length;
-    const noVigentes = CATALOGO_2026.filter(
-      (v) => evaluarVigencia(v, { fechaReferencia: hoy, diasAlerta: 60 }).estado !== 'vigente'
-    ).length;
+    // Los valores históricos (vencidos con sucesor en el catálogo) no generan alerta.
+    const noVigentes = CATALOGO_2026.filter((v) => {
+      const estado = evaluarVigencia(v, { fechaReferencia: hoy, diasAlerta: 60 }).estado;
+      return estado !== 'vigente' && estado !== 'historico';
+    }).length;
     expect(screen.getAllByText(/Venció hace/)).toHaveLength(vencidos);
     expect(screen.getAllByRole('link', { name: /Ver DOF/i })).toHaveLength(noVigentes);
   });

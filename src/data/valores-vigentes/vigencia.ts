@@ -1,4 +1,24 @@
 import type { ValorFiscal, ResultadoVigencia, ConfigVigencia } from './tipos';
+import { CATALOGO_2026 } from './catalogo';
+
+const IDS_CATALOGO: ReadonlySet<string> = new Set(CATALOGO_2026.map((v) => v.id));
+
+/**
+ * Id del mismo valor para el ejercicio siguiente, si el id lleva año
+ * (ISN_YUC_2025_GENERAL -> ISN_YUC_2026_GENERAL) y ese valor está en el catálogo.
+ * Un valor vencido con sucesor es histórico a propósito (cálculos fechados), no un pendiente.
+ */
+export function idSucesorEnCatalogo(
+  id: string,
+  ids: ReadonlySet<string> = IDS_CATALOGO
+): string | null {
+  const m = id.match(/(^|_)(\d{4})(_|$)/);
+  if (!m || m.index === undefined) return null;
+  const anio = Number(m[2]);
+  const inicio = m.index + (m[1] ?? '').length;
+  const sucesor = `${id.slice(0, inicio)}${anio + 1}${id.slice(inicio + 4)}`;
+  return ids.has(sucesor) ? sucesor : null;
+}
 
 const CONFIG_DEFAULT: ConfigVigencia = {
   diasAlerta: 60,
@@ -71,6 +91,15 @@ export function evaluarVigencia(
 
   // Vencido
   if (dias < 0) {
+    const sucesor = idSucesorEnCatalogo(valor.id);
+    if (sucesor) {
+      return {
+        estado: 'historico',
+        diasRestantes: dias,
+        mensaje: `Valor histórico, vigente hasta ${valor.vigencia.fin}; se conserva para cálculos de ese periodo. El valor actual es ${sucesor}.`,
+        requiereAtencion: false,
+      };
+    }
     return {
       estado: 'vencido',
       diasRestantes: dias,

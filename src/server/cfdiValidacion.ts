@@ -65,6 +65,10 @@ export interface ContextoValidacion {
   tenantId: string;
   keyId: string | null;
   agentId: string | null;
+  /** 'mcp' (default) o 'web'. */
+  origen?: 'mcp' | 'web';
+  /** Usuario con sesión (solo origen web). */
+  userId?: string | null;
 }
 
 export type ResultadoValidarCfdi =
@@ -115,8 +119,8 @@ async function guardarRegistro(
   try {
     await db
       .prepare(
-        `INSERT INTO cfdi_validaciones (id, created_at, tenant_id, key_id, agent_id, xml_sha256, xml_bytes, cfdi_uuid, cfdi_version, tipo_comprobante, rfc_emisor_mask, rfc_receptor_mask, total_centavos, moneda, estatus, score, errores, advertencias, reglas_falladas, motor_version)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO cfdi_validaciones (id, created_at, tenant_id, key_id, agent_id, xml_sha256, xml_bytes, cfdi_uuid, cfdi_version, tipo_comprobante, rfc_emisor_mask, rfc_receptor_mask, total_centavos, moneda, estatus, score, errores, advertencias, reglas_falladas, motor_version, origen, user_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         id,
@@ -138,7 +142,9 @@ async function guardarRegistro(
         dictamen.erroresCount,
         dictamen.advertenciasCount,
         JSON.stringify(reglasFalladas(dictamen)),
-        MOTOR_VALIDADOR_CFDI_VERSION
+        MOTOR_VALIDADOR_CFDI_VERSION,
+        ctx.origen ?? 'mcp',
+        ctx.userId ?? null
       )
       .run();
     return { guardado: true, id };

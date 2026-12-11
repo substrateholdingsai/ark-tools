@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { evaluarVigencia, evaluarLote } from './vigencia';
+import { evaluarVigencia, evaluarLote, idSucesorEnCatalogo } from './vigencia';
+import { CATALOGO_2026 } from './catalogo';
 import type { ValorFiscal } from './tipos';
 
 const base: Omit<ValorFiscal, 'id' | 'vigencia' | 'fuente' | 'verificadoPor'> = {
@@ -89,5 +90,30 @@ describe('evaluarLote', () => {
     expect(r.proximosAVencer.map((v) => v.id)).toEqual(['b']);
     expect(r.vencidos.map((v) => v.id)).toEqual(['c']);
     expect(r.criticos.map((v) => v.id)).toEqual(['c']);
+  });
+});
+
+describe('valores históricos con sucesor en el catálogo', () => {
+  it('ISN Yucatán 2025 es histórico en 2026, no vencido', () => {
+    const v = CATALOGO_2026.find((x) => x.id === 'ISN_YUC_2025_GENERAL')!;
+    const r = evaluarVigencia(v, { fechaReferencia: new Date('2026-12-08T12:00:00Z') });
+    expect(r.estado).toBe('historico');
+    expect(r.requiereAtencion).toBe(false);
+    expect(r.mensaje).toContain('ISN_YUC_2026_GENERAL');
+    expect(r.mensaje).not.toMatch(/Actualizar/);
+  });
+
+  it('busca el sucesor cambiando el año del id', () => {
+    const ids = new Set(['ISN_YUC_2026_GENERAL', 'UMA_2027']);
+    expect(idSucesorEnCatalogo('ISN_YUC_2025_GENERAL', ids)).toBe('ISN_YUC_2026_GENERAL');
+    expect(idSucesorEnCatalogo('UMA_2026', ids)).toBe('UMA_2027');
+    expect(idSucesorEnCatalogo('UMA_2025', ids)).toBeNull();
+    expect(idSucesorEnCatalogo('SIN_ANIO', ids)).toBeNull();
+  });
+
+  it('un valor vencido sin sucesor sigue vencido', () => {
+    const v = CATALOGO_2026.find((x) => x.id === 'ISN_YUC_2026_GENERAL')!;
+    const r = evaluarVigencia(v, { fechaReferencia: new Date('2027-02-01T12:00:00Z') });
+    expect(r.estado).toBe('vencido');
   });
 });
