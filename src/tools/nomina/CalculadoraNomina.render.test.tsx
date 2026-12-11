@@ -8,8 +8,8 @@ describe('CalculadoraNomina cifras visibles', () => {
 
     expect(screen.getAllByText('$18,000.00').length).toBeGreaterThan(0);
     expect(screen.getByText('-$1,956.45')).toBeInTheDocument();
-    expect(screen.getByText('-$412.46')).toBeInTheDocument();
-    expect(screen.getByText('$15,631.09')).toBeInTheDocument();
-    expect(screen.getByText(/Total retenciones: \$2,368\.91/)).toBeInTheDocument();
+    expect(screen.getByText('-$465.61')).toBeInTheDocument();
+    expect(screen.getByText('$15,577.94')).toBeInTheDocument();
+    expect(screen.getByText(/Total retenciones: \$2,422\.06/)).toBeInTheDocument();
   });
 });

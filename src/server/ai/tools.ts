@@ -229,7 +229,7 @@ export const AI_TOOLS_CATALOG: AiToolFunction[] = [
   {
     name: 'calc_nomina',
     description:
-      'Calcula nómina rápida: percepciones brutas, retención ISR con subsidio al empleo, cuotas obreras IMSS y sueldo neto a pagar por período. Úsalo para nómina rápida obrera únicamente, sin cédula ni folio. No lo uses para finiquitos, liquidaciones ni cálculos patronales completos. Las cantidades están en MXN (pesos mexicanos); período es diario, semanal, quincenal o mensual; sueldoBruto es MXN por período. Se aplica la Ley del Impuesto sobre la Renta (Arts. 96 y 152), las Reglas Misceláneas 2026 (Regla 3.12.2; Anexo 8) y la Ley del Seguro Social (Arts. 25, 147, 168 y 211). El resultado es una referencia de cálculo, NO es un dictamen; la decisión final corresponde al profesional.',
+      'Calcula nómina rápida: percepciones brutas, retención ISR con subsidio al empleo, cuotas obreras IMSS y sueldo neto a pagar por período. Úsalo para nómina rápida obrera únicamente, sin cédula ni folio. No lo uses para finiquitos, liquidaciones ni cálculos patronales completos. Las cantidades están en MXN (pesos mexicanos); período es diario, semanal, quincenal o mensual; sueldoBruto es MXN por período. Se aplica la Ley del Impuesto sobre la Renta (Arts. 96 y 152), las Reglas Misceláneas 2026 (Regla 3.12.2; Anexo 8) y la Ley del Seguro Social (Arts. 25, 106, 107, 147, 168 y 211). El resultado es una referencia de cálculo, NO es un dictamen; la decisión final corresponde al profesional.',
     parameters: {
       type: 'object',
       properties: {
@@ -399,6 +399,12 @@ export const AI_TOOLS_CATALOG: AiToolFunction[] = [
           description: 'IVA acreditable efectivamente pagado en gastos e inversiones.',
           minimum: 0,
         },
+        ingresosAcumuladosPrevios: {
+          type: 'number',
+          description:
+            'Solo Persona Física: ingresos cobrados acumulados del ejercicio de enero al mes anterior (sin el mes que se declara), para controlar el tope anual de $3,500,000 (Art. 113-E LISR). Obligatorio para Persona Física desde febrero; en enero vale 0.',
+          minimum: 0,
+        },
         mes: {
           type: 'number',
           description: 'Número de mes a declarar (1 a 12).',
@@ -406,7 +412,7 @@ export const AI_TOOLS_CATALOG: AiToolFunction[] = [
           maximum: 12,
         },
       },
-      required: ['tipoPersona', 'ingresosCobrados'],
+      required: ['tipoPersona', 'ingresosCobrados', 'mes'],
       additionalProperties: false,
     },
     annotations: { readOnly: true, idempotent: true, destructive: false, openWorld: false },
@@ -812,19 +818,24 @@ export async function executeAiTool(
 
     if (canonicalToolName === 'calc_resico') {
       // (a) reject unknown 'ingresos' field
+      const invalido = (campo: string, mensaje: string) => ({
+        success: false as const,
+        error: mensaje,
+        mcpError: makeMcpToolError('VALIDATION_ERROR', mensaje, campo),
+      });
       if (Object.prototype.hasOwnProperty.call(args, 'ingresos')) {
-        return {
-          success: false,
-          error: "Campo 'ingresos' no es vÃ¡lido para RESICO. Use 'ingresosCobrados'.",
-        };
+        return invalido(
+          'ingresos',
+          "Campo 'ingresos' no es válido para RESICO. Use 'ingresosCobrados'."
+        );
       }
       const tipo = (args.tipoPersona as 'fisica' | 'moral') || 'fisica';
       if (!tipo) {
-        return { success: false, error: "tipoPersona requerido ('fisica' | 'moral')." };
+        return invalido('tipoPersona', "tipoPersona requerido ('fisica' | 'moral').");
       }
       const mesRaw = Number(args.mes);
       if (!args.mes || Number.isNaN(mesRaw) || mesRaw < 1 || mesRaw > 12) {
-        return { success: false, error: 'mes requerido (1 a 12).' };
+        return invalido('mes', 'mes requerido (1 a 12).');
       }
       const mes = mesRaw as MesFiscal;
 
@@ -836,7 +847,7 @@ export async function executeAiTool(
 
       if (tipo === 'moral') {
         if (args.ingresosCobrados == null) {
-          return { success: false, error: 'ingresosCobrados requerido (acumulado PM).' };
+          return invalido('ingresosCobrados', 'ingresosCobrados requerido (acumulado PM).');
         }
         const resultado = calcularResicoPM({
           ingresosCobradosAcumulados: Number(args.ingresosCobrados || 0),
@@ -855,14 +866,14 @@ export async function executeAiTool(
         return { success: true, data: wrapCalcResico(args, resultado) };
       } else {
         if (args.ingresosCobrados == null) {
-          return { success: false, error: 'ingresosCobrados requerido (mes PF).' };
+          return invalido('ingresosCobrados', 'ingresosCobrados requerido (mes PF).');
         }
-        if (args.ingresosAcumuladosPrevios == null) {
-          return {
-            success: false,
-            error:
-              'ingresosAcumuladosPrevios requerido para Persona Física para controlar el tope anual.',
-          };
+        // En enero no hay ingresos previos del ejercicio: valen 0.
+        if (args.ingresosAcumuladosPrevios == null && mes !== 1) {
+          return invalido(
+            'ingresosAcumuladosPrevios',
+            'ingresosAcumuladosPrevios requerido para Persona Física (ingresos cobrados de enero al mes anterior) para controlar el tope anual.'
+          );
         }
         const resultado = calcularResicoPF({
           ingresosCobradosMes: Number(args.ingresosCobrados || 0),

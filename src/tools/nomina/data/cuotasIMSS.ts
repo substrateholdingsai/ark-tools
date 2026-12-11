@@ -73,22 +73,34 @@ export function tasaCesantiaVejez2026(sbcDiario: number, umaDiaria: number): num
 }
 
 /**
- * Cuotas IMSS obrero 2026 (mantenidas para compatibilidad con el módulo obrero).
- * Las tasas se importan del catálogo canónico de valores vigentes.
+ * Cuotas IMSS obrero 2026 (lo que se retiene al trabajador).
+ * Tasas fijas de la LSS (no cambian por ejercicio):
+ *  - Prestaciones en dinero E y M: 0.25% (Art. 107 fracc. II, 25% de la cuota del 1%).
+ *  - Excedente de 3 UMA E y M: 0.40% (Art. 106 fracc. II; el 1.10% es del patrón).
+ *  - Gastos médicos de pensionados: 0.375% (Art. 25, cuota de 1.5%: patrón 1.05%,
+ *    trabajador 0.375%, Estado 0.075%).
+ *  - Invalidez y Vida: 0.625% (Art. 147). Cesantía y Vejez: 1.125% (Art. 168 fracc. II).
  */
 export const CUOTAS_OBRERO: CuotaIMSS[] = [
   {
-    ramo: 'Enfermedades y Maternidad',
-    fundamento: 'LSS Art. 25 Frac. I',
+    ramo: 'Enfermedades y Maternidad — Prestaciones en dinero',
+    fundamento: 'LSS Art. 107 Fracc. II',
     porcentaje: 0.25,
     base: 'sbc',
     monto: 0,
   },
   {
-    ramo: 'Enfermedades y Maternidad (excedente)',
-    fundamento: 'LSS Art. 25 Frac. II',
-    porcentaje: 0.6,
+    ramo: 'Enfermedades y Maternidad — Excedente de 3 UMA',
+    fundamento: 'LSS Art. 106 Fracc. II',
+    porcentaje: 0.4,
     base: 'sbc_excedente',
+    monto: 0,
+  },
+  {
+    ramo: 'Enfermedades y Maternidad — Gastos médicos de pensionados',
+    fundamento: 'LSS Art. 25',
+    porcentaje: 0.375,
+    base: 'sbc',
     monto: 0,
   },
   {
@@ -100,7 +112,7 @@ export const CUOTAS_OBRERO: CuotaIMSS[] = [
   },
   {
     ramo: 'Cesantía en Edad Avanzada y Vejez',
-    fundamento: 'LSS Art. 168',
+    fundamento: 'LSS Art. 168 Fracc. II',
     porcentaje: 1.125,
     base: 'sbc',
     monto: 0,

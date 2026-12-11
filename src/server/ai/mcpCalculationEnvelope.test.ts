@@ -71,7 +71,7 @@ const cases: Array<{
     },
     expected: (envelope) => {
       expect(envelope.result.details.sbcDiarioEfectivo).toBe(629.58);
-      expect(envelope.result.total).toBe(15615.82);
+      expect(envelope.result.total).toBe(15561.65);
     },
   },
   {
