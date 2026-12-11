@@ -11,7 +11,7 @@ function round2(num: number): number {
   return Math.round((num + Number.EPSILON) * 100) / 100;
 }
 
-/** Fecha límite: día 17 del mes siguiente (LISR Art. 113-E; RMF 2026 Reglas 3.13.2/3.13.3; si es inhábil, CFF Art. 12). */
+/** Fecha límite: día 17 del mes siguiente (LISR Art. 211; RMF 2026 Reglas 3.13.2/3.13.3; si es inhábil, CFF Art. 12). */
 function fechaLimitePago(mes: number, ejercicio: number): string | null {
   const sig = mes === 12 ? 1 : mes + 1;
   const anio = mes === 12 ? ejercicio + 1 : ejercicio;
@@ -224,7 +224,7 @@ export function calcularResicoPM(entrada: EntradaResicoPM): ResultadoResicoPM {
     rebasoTope,
     fechaLimitePago: fecha,
     fechaLimitePagoNota: fecha
-      ? `Pago provisional a más tardar el día 17 del mes siguiente (LISR Art. 113-E; RMF 2026 Reglas 3.13.2/3.13.3). Si el día 17 es inhábil, se corre al hábil siguiente (CFF Art. 12).`
+      ? `Pago provisional a más tardar el día 17 del mes siguiente (LISR Art. 211; RMF 2026 Reglas 3.13.2/3.13.3). Si el día 17 es inhábil, se corre al hábil siguiente (CFF Art. 12).`
       : 'Fecha límite de pago no calculada.',
     desglose,
     fundamentoLegal: FUNDAMENTOS_LEGALES.resicoPM,

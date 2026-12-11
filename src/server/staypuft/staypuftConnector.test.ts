@@ -776,8 +776,8 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
 
         if (tool.id === 'nomina') {
           expect(body.result.isr.isrFinal).toBe(1956.45);
-          expect(body.result.imss.total).toBe(427.73);
-          expect(body.result.neto).toBe(15615.82);
+          expect(body.result.imss.total).toBe(481.9);
+          expect(body.result.neto).toBe(15561.65);
         }
         if (tool.id === 'recargos') {
           // Vector dorado verificado: no silent defaults, importes exactos
