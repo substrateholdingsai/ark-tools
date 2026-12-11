@@ -28,6 +28,8 @@ import { handleCanacoConektaApiRequest } from './server/canacoConektaService';
 import { expireCanacoPaymentIntents } from './server/canacoLifecycle';
 import { handleCanacoBuzonApiRequest } from './server/canacoBuzonApi';
 import { handleSentinelaApiRequest } from './server/sentinela/sentinelaWebhook';
+import { handleMifielWebhook } from './server/mifiel/mifielWebhook';
+import { handleFirmaApiRequest } from './server/mifiel/firmaApi';
 import {
   checkStayPuftApprovalGate,
   extractRequestedTenantId,
@@ -121,6 +123,11 @@ export interface Env {
   // Secreto para Webhooks de Facturación (Clip / SPEI) y Cron
   BILLING_WEBHOOK_SECRET?: string;
   CRON_SECRET?: string;
+
+  // Firma electrónica Mifiel (solo huella, entorno sandbox)
+  MIFIEL_APP_ID?: string;
+  MIFIEL_APP_SECRET?: string;
+  MIFIEL_BASE_URL?: string;
 }
 
 export default {
@@ -256,7 +263,7 @@ async function handleApiRequest(
       env.ENVIRONMENT === 'production' ? 'https://ledger.arksystems.site' : '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers':
-      'Content-Type, Authorization, x-tenant-id, X-Tenant-ID, X-StayPuft-Key, x-staypuft-key',
+      'Content-Type, Authorization, x-tenant-id, X-Tenant-ID, X-StayPuft-Key, x-staypuft-key, Date, Content-MD5',
   };
 
   // Preflight
@@ -345,7 +352,8 @@ async function handleApiRequest(
     (url.pathname === '/api/auth/reset-password' && request.method === 'POST') ||
     (url.pathname === '/api/afiliaciones/registro' && request.method === 'POST') ||
     (url.pathname === '/api/billing/webhook' && request.method === 'POST') ||
-    (url.pathname === '/api/webhooks/sentinela' && request.method === 'POST');
+    (url.pathname === '/api/webhooks/sentinela' && request.method === 'POST') ||
+    (url.pathname.startsWith('/api/webhooks/mifiel/') && request.method === 'POST');
 
   if (
     request.method !== 'GET' &&
@@ -377,6 +385,11 @@ async function handleApiRequest(
   const sentinelaResponse = await handleSentinelaApiRequest(request, env, corsHeaders);
   if (sentinelaResponse) {
     return finalizeApiResponse(sentinelaResponse);
+  }
+
+  const mifielWebhookResponse = await handleMifielWebhook(request, env, corsHeaders);
+  if (mifielWebhookResponse) {
+    return finalizeApiResponse(mifielWebhookResponse);
   }
 
   const authPrincipal = await authenticateRequest(request, env);
@@ -508,6 +521,11 @@ async function handleApiRequest(
   );
   if (facturapiResponse) {
     return finalizeApiResponse(facturapiResponse);
+  }
+
+  const firmaResponse = await handleFirmaApiRequest(request, env, corsHeaders, authPrincipal);
+  if (firmaResponse) {
+    return finalizeApiResponse(firmaResponse);
   }
 
   // Endpoints de API
