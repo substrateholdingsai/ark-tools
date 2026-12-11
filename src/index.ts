@@ -263,7 +263,7 @@ async function handleApiRequest(
       env.ENVIRONMENT === 'production' ? 'https://ledger.arksystems.site' : '*',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers':
-      'Content-Type, Authorization, x-tenant-id, X-Tenant-ID, X-StayPuft-Key, x-staypuft-key, Date, Content-MD5',
+      'Content-Type, Authorization, x-tenant-id, X-Tenant-ID, X-StayPuft-Key, x-staypuft-key',
   };
 
   // Preflight

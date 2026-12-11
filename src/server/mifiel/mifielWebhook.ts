@@ -45,13 +45,20 @@ export async function handleMifielWebhook(
     return json({ error: 'Token de webhook no encontrado.' }, corsHeaders, 404);
   }
 
-  const configurado =
-    Boolean(env.MIFIEL_APP_ID) &&
-    Boolean(env.MIFIEL_APP_SECRET) &&
-    env.MIFIEL_BASE_URL === MIFIEL_SANDBOX;
-  const client = configurado
-    ? new MifielClient(env.MIFIEL_BASE_URL!, env.MIFIEL_APP_ID!, env.MIFIEL_APP_SECRET!)
-    : null;
+  const esLive = env.MIFIEL_BASE_URL !== MIFIEL_SANDBOX;
+  const tieneCreds = Boolean(env.MIFIEL_APP_ID) && Boolean(env.MIFIEL_APP_SECRET);
+
+  let motivoNoConfig: string | null = null;
+  if (esLive) {
+    motivoNoConfig = 'mifiel_live_disabled';
+  } else if (!tieneCreds) {
+    motivoNoConfig = 'mifiel_no_configurado';
+  }
+
+  const client =
+    motivoNoConfig === null
+      ? new MifielClient(env.MIFIEL_BASE_URL!, env.MIFIEL_APP_ID!, env.MIFIEL_APP_SECRET!)
+      : null;
 
   let mifielDoc: any = null;
   if (client) {
@@ -61,7 +68,7 @@ export async function handleMifielWebhook(
       await db
         .prepare(
           `INSERT INTO firma_eventos (documento_id, tenant_id, tipo, detalle, actor, created_at)
-           VALUES (?, ?, 'error_mifiel', ?, 'mifiel_webhook', ?)`
+           VALUES (?, ?, 'error_mifiel', ?, ?, ?)`
         )
         .bind(
           row.id,
@@ -77,12 +84,12 @@ export async function handleMifielWebhook(
     await db
       .prepare(
         `INSERT INTO firma_eventos (documento_id, tenant_id, tipo, detalle, actor, created_at)
-         VALUES (?, ?, 'error_mifiel', ?, 'mifiel_webhook', ?)`
+         VALUES (?, ?, 'error_mifiel', ?, ?, ?)`
       )
       .bind(
         row.id,
         row.tenant_id,
-        JSON.stringify({ firmado_por_todos: Boolean(mifielDoc.signed_by_all) }),
+        JSON.stringify({ motivo: motivoNoConfig }),
         'mifiel_webhook',
         ahoraIso()
       )
@@ -96,12 +103,12 @@ export async function handleMifielWebhook(
       .prepare(
         `UPDATE firma_documentos SET estado = 'huella_no_coincide', signed_at = NULL, updated_at = ? WHERE id = ?`
       )
-      .bind('huella_no_coincide', null, ahoraIso(), row.id)
+      .bind(ahoraIso(), row.id)
       .run();
     await db
       .prepare(
         `INSERT INTO firma_eventos (documento_id, tenant_id, tipo, detalle, actor, created_at)
-         VALUES (?, ?, 'huella_no_coincide', ?, 'mifiel_webhook', ?)`
+         VALUES (?, ?, 'huella_no_coincide', ?, ?, ?)`
       )
       .bind(
         row.id,
@@ -153,7 +160,7 @@ export async function handleMifielWebhook(
     await db
       .prepare(
         `INSERT INTO firma_eventos (documento_id, tenant_id, tipo, detalle, actor, created_at)
-         VALUES (?, ?, 'estado_actualizado', ?, 'mifiel_webhook', ?)`
+         VALUES (?, ?, 'estado_actualizado', ?, ?, ?)`
       )
       .bind(
         row.id,

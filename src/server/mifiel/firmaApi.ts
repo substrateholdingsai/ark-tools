@@ -106,6 +106,9 @@ async function handleCrearDocumento(
   const accesoTenant = await requiereAcceso(env, principal, tenantId, corsHeaders);
   if (accesoTenant) return accesoTenant;
 
+  const accesoTasa = await tasaLimitePorTenant(env, tenantId, corsHeaders);
+  if (accesoTasa) return accesoTasa;
+
   const claves = Object.keys(body || {});
   for (const clave of claves) {
     if (!CAMPOS_DOCUMENTO.has(clave)) {
@@ -164,7 +167,7 @@ async function handleCrearDocumento(
       original_hash,
       name: nombre.trim(),
       signatories: firmantesValidos.map((f) => ({
-        nombre: f.nombre,
+        name: f.nombre,
         email: f.email,
         tax_id: f.rfc,
       })),
@@ -172,6 +175,13 @@ async function handleCrearDocumento(
     });
   } catch (err: any) {
     if (err instanceof MifielError) {
+      if (err.status === 401 || err.status === 403) {
+        return json(
+          { error: 'Mifiel rechaz\u00f3 la solicitud.', status_mifiel: err.status },
+          corsHeaders,
+          502
+        );
+      }
       return json(
         { error: err.message || 'Error de Mifiel.', status_mifiel: err.status },
         corsHeaders,
@@ -240,7 +250,6 @@ async function handleCrearDocumento(
         nombre: nombre.trim(),
         original_hash,
         estado: 'pendiente',
-        callback_token_hash: tokenHash,
         created_at: ahora,
       },
     },
@@ -267,10 +276,13 @@ async function handleListarDocumentos(
   const acceso = await requiereAcceso(env, principal, tenantId, corsHeaders);
   if (acceso) return acceso;
 
+  const accesoTasa = await tasaLimitePorTenant(env, tenantId, corsHeaders);
+  if (accesoTasa) return accesoTasa;
+
   const resultado = await db
     .prepare(
       `SELECT id, tenant_id, expediente_id, mifiel_document_id, nombre, original_hash, estado,
-              callback_token_hash, signed_at, xml_sha256, created_by, created_at, updated_at
+              signed_at, xml_sha256, created_by, created_at, updated_at
        FROM firma_documentos
        WHERE tenant_id = ?
        ORDER BY created_at DESC
@@ -300,8 +312,15 @@ async function handleVerDocumento(
   const acceso = await requiereAcceso(env, principal, tenantId, corsHeaders);
   if (acceso) return acceso;
 
+  const accesoTasa = await tasaLimitePorTenant(env, tenantId, corsHeaders);
+  if (accesoTasa) return accesoTasa;
+
   const row = await db
-    .prepare(`SELECT * FROM firma_documentos WHERE id = ? AND tenant_id = ? LIMIT 1`)
+    .prepare(
+      `SELECT id, tenant_id, expediente_id, mifiel_document_id, nombre, original_hash, estado,
+              signed_at, xml_sha256, created_by, created_at, updated_at
+       FROM firma_documentos WHERE id = ? AND tenant_id = ? LIMIT 1`
+    )
     .bind(documentoId, tenantId)
     .first<any>();
   if (!row) {
@@ -359,7 +378,7 @@ async function handleVerDocumento(
         await db
           .prepare(
             `INSERT INTO firma_eventos (documento_id, tenant_id, tipo, detalle, actor, created_at)
-             VALUES (?, ?, 'estado_actualizado', ?, 'usuario', ?)`
+             VALUES (?, ?, 'estado_actualizado', ?, ?, ?)`
           )
           .bind(
             documentoId,
@@ -375,7 +394,7 @@ async function handleVerDocumento(
       await db
         .prepare(
           `INSERT INTO firma_eventos (documento_id, tenant_id, tipo, detalle, actor, created_at)
-           VALUES (?, ?, 'error_mifiel', ?, 'sistema', ?)`
+           VALUES (?, ?, 'error_mifiel', ?, ?, ?)`
         )
         .bind(
           documentoId,
@@ -414,8 +433,15 @@ async function handleDescargarXml(
   const acceso = await requiereAcceso(env, principal, tenantId, corsHeaders);
   if (acceso) return acceso;
 
+  const accesoTasa = await tasaLimitePorTenant(env, tenantId, corsHeaders);
+  if (accesoTasa) return accesoTasa;
+
   const row = await db
-    .prepare(`SELECT * FROM firma_documentos WHERE id = ? AND tenant_id = ? LIMIT 1`)
+    .prepare(
+      `SELECT id, tenant_id, expediente_id, mifiel_document_id, nombre, original_hash, estado,
+              signed_at, xml_sha256, created_by, created_at, updated_at
+       FROM firma_documentos WHERE id = ? AND tenant_id = ? LIMIT 1`
+    )
     .bind(documentoId, tenantId)
     .first<any>();
   if (!row) {
@@ -438,6 +464,13 @@ async function handleDescargarXml(
        VALUES (?, ?, 'descarga_xml', ?, ?, ?)`
     )
     .bind(documentoId, tenantId, JSON.stringify({ xml_sha256: sha }), principal.id, ahora)
+    .run();
+
+  await db
+    .prepare(
+      `UPDATE firma_documentos SET xml_sha256 = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`
+    )
+    .bind(sha, ahora, documentoId, tenantId)
     .run();
 
   return new Response(xml, {
@@ -469,8 +502,15 @@ async function handleDescargarFirmado(
   const acceso = await requiereAcceso(env, principal, tenantId, corsHeaders);
   if (acceso) return acceso;
 
+  const accesoTasa = await tasaLimitePorTenant(env, tenantId, corsHeaders);
+  if (accesoTasa) return accesoTasa;
+
   const row = await db
-    .prepare(`SELECT * FROM firma_documentos WHERE id = ? AND tenant_id = ? LIMIT 1`)
+    .prepare(
+      `SELECT id, tenant_id, expediente_id, mifiel_document_id, nombre, original_hash, estado,
+              signed_at, xml_sha256, created_by, created_at, updated_at
+       FROM firma_documentos WHERE id = ? AND tenant_id = ? LIMIT 1`
+    )
     .bind(documentoId, tenantId)
     .first<any>();
   if (!row) {
@@ -538,10 +578,6 @@ export async function handleFirmaApiRequest(
   if (!env.MIFIEL_APP_ID || !env.MIFIEL_APP_SECRET) {
     return json({ error: 'Firma electr\u00f3nica no configurada.' }, corsHeaders, 503);
   }
-
-  const tenantId = url.searchParams.get('tenant_id') || request.headers.get('x-tenant-id');
-  const accesoTasa = await tasaLimitePorTenant(env, String(tenantId ?? ''), corsHeaders);
-  if (accesoTasa) return accesoTasa;
 
   if (url.pathname === '/api/firma/documentos' && request.method === 'POST') {
     return handleCrearDocumento(request, env, corsHeaders, principal, db);
