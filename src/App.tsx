@@ -6,22 +6,7 @@
  */
 
 import { useState, useEffect, Suspense } from 'react';
-import {
-  Calculator,
-  FileSpreadsheet,
-  ShieldCheck,
-  Wallet,
-  Building2,
-  Sparkles,
-  Scale,
-  Globe,
-  ShieldAlert,
-  Users,
-  FileCode,
-  Compass,
-  ArrowLeft,
-  Stethoscope,
-} from 'lucide-react';
+import { Sparkles, Compass, ArrowLeft } from 'lucide-react';
 
 import { SignedIn, SignedOut, useAuth } from '@/context/AuthContext';
 import { useExpediente } from '@/context/ExpedienteContext';
@@ -49,6 +34,7 @@ import type { NavItem } from './components';
 
 import { AlertasVigencia } from '@/data/valores-vigentes';
 import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
+import { HERRAMIENTAS_UI } from '@/data/herramientas-ui';
 import { currentBrand } from '@/config/brand';
 import { CanacoPortalBanner, CanacoAdminPadron, CanacoLandingPage } from '@/components/canaco';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -352,31 +338,9 @@ export function App() {
     }
   };
 
-  const toolLabels: Partial<Record<ToolId, string>> = {
-    isn: 'Calculadora ISN',
-    sbc: 'Calculadora SBC',
-    nomina: 'Nómina Rápida',
-    finiquitos: 'Finiquitos y Liquidaciones',
-    'cierre-nomina': 'Cierre de Nómina Masivo',
-    resico: 'Calculadora RESICO',
-    'xml-excel': 'Conversor XML a CSV para Excel',
-    validador: 'Validador de XMLs',
-    spei: 'Generador de Links de Pago',
-    timbrado: 'Timbrado de Facturas CFDI 4.0',
-    leasing: 'Calculadora Leasing',
-    'caja-codi': 'Cobro con CoDi — Ark Caja',
-    'guia-sat-imss': 'Guía SAT/IMSS',
-    'auditor-cobranza': 'Auditoría Legal de Cobranza',
-    'mapa-activos': 'Mapa de Activos Virtuales',
-    'balance-general': 'Balance General Comparativo',
-    anexo24: 'Motor de Conciliación Anexo 24',
-    'monitor-lfpiorpi': 'Monitor LFPIORPI',
-    recargos: 'Actualización y Recargos CFF',
-    modalidad40: 'Simulador Modalidad 40 (DOF 2026)',
-    'auditor-cfdi-atipico': 'Detector de Atípicos CFDI',
-    'retencion-clinicas': 'Retención 2% Clínicas (Yucatán)',
-    repse: 'Rastreador REPSE',
-    admin: 'Super Admin Console',
+  const toolLabels = (id: ToolId): string | undefined => {
+    if (id === 'admin') return 'Super Admin Console';
+    return HERRAMIENTAS_UI[id]?.migas;
   };
 
   const renderTool = () => {
@@ -560,7 +524,7 @@ export function App() {
             <RegulatoryTicker onSelectTool={navigateTo} />
             <Header
               activeTool={activeTool === 'admin' ? 'admin' : activeNavFilter}
-              currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels[activeTool]}
+              currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels(activeTool)}
               onNavigate={handleNavigate}
               navItems={navItems}
             />
@@ -603,7 +567,7 @@ export function App() {
                     </button>
                     <span className="text-line">›</span>
                     <span className="rounded-md bg-navy/10 px-2 py-0.5 font-orbitron text-[10px] font-bold text-navy">
-                      {toolLabels[activeTool] || activeTool}
+                      {toolLabels(activeTool) || activeTool}
                     </span>
                   </div>
 
@@ -687,7 +651,7 @@ export function App() {
               ) : (
                 <ErrorBoundary
                   key={activeTool}
-                  toolName={toolLabels[activeTool]}
+                  toolName={toolLabels(activeTool)}
                   onReset={goToDashboard}
                 >
                   <Suspense fallback={<ToolSkeleton />}>{renderTool()}</Suspense>
@@ -731,7 +695,7 @@ export function App() {
             <div className="flex min-w-0 flex-1 flex-col">
               <Topbar
                 onOpenSidebar={() => setSidebarOpen(true)}
-                currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels[activeTool]}
+                currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels(activeTool)}
               />
               <main className="flex-1 overflow-y-auto">
                 {/* Selector y Catálogo de Expediente Único (Sprint 9) — oculto en consola admin */}
@@ -772,7 +736,7 @@ export function App() {
                         </button>
                         <span className="text-line">›</span>
                         <span className="rounded-md bg-navy/10 px-2 py-0.5 font-orbitron text-[10px] font-bold text-navy">
-                          {toolLabels[activeTool] || activeTool}
+                          {toolLabels(activeTool) || activeTool}
                         </span>
                       </div>
 
@@ -856,7 +820,7 @@ export function App() {
                   ) : (
                     <ErrorBoundary
                       key={activeTool}
-                      toolName={toolLabels[activeTool]}
+                      toolName={toolLabels(activeTool)}
                       onReset={goToDashboard}
                     >
                       <Suspense fallback={<ToolSkeleton />}>{renderTool()}</Suspense>
@@ -940,6 +904,41 @@ interface DashboardProps {
   onSelectTool: (tool: ToolId) => void;
   navFilter: NavFilter;
   onOpenOnboarding?: () => void;
+}
+
+function DashboardSection({
+  id,
+  section,
+  title,
+  description,
+  navFilter,
+  onSelectTool,
+}: {
+  id: string;
+  section: 'fiscal' | 'sat' | 'cobros' | 'compliance';
+  title: string;
+  description: string;
+  navFilter: NavFilter;
+  onSelectTool: (tool: ToolId) => void;
+}) {
+  if (navFilter !== 'dashboard' && navFilter !== section) return null;
+  return (
+    <CategorySection id={id} title={title} description={description} columns={3}>
+      {Object.entries(HERRAMIENTAS_UI)
+        .filter(([, ui]) => ui.seccion === section)
+        .sort((a, b) => a[1].orden - b[1].orden)
+        .map(([toolId, ui]) => (
+          <ToolCard
+            key={toolId}
+            icon={ui.icono}
+            title={ui.titulo}
+            description={ui.descripcion}
+            badge={ui.badge}
+            onSelect={() => onSelectTool(toolId as ToolId)}
+          />
+        ))}
+    </CategorySection>
+  );
 }
 
 function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
@@ -1153,197 +1152,38 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
 
           {/* Tool sections */}
           <div className="space-y-6">
-            {(navFilter === 'dashboard' || navFilter === 'fiscal') && (
-              <CategorySection
-                id="fiscal"
-                title="Fiscal & Nómina"
-                description="Cálculos deterministas con fundamento en LISR, LSS, LFT y Leyes de Hacienda Estatales."
-                columns={3}
-              >
-                <ToolCard
-                  icon={Calculator}
-                  title="Calculadora ISN 2026"
-                  description="Impuesto Sobre Nómina en los 32 estados. Tasas oficiales y base gravable."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('isn')}
-                />
-                <ToolCard
-                  icon={Stethoscope}
-                  title="Retención 2% Clínicas (YUC)"
-                  description="Art. 20-Bis LGHY Yucatán. Retención 2% al pago y formatos AAFY-30 / AAFY-31."
-                  badge="YUCATÁN"
-                  badgeVariant="gold"
-                  onSelect={() => onSelectTool('retencion-clinicas')}
-                />
-                <ToolCard
-                  icon={Building2}
-                  title="Calculadora SBC 2026"
-                  description="Salario Base de Cotización con factor de integración y tope de 25 UMAs."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('sbc')}
-                />
-                <ToolCard
-                  icon={Wallet}
-                  title="Nómina Rápida 2026"
-                  description="ISR + IMSS obrero. Tarifas progresivas, subsidio al empleo y neto a pagar."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('nomina')}
-                />
-                <ToolCard
-                  icon={Scale}
-                  title="Finiquitos y Liquidaciones"
-                  description="Cálculo LFT con Vacaciones Dignas 2023, aguinaldo y prima de antigüedad."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('finiquitos')}
-                />
-                <ToolCard
-                  icon={Calculator}
-                  title="Calculadora RESICO 2026"
-                  description="ISR e IVA para Personas Físicas (1%-2.5%) y Morales (flujo)."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('resico')}
-                />
-                <ToolCard
-                  icon={Users}
-                  title="Cierre de Nómina Masivo"
-                  description="Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal."
-                  onSelect={() => onSelectTool('cierre-nomina')}
-                />
-                <ToolCard
-                  icon={Calculator}
-                  title="Simulador Modalidad 40"
-                  description="Proyección de pensión Ley 73 con el Acuerdo DOF 21/10/2026."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('modalidad40')}
-                />
-                <ToolCard
-                  icon={Calculator}
-                  title="Actualización y Recargos CFF"
-                  description="Art. 17-A CFF. Factor INPC y tasa de mora vigente."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('recargos')}
-                />
-              </CategorySection>
-            )}
-
-            {(navFilter === 'dashboard' || navFilter === 'sat') && (
-              <CategorySection
-                id="sat"
-                title="SAT & CFDI"
-                description="Conversión, validación y conciliación de comprobantes fiscales."
-                columns={3}
-              >
-                <ToolCard
-                  icon={FileSpreadsheet}
-                  title="Conversor XML a CSV/Excel"
-                  description="Extrae CFDI 3.3 y 4.0 a CSV. Hasta 200 archivos."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('xml-excel')}
-                />
-                <ToolCard
-                  icon={ShieldCheck}
-                  title="Validador de XMLs"
-                  description="Verificación de sellos digitales y cotejo preventivo 69-B."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('validador')}
-                />
-                <ToolCard
-                  icon={FileSpreadsheet}
-                  title="Conciliación Anexo 24"
-                  description="Cruce CFDI vs Catálogo y Balanza Anexo 24."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('anexo24')}
-                />
-              </CategorySection>
-            )}
-
-            {(navFilter === 'dashboard' || navFilter === 'cobros') && (
-              <CategorySection
-                id="cobros"
-                title="Cobros & Finanzas"
-                description="Generación de links de pago y timbrado CFDI 4.0."
-                columns={3}
-              >
-                <ToolCard
-                  icon={Globe}
-                  title="Generador Links de Pago SPEI"
-                  description="Links de cobro instantáneos vía SPEI / Clip Checkout."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('spei')}
-                />
-                <ToolCard
-                  icon={FileCode}
-                  title="Timbrado de Facturas CFDI 4.0"
-                  description="Pre-validación y timbrado con Facturapi v2 (preview)."
-                  onSelect={() => onSelectTool('timbrado')}
-                />
-                <ToolCard
-                  icon={Building2}
-                  title="Calculadora Leasing"
-                  description="Simulador financiero y fiscal de arrendamiento."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('leasing')}
-                />
-              </CategorySection>
-            )}
-
-            {(navFilter === 'dashboard' || navFilter === 'compliance') && (
-              <CategorySection
-                id="compliance"
-                title="Compliance & Auditoría"
-                description="Defensa fiscal, auditoría legal y prevención de lavado."
-                columns={3}
-              >
-                <ToolCard
-                  icon={Scale}
-                  title="Guía Requerimientos SAT / IMSS"
-                  description="Metodología en 8 pasos para responder auditorías."
-                  onSelect={() => onSelectTool('guia-sat-imss')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Auditoría Legal de Cobranza"
-                  description="Compara contratos vs bitácoras CRM, detecta conductas ilícitas."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('auditor-cobranza')}
-                />
-                <ToolCard
-                  icon={Sparkles}
-                  title="Mapa de Activos Virtuales"
-                  description="Matriz legal sobre 12 conductas con criptoactivos."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('mapa-activos')}
-                />
-                <ToolCard
-                  icon={FileSpreadsheet}
-                  title="Balance General Comparativo"
-                  description="Análisis Horizontal y Vertical, validación A=P+C."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('balance-general')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Monitor LFPIORPI"
-                  description="Evaluación determinista Art. 17 LFPIORPI, semáforo por cliente."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('monitor-lfpiorpi')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Auditor CFDI Atípico"
-                  description="Detector de atípicos y matriz de riesgo 5x5."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('auditor-cfdi-atipico')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Rastreador REPSE"
-                  description="Control de proveedores servicios especializados con REPSE vigente. Alertas de expiración y riesgo deducibilidad."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('repse')}
-                />
-              </CategorySection>
-            )}
+            <DashboardSection
+              id="fiscal"
+              section="fiscal"
+              title="Fiscal & Nómina"
+              description="Cálculos deterministas con fundamento en LISR, LSS, LFT y Leyes de Hacienda Estatales."
+              navFilter={navFilter}
+              onSelectTool={onSelectTool}
+            />
+            <DashboardSection
+              id="sat"
+              section="sat"
+              title="SAT & CFDI"
+              description="Conversión, validación y conciliación de comprobantes fiscales."
+              navFilter={navFilter}
+              onSelectTool={onSelectTool}
+            />
+            <DashboardSection
+              id="cobros"
+              section="cobros"
+              title="Cobros & Finanzas"
+              description="Generación de links de pago y timbrado CFDI 4.0."
+              navFilter={navFilter}
+              onSelectTool={onSelectTool}
+            />
+            <DashboardSection
+              id="compliance"
+              section="compliance"
+              title="Compliance & Auditoría"
+              description="Defensa fiscal, auditoría legal y prevención de lavado."
+              navFilter={navFilter}
+              onSelectTool={onSelectTool}
+            />
           </div>
         </main>
       </div>
