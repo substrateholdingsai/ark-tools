@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ChevronDown, Crown, LogOut, Users } from 'lucide-react';
+import { ChevronDown, Crown, LogOut, Target, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { currentBrand } from '@/config/brand';
 import { CanacoLogo } from './brand/CanacoLogo';
 import { TeamModal } from './team/TeamModal';
 import { Button } from './ds';
+import { canOpenAdmin } from '@/lib/adminAccess';
 
 export interface SidebarNavItem {
   id: string;
@@ -165,23 +166,47 @@ export function Sidebar({ navItems, activeId, onNavigate, open, onClose }: Sideb
               );
             })}
 
-            {(platformRole === 'super_admin' || canManageDelegaciones) && (
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate('admin');
-                  onClose();
-                }}
-                aria-current={activeId === 'admin' ? 'page' : undefined}
-                className={`mt-2 flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm transition-colors ${
-                  activeId === 'admin'
-                    ? 'bg-ds-primary-tint font-semibold text-ds-primary'
-                    : 'font-medium text-ink-3 hover:bg-ds-canvas'
-                }`}
-              >
-                <Crown className="h-4 w-4 text-ds-primary" />
-                <span className="flex-1 truncate">ADMIN</span>
-              </button>
+            {canOpenAdmin({
+              platformRole,
+              email: user?.email,
+              canManageDelegaciones,
+            }) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate('admin');
+                    onClose();
+                  }}
+                  aria-current={activeId === 'admin' ? 'page' : undefined}
+                  className={`mt-2 flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm transition-colors ${
+                    activeId === 'admin'
+                      ? 'bg-ds-primary-tint font-semibold text-ds-primary'
+                      : 'font-medium text-ink-3 hover:bg-ds-canvas'
+                  }`}
+                >
+                  <Crown className="h-4 w-4 text-ds-primary" />
+                  <span className="flex-1 truncate">ADMIN</span>
+                </button>
+                {platformRole === 'super_admin' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onNavigate('admin-crm');
+                      onClose();
+                    }}
+                    aria-current={activeId === 'admin-crm' ? 'page' : undefined}
+                    className={`mt-1 flex min-h-10 w-full items-center gap-2 rounded-md px-3 py-2 text-left font-sans text-sm transition-colors ${
+                      activeId === 'admin-crm'
+                        ? 'bg-ds-primary-tint font-semibold text-ds-primary'
+                        : 'font-medium text-ink-3 hover:bg-ds-canvas'
+                    }`}
+                  >
+                    <Target className="h-4 w-4 text-ds-primary" />
+                    <span className="flex-1 truncate">CRM de prospectos</span>
+                  </button>
+                )}
+              </>
             )}
           </nav>
 

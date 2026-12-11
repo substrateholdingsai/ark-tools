@@ -6,25 +6,12 @@
  */
 
 import { useState, useEffect, Suspense } from 'react';
-import {
-  Calculator,
-  FileSpreadsheet,
-  ShieldCheck,
-  Wallet,
-  Building2,
-  Sparkles,
-  Scale,
-  Globe,
-  ShieldAlert,
-  Users,
-  FileCode,
-  Compass,
-  ArrowLeft,
-  Stethoscope,
-} from 'lucide-react';
+import { Sparkles, Compass, ArrowLeft } from 'lucide-react';
 
 import { SignedIn, SignedOut, useAuth } from '@/context/AuthContext';
 import { useExpediente } from '@/context/ExpedienteContext';
+import { apiClient } from '@/lib/apiClient';
+import { PENDING_AUTH_KEY, EMAIL_CONFIRMED_KEY } from '@/components/LandingPage';
 
 import {
   Header,
@@ -47,9 +34,13 @@ import type { NavItem } from './components';
 
 import { AlertasVigencia } from '@/data/valores-vigentes';
 import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
+import { HERRAMIENTAS_UI } from '@/data/herramientas-ui';
+import { MODULOS } from '@/data/modulos';
+import type { ModuloId } from '@/data/modulos';
 import { currentBrand } from '@/config/brand';
 import { CanacoPortalBanner, CanacoAdminPadron, CanacoLandingPage } from '@/components/canaco';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { canOpenAdmin } from '@/lib/adminAccess';
 
 // Lazy-loaded tools para optimización máxima de bundle (<150 KB chunk inicial) con resiliencia ante despliegues
 const CalculadoraISN = lazyWithRetry(() =>
@@ -145,7 +136,7 @@ export type ToolId =
   | 'admin';
 
 export type ToolRoute = ToolId;
-export type NavFilter = 'dashboard' | 'fiscal' | 'sat' | 'cobros' | 'compliance' | 'dof';
+export type NavFilter = 'dashboard' | ModuloId | 'dof';
 
 /** Herramientas que se pueden abrir desde ?tool= (carga inicial y botón Atrás). */
 const VALID_TOOLS: readonly ToolId[] = [
@@ -181,27 +172,44 @@ function readToolFromLocation(): ToolId {
   return toolParam && VALID_TOOLS.includes(toolParam) ? toolParam : 'dashboard';
 }
 
+const VALID_NAV_FILTERS: readonly string[] = ['dashboard', 'dof', ...MODULOS.map((m) => m.id)];
+
+function readNavFilterFromLocation(): NavFilter {
+  if (typeof window === 'undefined') return 'dashboard';
+  const param = new URLSearchParams(window.location.search).get('modulo');
+  if (param && VALID_NAV_FILTERS.includes(param)) return param as NavFilter;
+  return 'dashboard';
+}
+
+function esNavFilter(id: string): id is NavFilter {
+  return id === 'dashboard' || id === 'dof' || MODULOS.some((m) => m.id === id);
+}
+
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Todas' },
-  { id: 'fiscal', label: 'Fiscal' },
-  { id: 'sat', label: 'SAT' },
-  { id: 'cobros', label: 'Cobros' },
-  { id: 'compliance', label: 'Compliance' },
-  { id: 'dof', label: 'DOF' },
+  ...MODULOS.map((m) => ({ id: m.id, label: m.etiqueta })),
+  { id: 'dof', label: 'Avisos DOF' },
 ];
 
 // ═════════════════════════════════════════════════════════════════
 // APP
 // ═════════════════════════════════════════════════════════════════
 export function App() {
-  const { isLoaded, platformRole, user, tenants, tenantId: activeTenantId } = useAuth();
+  const { isLoaded, platformRole, user, tenants, tenantId: activeTenantId, signOut } = useAuth();
+  const [pendingLink, setPendingLink] = useState<{
+    action: 'verify' | 'reset';
+    token: string;
+    maskedEmail: string;
+    status: string | null;
+  } | null>(null);
   const canManageDelegaciones =
     import.meta.env.VITE_CANACO_DELEGACIONES === 'true' &&
     currentBrand.id === 'canaco_merida' &&
     tenants.some((tenant) => tenant.id === 'canaco_merida' && tenant.role !== 'member');
   const { loadDemoData } = useExpediente();
   const [activeTool, setActiveTool] = useState<ToolId>(readToolFromLocation);
-  const [activeNavFilter, setActiveNavFilter] = useState<NavFilter>('dashboard');
+  const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'leads'>('overview');
+  const [activeNavFilter, setActiveNavFilter] = useState<NavFilter>(readNavFilterFromLocation);
   const [showSiemWelcome, setShowSiemWelcome] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('welcome') === 'siem';
@@ -221,6 +229,53 @@ export function App() {
     const params = new URLSearchParams(window.location.search);
     return params.get('auth') === 'invite' ? params.get('token') : null;
   });
+
+  // Cuando hay una sesión abierta y la URL trae un enlace de verificación/recuperación,
+  // guarda la acción en sessionStorage (para que LandingPage la retome tras cerrar sesión)
+  // y muestra un aviso sin confirmar la otra cuenta en segundo plano.
+  useEffect(() => {
+    if (!user || !isLoaded) return;
+    const url = new URL(window.location.href);
+    const action = url.searchParams.get('auth');
+    const token = url.searchParams.get('token');
+    const pathname = window.location.pathname;
+    let link: { action: 'verify' | 'reset'; token: string } | null = null;
+    if ((action === 'verify' || action === 'reset') && token) {
+      link = { action, token };
+    } else if ((pathname === '/verify-email' || pathname === '/reset-password') && token) {
+      link = { action: pathname === '/verify-email' ? 'verify' : 'reset', token };
+    }
+    if (!link) return;
+    sessionStorage.setItem(PENDING_AUTH_KEY, JSON.stringify(link));
+    setPendingLink({ ...link, maskedEmail: '', status: null });
+    // Un enlace reset no se consulta: verifyEmailStatus solo conoce tokens
+    // verify_email. El aviso no necesita el correo enmascarado de esa cuenta.
+    if (link.action === 'reset') return;
+    apiClient.auth
+      .verifyEmailStatus(link.token)
+      .then((result) => {
+        setPendingLink((prev) =>
+          prev && prev.token === link.token
+            ? { ...prev, maskedEmail: result.email ?? '', status: result.status }
+            : prev
+        );
+      })
+      .catch(() => undefined);
+  }, [user, isLoaded]);
+
+  // Descarta el aviso de enlace pendiente: borra la acción guardada y limpia
+  // auth/token de la URL (normalizando /verify-email y /reset-password a /).
+  const dismissPendingLink = () => {
+    sessionStorage.removeItem(PENDING_AUTH_KEY);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('auth');
+    url.searchParams.delete('token');
+    if (url.pathname === '/verify-email' || url.pathname === '/reset-password') {
+      url.pathname = '/';
+    }
+    window.history.replaceState({}, '', url.toString());
+    setPendingLink(null);
+  };
   const navigateTo = (tool: ToolId) => {
     setActiveTool(tool);
     const url = new URL(window.location.href);
@@ -237,7 +292,10 @@ export function App() {
 
   // Botón Atrás/Adelante del navegador: la herramienta sigue a ?tool=
   useEffect(() => {
-    const handlePopState = () => setActiveTool(readToolFromLocation());
+    const handlePopState = () => {
+      setActiveTool(readToolFromLocation());
+      setActiveNavFilter(readNavFilterFromLocation());
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
@@ -262,53 +320,43 @@ export function App() {
 
     if (id === 'admin') {
       if (
-        platformRole === 'super_admin' ||
-        user?.email?.toLowerCase() === 'horus.i2d@gmail.com' ||
-        canManageDelegaciones
+        canOpenAdmin({
+          platformRole,
+          email: user?.email,
+          canManageDelegaciones,
+        })
       ) {
+        setAdminInitialTab('overview');
         navigateTo('admin');
       }
       return;
     }
 
-    if (
-      id === 'dashboard' ||
-      id === 'fiscal' ||
-      id === 'sat' ||
-      id === 'cobros' ||
-      id === 'compliance' ||
-      id === 'dof'
-    ) {
-      setActiveNavFilter(id);
-      navigateTo('dashboard');
+    if (id === 'admin-crm') {
+      if (platformRole === 'super_admin') {
+        setAdminInitialTab('leads');
+        navigateTo('admin');
+      }
+      return;
+    }
+
+    if (esNavFilter(id)) {
+      setActiveNavFilter(id as NavFilter);
+      setActiveTool('dashboard');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tool');
+      if (id === 'dashboard') url.searchParams.delete('modulo');
+      else url.searchParams.set('modulo', id);
+      if (url.toString() !== window.location.href) {
+        window.history.pushState({}, '', url.toString());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const toolLabels: Partial<Record<ToolId, string>> = {
-    isn: 'Calculadora ISN',
-    sbc: 'Calculadora SBC',
-    nomina: 'Nómina Rápida',
-    finiquitos: 'Finiquitos y Liquidaciones',
-    'cierre-nomina': 'Cierre de Nómina Masivo',
-    resico: 'Calculadora RESICO',
-    'xml-excel': 'Conversor XML a CSV para Excel',
-    validador: 'Validador de XMLs',
-    spei: 'Generador de Links de Pago',
-    timbrado: 'Timbrado de Facturas CFDI 4.0',
-    leasing: 'Calculadora Leasing',
-    'caja-codi': 'Cobro con CoDi — Ark Caja',
-    'guia-sat-imss': 'Guía SAT/IMSS',
-    'auditor-cobranza': 'Auditoría Legal de Cobranza',
-    'mapa-activos': 'Mapa de Activos Virtuales',
-    'balance-general': 'Balance General Comparativo',
-    anexo24: 'Motor de Conciliación Anexo 24',
-    'monitor-lfpiorpi': 'Monitor LFPIORPI',
-    recargos: 'Actualización y Recargos CFF',
-    modalidad40: 'Simulador Modalidad 40 (DOF 2026)',
-    'auditor-cfdi-atipico': 'Detector de Atípicos CFDI',
-    'retencion-clinicas': 'Retención 2% Clínicas (Yucatán)',
-    repse: 'Rastreador REPSE',
-    admin: 'Super Admin Console',
+  const toolLabels = (id: ToolId): string | undefined => {
+    if (id === 'admin') return 'Super Admin Console';
+    return HERRAMIENTAS_UI[id]?.migas;
   };
 
   const renderTool = () => {
@@ -325,7 +373,7 @@ export function App() {
           );
         }
         return platformRole === 'super_admin' ? (
-          <AdminPanel onBack={goToDashboard} />
+          <AdminPanel key={adminInitialTab} onBack={goToDashboard} initialTab={adminInitialTab} />
         ) : (
           <Dashboard
             onSelectTool={navigateTo}
@@ -440,12 +488,59 @@ export function App() {
       </SignedOut>
 
       <SignedIn>
+        {pendingLink && (
+          <div className="mx-auto max-w-[1280px] px-6 py-3">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+              {pendingLink.status === 'already_verified' || pendingLink.status === 'used' ? (
+                <>
+                  <p className="text-sm text-amber-800">
+                    Este enlace ya no hace falta: el correo ya está confirmado.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={dismissPendingLink}
+                    className="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-200"
+                  >
+                    Entendido
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-amber-800">
+                    {pendingLink.action === 'reset' ? (
+                      <>Este enlace es para restablecer la contraseña de otra cuenta </>
+                    ) : pendingLink.maskedEmail ? (
+                      <>
+                        Este enlace es para la cuenta{' '}
+                        <b className="font-mono">{pendingLink.maskedEmail}</b>{' '}
+                      </>
+                    ) : (
+                      <>Este enlace es para otra cuenta </>
+                    )}
+                    y tienes abierta la sesión de <b className="font-mono">{user?.email ?? ''}</b>.
+                    Cierra sesión para continuar.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingLink(null);
+                      signOut();
+                    }}
+                    className="mt-3 inline-flex items-center rounded-md border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-200"
+                  >
+                    Cerrar sesión y continuar
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
         {currentBrand.id === 'canaco_merida' ? (
           <div className="min-h-screen bg-surface font-inter text-ink antialiased">
             <RegulatoryTicker onSelectTool={navigateTo} />
             <Header
               activeTool={activeTool === 'admin' ? 'admin' : activeNavFilter}
-              currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels[activeTool]}
+              currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels(activeTool)}
               onNavigate={handleNavigate}
               navItems={navItems}
             />
@@ -488,7 +583,7 @@ export function App() {
                     </button>
                     <span className="text-line">›</span>
                     <span className="rounded-md bg-navy/10 px-2 py-0.5 font-orbitron text-[10px] font-bold text-navy">
-                      {toolLabels[activeTool] || activeTool}
+                      {toolLabels(activeTool) || activeTool}
                     </span>
                   </div>
 
@@ -572,7 +667,7 @@ export function App() {
               ) : (
                 <ErrorBoundary
                   key={activeTool}
-                  toolName={toolLabels[activeTool]}
+                  toolName={toolLabels(activeTool)}
                   onReset={goToDashboard}
                 >
                   <Suspense fallback={<ToolSkeleton />}>{renderTool()}</Suspense>
@@ -602,7 +697,13 @@ export function App() {
           <div className="flex min-h-screen bg-paper font-sans text-ink antialiased">
             <Sidebar
               navItems={navItems}
-              activeId={activeTool === 'admin' ? 'admin' : activeNavFilter}
+              activeId={
+                activeTool === 'admin'
+                  ? adminInitialTab === 'leads'
+                    ? 'admin-crm'
+                    : 'admin'
+                  : activeNavFilter
+              }
               onNavigate={handleNavigate}
               open={sidebarOpen}
               onClose={() => setSidebarOpen(false)}
@@ -610,7 +711,7 @@ export function App() {
             <div className="flex min-w-0 flex-1 flex-col">
               <Topbar
                 onOpenSidebar={() => setSidebarOpen(true)}
-                currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels[activeTool]}
+                currentToolLabel={activeTool === 'dashboard' ? undefined : toolLabels(activeTool)}
               />
               <main className="flex-1 overflow-y-auto">
                 {/* Selector y Catálogo de Expediente Único (Sprint 9) — oculto en consola admin */}
@@ -651,7 +752,7 @@ export function App() {
                         </button>
                         <span className="text-line">›</span>
                         <span className="rounded-md bg-navy/10 px-2 py-0.5 font-orbitron text-[10px] font-bold text-navy">
-                          {toolLabels[activeTool] || activeTool}
+                          {toolLabels(activeTool) || activeTool}
                         </span>
                       </div>
 
@@ -735,7 +836,7 @@ export function App() {
                   ) : (
                     <ErrorBoundary
                       key={activeTool}
-                      toolName={toolLabels[activeTool]}
+                      toolName={toolLabels(activeTool)}
                       onReset={goToDashboard}
                     >
                       <Suspense fallback={<ToolSkeleton />}>{renderTool()}</Suspense>
@@ -821,9 +922,61 @@ interface DashboardProps {
   onOpenOnboarding?: () => void;
 }
 
+function DashboardSection({
+  id,
+  modulo,
+  title,
+  description,
+  navFilter,
+  onSelectTool,
+}: {
+  id: string;
+  modulo: ModuloId;
+  title: string;
+  description: string;
+  navFilter: NavFilter;
+  onSelectTool: (tool: ToolId) => void;
+}) {
+  if (navFilter !== 'dashboard' && navFilter !== modulo) return null;
+  return (
+    <CategorySection id={id} title={title} description={description} columns={3}>
+      {Object.entries(HERRAMIENTAS_UI)
+        .filter(([, ui]) => ui.modulo === modulo)
+        .sort((a, b) => a[1].orden - b[1].orden)
+        .map(([toolId, ui]) => (
+          <ToolCard
+            key={toolId}
+            icon={ui.icono}
+            title={ui.titulo}
+            description={ui.descripcion}
+            badge={ui.badge}
+            onSelect={() => onSelectTool(toolId as ToolId)}
+          />
+        ))}
+    </CategorySection>
+  );
+}
+
 function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
+  const [showEmailConfirmed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return sessionStorage.getItem(EMAIL_CONFIRMED_KEY) === '1';
+  });
+  useEffect(() => {
+    if (showEmailConfirmed) {
+      sessionStorage.removeItem(EMAIL_CONFIRMED_KEY);
+    }
+  }, [showEmailConfirmed]);
+
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-6 md:px-10">
+      {showEmailConfirmed && (
+        <section className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
+          <p className="text-sm font-semibold text-green-800">
+            Correo confirmado y contraseña creada.
+          </p>
+        </section>
+      )}
       {/* Banner de Ventanilla Institucional CANACO HENEQUÉN */}
       {currentBrand.features.ventanillaPagos && (
         <section className="mb-6">
@@ -1015,197 +1168,17 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
 
           {/* Tool sections */}
           <div className="space-y-6">
-            {(navFilter === 'dashboard' || navFilter === 'fiscal') && (
-              <CategorySection
-                id="fiscal"
-                title="Fiscal & Nómina"
-                description="Cálculos deterministas con fundamento en LISR, LSS, LFT y Leyes de Hacienda Estatales."
-                columns={3}
-              >
-                <ToolCard
-                  icon={Calculator}
-                  title="Calculadora ISN 2026"
-                  description="Impuesto Sobre Nómina en los 32 estados. Tasas oficiales y base gravable."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('isn')}
-                />
-                <ToolCard
-                  icon={Stethoscope}
-                  title="Retención 2% Clínicas (YUC)"
-                  description="Art. 20-Bis LGHY Yucatán. Retención 2% al pago y formatos AAFY-30 / AAFY-31."
-                  badge="YUCATÁN"
-                  badgeVariant="gold"
-                  onSelect={() => onSelectTool('retencion-clinicas')}
-                />
-                <ToolCard
-                  icon={Building2}
-                  title="Calculadora SBC 2026"
-                  description="Salario Base de Cotización con factor de integración y tope de 25 UMAs."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('sbc')}
-                />
-                <ToolCard
-                  icon={Wallet}
-                  title="Nómina Rápida 2026"
-                  description="ISR + IMSS obrero. Tarifas progresivas, subsidio al empleo y neto a pagar."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('nomina')}
-                />
-                <ToolCard
-                  icon={Scale}
-                  title="Finiquitos y Liquidaciones"
-                  description="Cálculo LFT con Vacaciones Dignas 2023, aguinaldo y prima de antigüedad."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('finiquitos')}
-                />
-                <ToolCard
-                  icon={Calculator}
-                  title="Calculadora RESICO 2026"
-                  description="ISR e IVA para Personas Físicas (1%-2.5%) y Morales (flujo)."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('resico')}
-                />
-                <ToolCard
-                  icon={Users}
-                  title="Cierre de Nómina Masivo"
-                  description="Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal."
-                  onSelect={() => onSelectTool('cierre-nomina')}
-                />
-                <ToolCard
-                  icon={Calculator}
-                  title="Simulador Modalidad 40"
-                  description="Proyección de pensión Ley 73 con el Acuerdo DOF 21/10/2026."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('modalidad40')}
-                />
-                <ToolCard
-                  icon={Calculator}
-                  title="Actualización y Recargos CFF"
-                  description="Art. 17-A CFF. Factor INPC y tasa de mora vigente."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('recargos')}
-                />
-              </CategorySection>
-            )}
-
-            {(navFilter === 'dashboard' || navFilter === 'sat') && (
-              <CategorySection
-                id="sat"
-                title="SAT & CFDI"
-                description="Conversión, validación y conciliación de comprobantes fiscales."
-                columns={3}
-              >
-                <ToolCard
-                  icon={FileSpreadsheet}
-                  title="Conversor XML a CSV/Excel"
-                  description="Extrae CFDI 3.3 y 4.0 a CSV. Hasta 200 archivos."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('xml-excel')}
-                />
-                <ToolCard
-                  icon={ShieldCheck}
-                  title="Validador de XMLs"
-                  description="Verificación de sellos digitales y cotejo preventivo 69-B."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('validador')}
-                />
-                <ToolCard
-                  icon={FileSpreadsheet}
-                  title="Conciliación Anexo 24"
-                  description="Cruce CFDI vs Catálogo y Balanza Anexo 24."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('anexo24')}
-                />
-              </CategorySection>
-            )}
-
-            {(navFilter === 'dashboard' || navFilter === 'cobros') && (
-              <CategorySection
-                id="cobros"
-                title="Cobros & Finanzas"
-                description="Generación de links de pago y timbrado CFDI 4.0."
-                columns={3}
-              >
-                <ToolCard
-                  icon={Globe}
-                  title="Generador Links de Pago SPEI"
-                  description="Links de cobro instantáneos vía SPEI / Clip Checkout."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('spei')}
-                />
-                <ToolCard
-                  icon={FileCode}
-                  title="Timbrado de Facturas CFDI 4.0"
-                  description="Pre-validación y timbrado con Facturapi v2 (preview)."
-                  onSelect={() => onSelectTool('timbrado')}
-                />
-                <ToolCard
-                  icon={Building2}
-                  title="Calculadora Leasing"
-                  description="Simulador financiero y fiscal de arrendamiento."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('leasing')}
-                />
-              </CategorySection>
-            )}
-
-            {(navFilter === 'dashboard' || navFilter === 'compliance') && (
-              <CategorySection
-                id="compliance"
-                title="Compliance & Auditoría"
-                description="Defensa fiscal, auditoría legal y prevención de lavado."
-                columns={3}
-              >
-                <ToolCard
-                  icon={Scale}
-                  title="Guía Requerimientos SAT / IMSS"
-                  description="Metodología en 8 pasos para responder auditorías."
-                  onSelect={() => onSelectTool('guia-sat-imss')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Auditoría Legal de Cobranza"
-                  description="Compara contratos vs bitácoras CRM, detecta conductas ilícitas."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('auditor-cobranza')}
-                />
-                <ToolCard
-                  icon={Sparkles}
-                  title="Mapa de Activos Virtuales"
-                  description="Matriz legal sobre 12 conductas con criptoactivos."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('mapa-activos')}
-                />
-                <ToolCard
-                  icon={FileSpreadsheet}
-                  title="Balance General Comparativo"
-                  description="Análisis Horizontal y Vertical, validación A=P+C."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('balance-general')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Monitor LFPIORPI"
-                  description="Evaluación determinista Art. 17 LFPIORPI, semáforo por cliente."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('monitor-lfpiorpi')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Auditor CFDI Atípico"
-                  description="Detector de atípicos y matriz de riesgo 5x5."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('auditor-cfdi-atipico')}
-                />
-                <ToolCard
-                  icon={ShieldAlert}
-                  title="Rastreador REPSE"
-                  description="Control de proveedores servicios especializados con REPSE vigente. Alertas de expiración y riesgo deducibilidad."
-                  badgeVariant="neutral"
-                  onSelect={() => onSelectTool('repse')}
-                />
-              </CategorySection>
-            )}
+            {MODULOS.map((m) => (
+              <DashboardSection
+                key={m.id}
+                id={m.id}
+                modulo={m.id}
+                title={m.titulo}
+                description={m.descripcion}
+                navFilter={navFilter}
+                onSelectTool={onSelectTool}
+              />
+            ))}
           </div>
         </main>
       </div>

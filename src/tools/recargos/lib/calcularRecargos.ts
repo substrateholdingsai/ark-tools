@@ -204,6 +204,8 @@ export function obtenerFactorActualizacion(
   // Obtener INPC del numerador (mes anterior al del pago)
   let inpcReciente = obtenerInpc(reciente.anio, reciente.mes);
   let notaPublicacion: string | undefined;
+  let periodoInpcReciente = nombreReciente;
+  let claveInpcReciente = claveReciente;
 
   if (!inpcReciente) {
     // Penúltimo párrafo Art. 17-A CFF:
@@ -212,6 +214,9 @@ export function obtenerFactorActualizacion(
     const ultimo = obtenerUltimoInpc();
     inpcReciente = ultimo.inpc;
     notaPublicacion = `Conforme al Art. 17-A CFF penúltimo párrafo, al no haberse publicado aún el INPC de ${nombreReciente}, se aplica el último índice oficial disponible (${NOMBRES_MESES[ultimo.mes - 1]} ${ultimo.anio}: ${ultimo.inpc}).`;
+    // La etiqueta y la clave describen el índice realmente usado, no el mes faltante.
+    periodoInpcReciente = `${NOMBRES_MESES[ultimo.mes - 1]} ${ultimo.anio}`;
+    claveInpcReciente = `${ultimo.anio}-${String(ultimo.mes).padStart(2, '0')}`;
   }
 
   const cociente = inpcReciente / inpcAntiguo;
@@ -223,8 +228,8 @@ export function obtenerFactorActualizacion(
 
   return {
     inpcReciente,
-    periodoInpcReciente: nombreReciente,
-    claveInpcReciente: claveReciente,
+    periodoInpcReciente,
+    claveInpcReciente,
     inpcAntiguo,
     periodoInpcAntiguo: nombreAntiguo,
     claveInpcAntiguo: claveAntiguo,

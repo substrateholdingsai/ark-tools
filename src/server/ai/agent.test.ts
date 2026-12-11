@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 import { buildSystemPrompt, buildToolDirectives, DIRECTIVAS_HERRAMIENTAS } from './agent';
 import { AI_TOOLS_CATALOG } from './tools';
 import { CATALOGO_HERRAMIENTAS, TOTAL_HERRAMIENTAS } from '../../data/catalogo-herramientas';
+import { CATALOGO_2026 } from '../../data/valores-vigentes/catalogo';
 
 describe('Noah — System Prompt', () => {
   const prompt = buildSystemPrompt('tenant-demo');
@@ -53,5 +54,40 @@ describe('Noah — System Prompt', () => {
 
   it('interpola el tenant activo en el prompt', () => {
     expect(prompt).toContain('(Tenant: tenant-demo)');
+  });
+  it('incluye seccion LLAVES MCP', () => {
+    const p = buildSystemPrompt('x');
+    expect(p).toContain('LLAVES MCP');
+    expect(p).toContain('La suite no tiene');
+    expect(p).toContain('llaves en la interfaz');
+    expect(p).toContain('pavel@arksystems.site');
+    expect(p).toContain('WhatsApp +52 56 5706 2511');
+    expect(p).toContain('Noah no crea, muestra, rota ni revoca llaves');
+  });
+
+  it('incluye regla de no describir menus', () => {
+    const p = buildSystemPrompt('x');
+    expect(p).toContain('No describas');
+    expect(p).toContain('rutas de la interfaz que no estén en este prompt');
+    expect(p).toContain('Si no sabes dónde está algo, dilo y da el contacto de soporte');
+  });
+
+  it('usa salarios minimos del catalogo', () => {
+    const p = buildSystemPrompt('x');
+    expect(p).not.toContain('297.45');
+    expect(p).not.toContain('440.92');
+    const smg = CATALOGO_2026.find((v) => v.id === 'SALARIO_MINIMO_GENERAL_2026')!.valor;
+    const zlfn = CATALOGO_2026.find((v) => v.id === 'SALARIO_MINIMO_FRONTERA_2026')!.valor;
+    const uma = CATALOGO_2026.find((v) => v.id === 'UMA_DIARIA_2026')!.valor;
+    expect(p).toContain(String(smg));
+    expect(p).toContain(String(zlfn));
+    expect(p).toContain(String(uma));
+    expect(p).not.toContain('undefined');
+  });
+
+  it('falla si falta salario en catalogo', () => {
+    // cubierto por R2: no undefined en prompt
+    const p = buildSystemPrompt('x');
+    expect(p).not.toContain('undefined');
   });
 });

@@ -28,6 +28,8 @@ import { handleCanacoConektaApiRequest } from './server/canacoConektaService';
 import { expireCanacoPaymentIntents } from './server/canacoLifecycle';
 import { handleCanacoBuzonApiRequest } from './server/canacoBuzonApi';
 import { handleSentinelaApiRequest } from './server/sentinela/sentinelaWebhook';
+import { handleMifielWebhook } from './server/mifiel/mifielWebhook';
+import { handleFirmaApiRequest } from './server/mifiel/firmaApi';
 import {
   checkStayPuftApprovalGate,
   extractRequestedTenantId,
@@ -122,6 +124,11 @@ export interface Env {
   // Secreto para Webhooks de Facturación (Clip / SPEI) y Cron
   BILLING_WEBHOOK_SECRET?: string;
   CRON_SECRET?: string;
+
+  // Firma electrónica Mifiel (solo huella, entorno sandbox)
+  MIFIEL_APP_ID?: string;
+  MIFIEL_APP_SECRET?: string;
+  MIFIEL_BASE_URL?: string;
 }
 
 export default {
@@ -340,11 +347,14 @@ async function handleApiRequest(
     (url.pathname === '/api/auth/register' && request.method === 'POST') ||
     (url.pathname === '/api/auth/login' && request.method === 'POST') ||
     (url.pathname === '/api/auth/verify-email' && request.method === 'POST') ||
+    (url.pathname === '/api/auth/verify-email/status' && request.method === 'POST') ||
+    (url.pathname === '/api/auth/resend-verification' && request.method === 'POST') ||
     (url.pathname === '/api/auth/request-password-reset' && request.method === 'POST') ||
     (url.pathname === '/api/auth/reset-password' && request.method === 'POST') ||
     (url.pathname === '/api/afiliaciones/registro' && request.method === 'POST') ||
     (url.pathname === '/api/billing/webhook' && request.method === 'POST') ||
-    (url.pathname === '/api/webhooks/sentinela' && request.method === 'POST');
+    (url.pathname === '/api/webhooks/sentinela' && request.method === 'POST') ||
+    (url.pathname.startsWith('/api/webhooks/mifiel/') && request.method === 'POST');
 
   if (
     request.method !== 'GET' &&
@@ -376,6 +386,11 @@ async function handleApiRequest(
   const sentinelaResponse = await handleSentinelaApiRequest(request, env, corsHeaders);
   if (sentinelaResponse) {
     return finalizeApiResponse(sentinelaResponse);
+  }
+
+  const mifielWebhookResponse = await handleMifielWebhook(request, env, corsHeaders);
+  if (mifielWebhookResponse) {
+    return finalizeApiResponse(mifielWebhookResponse);
   }
 
   const authPrincipal = await authenticateRequest(request, env);
@@ -520,6 +535,11 @@ async function handleApiRequest(
   );
   if (cfdiValidacionResponse) {
     return finalizeApiResponse(cfdiValidacionResponse);
+  }
+
+  const firmaResponse = await handleFirmaApiRequest(request, env, corsHeaders, authPrincipal);
+  if (firmaResponse) {
+    return finalizeApiResponse(firmaResponse);
   }
 
   // Endpoints de API

@@ -18,6 +18,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'UMA_DIARIA_2026',
     nombre: 'UMA Diaria 2026',
+    concepto: 'UMA_DIARIA',
     valor: 117.31,
     unidad: 'MXN_DIARIO',
     vigencia: { inicio: '2026-02-01', fin: '2027-01-31' },
@@ -35,6 +36,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'UMA_MENSUAL_2026',
     nombre: 'UMA Mensual 2026',
+    concepto: 'UMA_MENSUAL',
     valor: 3566.22,
     unidad: 'MXN_MENSUAL',
     vigencia: { inicio: '2026-02-01', fin: '2027-01-31' },
@@ -52,6 +54,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'SALARIO_MINIMO_GENERAL_2026',
     nombre: 'Salario Mínimo General (ZSMG)',
+    concepto: 'SMG_GENERAL',
     valor: 315.04,
     unidad: 'MXN_DIARIO',
     vigencia: { inicio: '2026-01-01', fin: null },
@@ -68,6 +71,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'SALARIO_MINIMO_FRONTERA_2026',
     nombre: 'Salario Mínimo Zona Libre Frontera Norte',
+    concepto: 'SMG_FRONTERA',
     valor: 440.87,
     unidad: 'MXN_DIARIO',
     vigencia: { inicio: '2026-01-01', fin: null },
@@ -84,6 +88,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'TOPE_SBC_25_UMA_2026',
     nombre: 'Tope Máximo SBC (25 UMA)',
+    concepto: 'TOPE_SBC_25_UMA',
     valor: 2932.75,
     unidad: 'MXN_DIARIO',
     vigencia: { inicio: '2026-02-01', fin: '2027-01-31' },
@@ -101,6 +106,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'TARIFA_ISR_MENSUAL_2026',
     nombre: 'Tarifa ISR Mensual 2026',
+    concepto: 'TARIFA_ISR_MENSUAL',
     valor: [
       { limiteInferior: 0.01, limiteSuperior: 844.59, cuotaFija: 0, tasa: 0.0192 },
       { limiteInferior: 844.6, limiteSuperior: 7168.51, cuotaFija: 16.22, tasa: 0.064 },
@@ -129,6 +135,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_MODALIDAD_40_2026',
     nombre: 'Cuota de Continuación Voluntaria / Modalidad 40 (LSS 2026)',
+    concepto: 'CUOTA_MODALIDAD_40',
     valor: CUOTA_MODALIDAD_40_PCT_2026,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -145,6 +152,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'TASA_RECARGOS_MORA_2026',
     nombre: 'Tasa Mensual de Recargos por Mora (LIF 2026)',
+    concepto: 'TASA_RECARGOS_MORA',
     valor: 2.07,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -162,6 +170,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA_2026',
     nombre: 'Cuota IMSS Patrón — Enfermedades y Maternidad Cuota Fija (Art. 106 I) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA',
     valor: 20.4,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -180,6 +189,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL_2026',
     nombre: 'Cuota IMSS Patrón — Enfermedades y Maternidad Cuota Adicional (Art. 106 II) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL',
     valor: 1.1,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -198,6 +208,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS_2026',
     nombre: 'Cuota IMSS Patrón — Gastos Médicos para Pensionados (Art. 25) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS',
     valor: 1.05,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -216,6 +227,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA_2026',
     nombre: 'Cuota IMSS Patrón — Invalidez y Vida (Art. 147) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA',
     valor: 1.75,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -233,6 +245,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_GUARDERIAS_2026',
     nombre: 'Cuota IMSS Patrón — Guarderías y Prestaciones Sociales (Art. 211) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_GUARDERIAS',
     valor: 1.0,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -250,6 +263,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_RETIRO_2026',
     nombre: 'Cuota IMSS Patrón — Retiro (Art. 168) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_RETIRO',
     valor: 2.0,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -267,6 +281,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ_2026',
     nombre: 'Cuota IMSS Patrón — Cesantía y Vejez (Art. 168, reforma 2020) 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ',
     valor: 3.15,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -284,6 +299,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'CUOTA_IMSS_PATRONAL_INFONAVIT_2026',
     nombre: 'Cuota INFONAVIT Patrón 2026',
+    concepto: 'CUOTA_IMSS_PATRONAL_INFONAVIT',
     valor: 5.0,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -301,6 +317,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'ISN_YUC_2025_GENERAL',
     nombre: 'ISN Yucatán 2025 Tasa General',
+    concepto: 'ISN_YUC_GENERAL',
     valor: 3.0,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2025-01-01', fin: '2025-12-31' },
@@ -318,6 +335,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'ISN_YUC_2026_GENERAL',
     nombre: 'ISN Yucatán 2026 Tasa General',
+    concepto: 'ISN_YUC_GENERAL',
     valor: 3.75,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -335,6 +353,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'ISN_YUC_2026_MICROPEQUENA_BRUTA',
     nombre: 'ISN Yucatán 2026 Tasa Bruta Micro/Pequeña',
+    concepto: 'ISN_YUC_MICROPEQUENA_BRUTA',
     valor: 3.75,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -352,6 +371,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'ISN_YUC_2026_MICROPEQUENA_ESTIMULO',
     nombre: 'ISN Yucatán 2026 Estímulo Micro/Pequeña',
+    concepto: 'ISN_YUC_ESTIMULO',
     valor: 0.75,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -368,6 +388,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'ISN_YUC_2026_MICROPEQUENA_NETA',
     nombre: 'ISN Yucatán 2026 Tasa Neta Micro/Pequeña',
+    concepto: 'ISN_YUC_NETA',
     valor: 3.0,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },
@@ -385,6 +406,7 @@ export const CATALOGO_2026: ValorFiscal[] = [
   {
     id: 'ISN_YUC_2026_GOBIERNO_ESTATAL',
     nombre: 'ISN Yucatán 2026 Tasa Gobierno Estatal',
+    concepto: 'ISN_YUC_GOBIERNO_ESTATAL',
     valor: 4.75,
     unidad: 'PORCENTAJE',
     vigencia: { inicio: '2026-01-01', fin: '2026-12-31' },

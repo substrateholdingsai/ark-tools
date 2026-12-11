@@ -1,6 +1,6 @@
 /**
  * Utilidades de prueba para cfdi_validaciones: facturas ficticias y una D1 real
- * sobre SQLite en memoria (node:sqlite) con las migraciones 0021 y 0022.
+ * sobre SQLite en memoria (node:sqlite) con las migraciones 0021 y 0023.
  * Solo la importan pruebas.
  */
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
 
 export type { DatabaseSyncType };
 
-const MIGRACIONES = ['0021_cfdi_validaciones.sql', '0022_cfdi_validaciones_origen.sql'];
+const MIGRACIONES = ['0021_cfdi_validaciones.sql', '0023_cfdi_validaciones_origen.sql'];
 
 // Datos ficticios (RFC de prueba del SAT).
 export const XML_VALIDO = `<?xml version="1.0" encoding="utf-8"?>

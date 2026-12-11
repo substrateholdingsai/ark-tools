@@ -23,6 +23,7 @@ import { SignedIn, SignedOut, useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/cn';
 import { BrandLogo } from './brand';
 import { currentBrand } from '@/config/brand';
+import { MODULOS } from '@/data/modulos';
 import { TeamModal } from './team/TeamModal';
 import { Button, Chip } from './ds';
 
@@ -44,11 +45,9 @@ interface HeaderProps {
 }
 
 const defaultNavItems: NavItem[] = [
-  { id: 'todas', label: 'Herramientas' },
-  { id: 'fiscal', label: 'Fiscal' },
-  { id: 'sat', label: 'SAT' },
-  { id: 'cobros', label: 'Cobros' },
-  { id: 'docs', label: 'Docs' },
+  { id: 'dashboard', label: 'Todas' },
+  ...MODULOS.map((m) => ({ id: m.id, label: m.etiqueta })),
+  { id: 'dof', label: 'Avisos DOF' },
 ];
 
 export function Header({

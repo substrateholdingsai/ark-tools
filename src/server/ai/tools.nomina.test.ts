@@ -39,7 +39,7 @@ describe('executeAiTool — calcular_nomina_rapida (Monday contract)', () => {
     expect(data.sbcDiarioEfectivo).toBe(629.58);
     expect(data.sbcDiarioFuente).toBe('default');
     expect(data.imss.sbc).toBe(629.58);
-    expect(data.imss.total).toBe(427.73);
+    expect(data.imss.total).toBe(481.9);
     expect(data.isr.isrFinal).toBe(1956.45);
   });
 
@@ -61,7 +61,7 @@ describe('executeAiTool — calcular_nomina_rapida (Monday contract)', () => {
     expect(data.sbcDiarioEfectivo).toBe(600);
     expect(data.sbcDiarioFuente).toBe('proporcionado');
     expect(data.imss.sbc).toBe(600);
-    expect(data.imss.total).toBe(404.65);
+    expect(data.imss.total).toBe(457.27);
   });
 
   it('rechaza si faltan campos requeridos (periodo/sueldoBruto)', async () => {

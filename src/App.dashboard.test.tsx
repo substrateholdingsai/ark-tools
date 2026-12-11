@@ -1,0 +1,187 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const auth = vi.hoisted(() => ({
+  isLoaded: true,
+  platformRole: 'user',
+  user: { email: 'contador@example.test', fullName: 'Contador Prueba' },
+  tenants: [] as Array<{ id: string; role: string; name: string }>,
+  tenantId: 'ark',
+  organization: null,
+  orgRole: null,
+  tenantName: 'Mi Despacho',
+  switchTenant: vi.fn(),
+  signOut: vi.fn(),
+  canManageDelegaciones: false,
+}));
+
+const expediente = vi.hoisted(() => ({ loadDemoData: () => {} }));
+
+vi.mock('@/config/brand', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/config/brand')>();
+  return { ...actual, currentBrand: actual.ARK_BRAND_CONFIG };
+});
+vi.mock('@/context/AuthContext', () => ({
+  SignedIn: ({ children }: { children: ReactNode }) => <>{children}</>,
+  SignedOut: () => null,
+  useAuth: () => auth,
+}));
+vi.mock('@/context/ExpedienteContext', () => ({ useExpediente: () => expediente }));
+vi.mock('./components', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./components')>();
+  const Empty = () => null;
+  return {
+    ...actual,
+    Header: Empty,
+    Footer: Empty,
+    LandingPage: Empty,
+    AiAssistantWidget: Empty,
+    ExpedienteSelector: Empty,
+    VerificacionPublicaModal: Empty,
+    InviteAcceptModal: Empty,
+    OnboardingQuickstartModal: Empty,
+    RegulatoryTicker: Empty,
+    Topbar: Empty,
+  };
+});
+vi.mock('@/data/valores-vigentes', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/valores-vigentes')>();
+  return { ...actual, AlertasVigencia: () => null };
+});
+vi.mock('@/components/canaco', () => ({
+  CanacoPortalBanner: () => null,
+  CanacoAdminPadron: () => null,
+  CanacoLandingPage: () => null,
+}));
+vi.mock('./tools/isn', () => ({
+  CalculadoraISN: () => <div data-testid="tool-isn">ISN</div>,
+}));
+
+import { App } from './App';
+
+const NOMINA_LABORAL = [
+  'Calculadora ISN 2026',
+  'Calculadora SBC 2026',
+  'Nómina Rápida 2026',
+  'Finiquitos y Liquidaciones',
+  'Cierre de Nómina Masivo',
+  'Simulador Modalidad 40',
+];
+const IMPUESTOS = [
+  'Retención 2% Clínicas (YUC)',
+  'Calculadora RESICO 2026',
+  'Actualización y Recargos CFF',
+];
+const CFDI_SAT = [
+  'Conversor XML a CSV/Excel',
+  'Validador de XMLs',
+  'Conciliación Anexo 24',
+  'Auditor CFDI Atípico',
+  'Timbrado de Facturas CFDI 4.0',
+];
+const FINANZAS_COBROS = [
+  'Generador Links de Pago SPEI',
+  'Calculadora Leasing',
+  'Cobro con CoDi — Ark Caja',
+  'Balance General Comparativo',
+];
+const COMPLIANCE = [
+  'Guía Requerimientos SAT / IMSS',
+  'Auditoría Legal de Cobranza',
+  'Mapa de Activos Virtuales',
+  'Monitor LFPIORPI',
+  'Rastreador REPSE',
+];
+
+function cardTitles(container: HTMLElement): string[] {
+  return Array.from(container.querySelectorAll('h3')).map((h) => h.textContent?.trim() ?? '');
+}
+
+function switchFilter(label: string) {
+  fireEvent.click(screen.getByRole('button', { name: label }));
+}
+
+describe('App — Panel de herramientas', () => {
+  beforeEach(() => {
+    window.localStorage.setItem('ark_onboarding_completed', 'true');
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    window.history.replaceState({}, '', '/');
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+  });
+
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('con filtro dashboard muestra 23 tarjetas y 5 secciones en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const titles = cardTitles(container);
+    expect(titles).toHaveLength(23);
+    expect(titles).toEqual([
+      ...NOMINA_LABORAL,
+      ...IMPUESTOS,
+      ...CFDI_SAT,
+      ...FINANZAS_COBROS,
+      ...COMPLIANCE,
+    ]);
+    const sectionTitles = Array.from(container.querySelectorAll('h2')).map((h) =>
+      h.textContent?.trim()
+    );
+    expect(sectionTitles).toEqual([
+      'Nómina y laboral',
+      'Impuestos',
+      'CFDI y SAT',
+      'Finanzas y cobros',
+      'Compliance y defensa',
+    ]);
+  });
+
+  it('filtro nomina-laboral muestra las tarjetas en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    switchFilter('Nómina y laboral');
+    const titles = cardTitles(container);
+    expect(titles).toEqual(NOMINA_LABORAL);
+    expect(titles).toHaveLength(6);
+  });
+
+  it('filtro impuestos muestra las tarjetas en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    switchFilter('Impuestos');
+    const titles = cardTitles(container);
+    expect(titles).toEqual(IMPUESTOS);
+    expect(titles).toHaveLength(3);
+  });
+
+  it('filtro cfdi-sat muestra las tarjetas en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    switchFilter('CFDI y SAT');
+    const titles = cardTitles(container);
+    expect(titles).toEqual(CFDI_SAT);
+    expect(titles).toHaveLength(5);
+  });
+
+  it('filtro finanzas-cobros muestra las tarjetas en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    switchFilter('Finanzas y cobros');
+    const titles = cardTitles(container);
+    expect(titles).toEqual(FINANZAS_COBROS);
+    expect(titles).toHaveLength(4);
+  });
+
+  it('filtro compliance muestra las tarjetas en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    switchFilter('Compliance y defensa');
+    const titles = cardTitles(container);
+    expect(titles).toEqual(COMPLIANCE);
+    expect(titles).toHaveLength(5);
+  });
+});

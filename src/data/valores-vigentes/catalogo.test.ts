@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CATALOGO_2026, FECHA_CORTE_CATALOGO, VALORES_POR_ID } from './catalogo';
 import { evaluarVigencia } from './vigencia';
+import type { ValorFiscal } from './tipos';
 
 describe('catálogo de valores vigentes', () => {
   it('no tiene IDs duplicados', () => {
@@ -75,6 +76,29 @@ describe('catálogo de valores vigentes', () => {
     expect(obtener('ISN_YUC_2026_GENERAL')).toBe(3.75);
     expect(obtener('ISN_YUC_2026_MICROPEQUENA_NETA')).toBe(3.0);
     expect(obtener('ISN_YUC_2026_GOBIERNO_ESTATAL')).toBe(4.75);
+  });
+
+  it('ningún concepto tiene vigencias traslapadas en el catálogo real', () => {
+    const porConcepto = new Map<string, ValorFiscal[]>();
+    for (const v of CATALOGO_2026) {
+      const lista = porConcepto.get(v.concepto) ?? [];
+      lista.push(v);
+      porConcepto.set(v.concepto, lista);
+    }
+    for (const lista of porConcepto.values()) {
+      const ordenadas = [...lista].sort((a, b) =>
+        a.vigencia.inicio.localeCompare(b.vigencia.inicio)
+      );
+      for (let i = 1; i < ordenadas.length; i++) {
+        const previo = ordenadas[i - 1]!;
+        const actual = ordenadas[i]!;
+        const finPrev = previo.vigencia.fin ?? '9999-12-31';
+        expect(
+          actual.vigencia.inicio > finPrev,
+          `traslape en concepto ${actual.concepto}: ${previo.id} y ${actual.id}`
+        ).toBe(true);
+      }
+    }
   });
 });
 

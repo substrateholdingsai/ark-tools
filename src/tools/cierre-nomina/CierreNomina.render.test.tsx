@@ -99,10 +99,10 @@ describe('CierreNomina Tanda 7 — Commit A: Valores visibles antes rediseño', 
     // KPIs principales - usar getAllByText por que se repiten en multiples elementos
     expect(screen.getAllByText('$58,355.60').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$8,289.13').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$1,358.99').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$1,513.15').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$1,750.67').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$10,066.87').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$48,357.48').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$48,203.32').length).toBeGreaterThan(0);
     expect(screen.getAllByText('3.00%').length).toBeGreaterThan(0);
   });
 
@@ -130,32 +130,32 @@ describe('CierreNomina Tanda 7 — Commit A: Valores visibles antes rediseño', 
     // HERNANDEZ GARCIA ROBERTO (worker 1) - desde la tabla de la cedula
     expect(screen.getAllByText('$8750.00').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$925.41').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$194.59').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$7630.00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$220.37').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$7604.22').length).toBeGreaterThan(0);
 
     // LOPEZ MARTINEZ MARIANA (worker 2)
     expect(screen.getAllByText('$15450.00').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$2355.95').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$359.64').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$12484.41').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$396.54').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$12447.51').length).toBeGreaterThan(0);
 
     // SANCHEZ PEREZ CARLOS EDUARDO (worker 3)
     expect(screen.getAllByText('$4725.60').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$334.65').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$99.30').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$4291.65').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$117.92').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$4273.03').length).toBeGreaterThan(0);
 
     // RAMIREZ ORTIZ VALENTINA (worker 4)
     expect(screen.getAllByText('$23550.00').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$4212.87').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$564.82').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$18772.31').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$615.52').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$18721.61').length).toBeGreaterThan(0);
 
     // GONZALEZ VAZQUEZ ALEJANDRO (worker 5)
     expect(screen.getAllByText('$5880.00').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$460.25').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$140.64').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$5179.11').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$162.80').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$5156.95').length).toBeGreaterThan(0);
   });
 
   it('cambia ISN state a YUC y muestra valores efectivos correctos', async () => {

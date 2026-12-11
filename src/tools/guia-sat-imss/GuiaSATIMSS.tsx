@@ -29,6 +29,7 @@ import {
 import { cn } from '@/lib/cn';
 import { useAuth } from '@/hooks';
 import { apiClient } from '@/lib/apiClient';
+import { Button, Card, Chip, Field, SegmentedControl, Select } from '@/components/ds';
 import { generarBorrador } from './lib/generarBorrador';
 
 const STORAGE_KEY = 'ark.guia-sat-imss.checklist.v1';
@@ -75,16 +76,16 @@ function descargarArchivo(nombre: string, contenido: string, tipo: string): void
 
 function RiesgoBadge({ riesgo }: { riesgo: ActoFiscal['riesgo'] }) {
   const styles: Record<ActoFiscal['riesgo'], string> = {
-    Bajo: 'border-line bg-surface-2 text-muted',
-    Medio: 'border-navy/20 bg-surface-2 text-navy',
-    Alto: 'border-navy/40 bg-navy/5 text-navy',
-    Crítico: 'border-navy bg-navy text-white',
+    Bajo: 'border-ds-hairline bg-surface text-ds-success',
+    Medio: 'border-ds-hairline bg-ds-canvas text-ds-warning',
+    Alto: 'border-ds-hairline bg-ds-canvas font-bold text-ds-warning',
+    Crítico: 'border-ds-hairline bg-ds-canvas font-bold text-ds-error',
   };
 
   return (
     <span
       className={cn(
-        'rounded-full border px-2.5 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.14em]',
+        'rounded-full border px-2.5 py-1 font-sans text-xs font-semibold',
         styles[riesgo]
       )}
     >
@@ -101,42 +102,41 @@ function ActoCard({
   onUsarEnBorrador: (codigo: string) => void;
 }) {
   return (
-    <article className="rounded-card border border-line bg-surface p-4 shadow-receipt transition-colors hover:border-navy/25">
+    <article className="rounded-lg border border-ds-hairline bg-surface p-4 transition-colors hover:border-ds-primary">
       <div className="flex items-start justify-between gap-3">
-        <div className="grid h-9 w-9 place-items-center rounded-[12px] border border-line bg-surface-2 font-orbitron text-[10px] font-bold text-navy">
+        <div className="grid h-9 w-9 place-items-center rounded-md border border-ds-hairline bg-ds-canvas font-sans text-xs font-bold text-ds-primary">
           {acto.codigo.slice(0, 2)}
         </div>
 
         <RiesgoBadge riesgo={acto.riesgo} />
       </div>
 
-      <h3 className="mt-3 font-inter text-[13px] font-bold leading-tight text-ink">
-        {acto.titulo}
-      </h3>
+      <h3 className="mt-3 font-sans text-sm font-bold leading-snug text-ink">{acto.titulo}</h3>
 
-      <p className="mt-1 font-inter text-[11px] leading-[1.45] text-muted">{acto.descripcion}</p>
+      <p className="mt-1 font-sans text-xs leading-normal text-muted">{acto.descripcion}</p>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <span className="rounded-full border border-line bg-surface px-2 py-1 font-orbitron text-[9px] tracking-widest text-muted">
+        <span className="rounded-full border border-ds-hairline bg-surface px-2 py-1 font-sans text-xs text-muted">
           {acto.codigo}
         </span>
 
-        <span className="rounded-full border border-line bg-cream px-2 py-1 font-inter text-[10px] text-muted">
+        <span className="rounded-full border border-ds-hairline bg-ds-canvas px-2 py-1 font-sans text-xs text-muted">
           {acto.fundamento}
         </span>
       </div>
 
-      <p className="mt-3 font-inter text-[11px] text-ink">
+      <p className="mt-3 font-sans text-xs text-ink">
         <span className="font-bold">Acción:</span> {acto.accion}
       </p>
 
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        fullWidth
         onClick={() => onUsarEnBorrador(acto.codigo)}
-        className="glass-btn mt-4 h-9 w-full rounded-[12px] px-3 font-inter text-[12px] font-semibold text-navy transition hover:text-navy-dark"
+        className="mt-4"
       >
         Usar en borrador
-      </button>
+      </Button>
     </article>
   );
 }
@@ -385,41 +385,35 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
-      {/* BOTÓN VOLVER */}
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {onBack && (
         <button
           type="button"
           onClick={onBack}
-          className="mb-6 inline-flex items-center gap-2 font-orbitron text-[11px] font-bold uppercase tracking-[0.16em] text-muted transition hover:text-navy"
+          className="mb-6 inline-flex items-center gap-2 font-sans text-sm font-semibold text-ds-body-strong transition-colors hover:text-ink"
         >
           <ArrowLeft size={14} strokeWidth={2.5} />
           Volver al dashboard
         </button>
       )}
 
-      {/* HERO */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
         <div className="min-w-0">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full border border-line bg-surface px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
-              Fase D • Compliance
-            </span>
+            <Chip>Fase D • Compliance</Chip>
 
-            <span className="rounded-full bg-navy px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+            <Chip className="border-ds-primary bg-ds-primary-tint font-semibold text-ds-primary">
               SAT • IMSS
-            </span>
+            </Chip>
 
-            <span className="rounded-full border border-line bg-surface-2 px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
-              8 pasos
-            </span>
+            <Chip>8 pasos</Chip>
 
             {tenantName && (
-              <span className="flex items-center gap-1.5 rounded-full border border-gold/40 bg-cream/60 px-3 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.14em] text-gold-dark">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-ds-hairline bg-ds-canvas px-3 py-1 font-sans text-xs font-semibold text-ds-body-strong">
                 <span
                   className={cn(
                     'h-1.5 w-1.5 rounded-full',
-                    sincronizandoD1 ? 'animate-pulse bg-amber-500' : 'bg-emerald-500'
+                    sincronizandoD1 ? 'animate-pulse bg-ds-warning' : 'bg-ds-success'
                   )}
                 />
                 <span>
@@ -433,140 +427,126 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
             )}
           </div>
           {errorD1 && (
-            <p role="alert" className="mt-2 text-xs text-rose-700">
+            <p role="alert" className="mt-2 font-sans text-sm text-ds-error">
               No se pudo sincronizar con el servidor: {errorD1}
             </p>
           )}
 
-          <h1 className="mt-4 font-playfair text-4xl font-black leading-[0.98] tracking-[-0.03em] text-ink sm:text-5xl">
+          <h1 className="mt-4 font-sans text-4xl font-bold leading-tight text-ink sm:text-5xl">
             Guía interactiva
-            <span className="mt-1 block text-navy">SAT / IMSS</span>
+            <span className="mt-1 block text-ds-primary">SAT / IMSS</span>
           </h1>
 
-          <p className="mt-4 max-w-[640px] font-inter text-[15px] leading-7 text-muted">
+          <p className="mt-4 max-w-xl font-sans text-sm leading-normal text-muted">
             Qué hacer ante un exhorto o requerimiento del SAT o del IMSS: clasifica el acto, valida
             plazos, integra evidencia, define estrategia y genera un borrador de respuesta legal.
           </p>
 
-          <div className="relative mt-6 max-w-[640px]">
-            <input
-              value={busqueda}
-              onChange={(event) => setBusqueda(event.target.value)}
-              placeholder="Busca paso, fundamento, tipo de acto..."
-              className="h-[52px] w-full rounded-input border border-line bg-surface pl-11 pr-4 font-inter text-[14px] text-ink outline-none transition-colors focus:border-navy"
-            />
-            <Search
-              size={18}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
-            />
+          <div className="mt-6 max-w-xl">
+            <Field htmlFor="guia-busqueda" label="Buscar en la guía">
+              <div className="relative">
+                <input
+                  id="guia-busqueda"
+                  value={busqueda}
+                  onChange={(event) => setBusqueda(event.target.value)}
+                  placeholder="Busca paso, fundamento, tipo de acto..."
+                  className="h-10 w-full rounded-md border border-ds-border-input bg-surface pl-11 pr-4 font-sans text-sm text-ink outline-none transition-colors focus:border-ds-primary"
+                />
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+                />
+              </div>
+            </Field>
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {(['todos', 'SAT', 'IMSS'] as FiltroAutoridad[]).map((valor) => (
-              <button
-                key={valor}
-                type="button"
-                onClick={() => {
-                  setFiltro(valor);
-                  setEstadoFiltro(
-                    `Filtro ${valor.toUpperCase()} • ${new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`
-                  );
-                }}
-                className={cn(
-                  'rounded-full border px-3 py-1.5 font-inter text-[11px] font-bold uppercase tracking-[0.14em] transition-colors',
-                  filtro === valor
-                    ? 'border-navy bg-navy text-white'
-                    : 'border-line bg-cream text-muted hover:text-navy'
-                )}
-              >
-                {valor}
-              </button>
-            ))}
+            <SegmentedControl<FiltroAutoridad>
+              label="Filtro por autoridad"
+              value={filtro}
+              onChange={(valor) => {
+                setFiltro(valor);
+                setEstadoFiltro(
+                  `Filtro ${valor.toUpperCase()} • ${new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`
+                );
+              }}
+              options={[
+                { value: 'todos', label: 'Todos' },
+                { value: 'SAT', label: 'SAT' },
+                { value: 'IMSS', label: 'IMSS' },
+              ]}
+              className="flex flex-wrap gap-2"
+            />
 
             {estadoFiltro ? (
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-1.5 font-inter text-[11px] text-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-navy" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-ds-hairline bg-ds-canvas px-3 py-1.5 font-sans text-xs text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-ds-primary" />
                 {estadoFiltro}
               </span>
             ) : null}
           </div>
         </div>
 
-        <div className="liquid-glass-dome rounded-dome p-6 shadow-dome">
+        <Card className="p-6">
           <div className="flex items-center justify-between gap-4">
-            <p className="font-orbitron text-[11px] uppercase tracking-[0.2em] text-muted">
-              Resumen ejecutivo
-            </p>
+            <p className="font-sans text-sm font-semibold text-ds-body-strong">Resumen ejecutivo</p>
 
-            <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-inter font-orbitron text-[10px] font-bold uppercase tracking-[0.14em] text-gold-dark">
+            <span className="rounded-full border border-ds-hairline bg-ds-canvas px-2.5 py-1 font-sans text-xs font-bold text-ds-primary">
               ARK CHECK
             </span>
           </div>
 
           <div className="mt-5 grid grid-cols-3 gap-4">
             <div>
-              <p className="font-playfair text-4xl font-black leading-none text-ink">
+              <p className="font-sans text-4xl font-bold tabular-nums leading-none text-ink">
                 {completados}
               </p>
-              <p className="mt-1 font-inter text-[10px] uppercase tracking-[0.16em] text-muted">
-                Tareas
-              </p>
+              <p className="mt-1 font-sans text-xs text-muted">Tareas</p>
             </div>
 
-            <div className="border-l border-line pl-4">
-              <p className="font-playfair text-4xl font-black leading-none text-navy">
+            <div className="border-l border-ds-hairline pl-4">
+              <p className="font-sans text-4xl font-bold tabular-nums leading-none text-ds-primary">
                 {pasosVisibles.length}
               </p>
-              <p className="mt-1 font-inter text-[10px] uppercase tracking-[0.16em] text-muted">
-                Pasos
-              </p>
+              <p className="mt-1 font-sans text-xs text-muted">Pasos</p>
             </div>
 
-            <div className="border-l border-line pl-4">
-              <p className="font-playfair text-4xl font-black leading-none text-ink">{avance}%</p>
-              <p className="mt-1 font-inter text-[10px] uppercase tracking-[0.16em] text-muted">
-                Avance
+            <div className="border-l border-ds-hairline pl-4">
+              <p className="font-sans text-4xl font-bold tabular-nums leading-none text-ink">
+                {avance}%
               </p>
+              <p className="mt-1 font-sans text-xs text-muted">Avance</p>
             </div>
           </div>
 
-          <div className="mt-6 rounded-card bg-navy p-4 text-white">
-            <p className="flex items-center gap-1.5 font-inter text-[13px] font-semibold">
-              <Sparkles size={14} className="text-gold" />
+          <div className="mt-6 rounded-md border border-ds-hairline bg-ds-primary-tint p-4">
+            <p className="flex items-center gap-1.5 font-sans text-sm font-semibold text-ink">
+              <Sparkles size={14} className="text-ds-primary" />
               Regla de oro ARK
             </p>
-            <p className="mt-1 font-inter text-[12px] leading-[1.45] text-white/80">
+            <p className="mt-1 font-sans text-xs leading-normal text-ds-body-strong">
               Nunca contestes sin clasificar. Contesta exacto, prueba pertinente y conserva acuse.
             </p>
           </div>
 
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={reiniciar}
-              className="glass-btn flex h-11 items-center justify-center gap-2 rounded-[12px] font-inter text-[13px] font-semibold text-muted hover:text-ink"
-            >
+            <Button variant="secondary" fullWidth onClick={reiniciar}>
               <RotateCcw size={14} />
               Reiniciar sesión
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={() => setModalAbierto(true)}
-              className="glass-btn glass-btn-primary flex h-11 items-center justify-center gap-2 rounded-[12px] font-inter text-[13px] font-semibold"
-            >
+            <Button variant="secondary" fullWidth onClick={() => setModalAbierto(true)}>
               <FileText size={14} />
               Generar borrador
-            </button>
+            </Button>
           </div>
 
-          <p className="mt-3 text-center font-inter text-[10px] text-muted">
+          <p className="mt-3 text-center font-sans text-xs text-muted">
             Estado local • Exporta el borrador para conservar evidencia
           </p>
-        </div>
+        </Card>
       </section>
 
-      {/* TIMELINE DE 8 PASOS */}
       <section className="mt-10">
         <div className="grid gap-3 sm:grid-cols-4 xl:grid-cols-8">
           {pasosVisibles.map((paso) => {
@@ -581,18 +561,21 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
                 key={paso.id}
                 type="button"
                 onClick={() => setPasoActivoId(paso.id)}
+                aria-current={isActive ? 'step' : undefined}
                 className={cn(
-                  'rounded-card border p-4 text-left transition-all',
+                  'rounded-lg border p-4 text-left transition-colors',
                   isActive
-                    ? 'border-navy bg-navy text-white shadow-dome'
-                    : 'border-line bg-surface hover:border-navy/30 hover:bg-surface-2'
+                    ? 'border-ds-primary bg-ds-primary-tint'
+                    : 'border-ds-hairline bg-surface hover:border-ds-primary'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={cn(
-                      'grid h-7 w-7 place-items-center rounded-full font-orbitron text-[12px] font-bold',
-                      isActive ? 'bg-white text-navy' : 'border border-line bg-cream text-navy'
+                      'grid h-7 w-7 place-items-center rounded-full font-sans text-xs font-bold tabular-nums',
+                      isActive
+                        ? 'border border-ds-primary bg-surface text-ds-primary'
+                        : 'border border-ds-hairline bg-ds-canvas text-ds-body-strong'
                     )}
                   >
                     {paso.id}
@@ -600,8 +583,8 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
                   <span
                     className={cn(
-                      'rounded-full px-1.5 py-0.5 font-inter text-[10px] font-semibold',
-                      isActive ? 'bg-white/15 text-white' : 'bg-surface-2 text-muted'
+                      'rounded-full px-1.5 py-0.5 font-sans text-xs font-semibold tabular-nums',
+                      isActive ? 'bg-surface text-ds-primary' : 'bg-ds-canvas text-muted'
                     )}
                   >
                     {done}/{paso.checklist.length}
@@ -610,8 +593,8 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
                 <p
                   className={cn(
-                    'mt-3 font-inter text-[12px] font-semibold leading-[1.25]',
-                    isActive ? 'text-white' : 'text-ink'
+                    'mt-3 font-sans text-sm font-semibold leading-snug',
+                    isActive ? 'text-ds-primary' : 'text-ink'
                   )}
                 >
                   {paso.titulo}
@@ -619,8 +602,8 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
                 <p
                   className={cn(
-                    'mt-1 font-inter text-[11px] leading-[1.3]',
-                    isActive ? 'text-white/70' : 'text-muted'
+                    'mt-1 font-sans text-xs leading-normal',
+                    isActive ? 'text-ds-body-strong' : 'text-muted'
                   )}
                 >
                   {paso.corto}
@@ -631,45 +614,40 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
         </div>
 
         {pasosVisibles.length === 0 ? (
-          <div className="mt-4 rounded-card border border-line bg-surface-2 p-4 font-inter text-[13px] text-muted">
+          <div className="mt-4 rounded-md border border-ds-hairline bg-ds-canvas p-4 font-sans text-sm text-muted">
             Sin resultados para la búsqueda actual en los 8 pasos.
           </div>
         ) : null}
       </section>
 
-      {/* DETALLE DEL PASO + SIDEBAR */}
       <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <article className="liquid-glass-dome rounded-dome p-6 shadow-dome">
+        <Card className="p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-orbitron text-[11px] tracking-[0.25em] text-muted">
+                <span className="font-sans text-xs font-semibold text-muted">
                   PASO {pasoActivo.id} / 08
                 </span>
 
-                <span className="h-1 w-1 rounded-full bg-line" />
+                <span className="h-1 w-1 rounded-full bg-ds-border-input" />
 
-                <span className="rounded-full border border-line bg-cream px-2 py-0.5 font-inter text-[11px] text-muted">
-                  {pasoActivo.fundamento}
-                </span>
+                <Chip>{pasoActivo.fundamento}</Chip>
               </div>
 
-              <h2 className="mt-2 font-playfair text-3xl font-black leading-[0.98] tracking-tight text-ink">
+              <h2 className="mt-2 font-sans text-3xl font-bold leading-tight text-ink">
                 {pasoActivo.titulo}
               </h2>
 
-              <p className="mt-3 max-w-[560px] font-inter text-[14px] leading-[1.55] text-muted">
+              <p className="mt-3 max-w-xl font-sans text-sm leading-normal text-muted">
                 {pasoActivo.descripcion}
               </p>
             </div>
 
             <div className="hidden text-right sm:block">
-              <p className="font-playfair text-5xl font-black leading-none text-navy">
+              <p className="font-sans text-5xl font-bold tabular-nums leading-none text-ds-primary">
                 {String(pasoActivo.id).padStart(2, '0')}
               </p>
-              <p className="mt-1 font-inter text-[10px] uppercase tracking-[0.16em] text-muted">
-                ARK STEP
-              </p>
+              <p className="mt-1 font-sans text-xs text-muted">ARK STEP</p>
             </div>
           </div>
 
@@ -677,9 +655,9 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
             {pasoActivo.canales.map((canal) => (
               <div
                 key={canal}
-                className="flex items-center gap-2 rounded-[12px] border border-line bg-surface px-3 py-2.5 font-inter text-[12px] text-ink"
+                className="flex items-center gap-2 rounded-md border border-ds-hairline bg-surface px-3 py-2.5 font-sans text-sm text-ink"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-navy" />
+                <span className="h-1.5 w-1.5 rounded-full bg-ds-primary" />
                 {canal}
               </div>
             ))}
@@ -687,11 +665,9 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
           <div className="mt-8">
             <div className="mb-3 flex items-center justify-between gap-4">
-              <h3 className="font-inter text-[12px] font-bold uppercase tracking-[0.16em] text-ink">
-                Checklist operativo
-              </h3>
+              <h3 className="font-sans text-sm font-semibold text-ink">Checklist operativo</h3>
 
-              <span className="font-inter text-[11px] text-muted">
+              <span className="font-sans text-xs tabular-nums text-muted">
                 {
                   pasoActivo.checklist.filter(
                     (_, index) => checks[claveCheck(pasoActivo.id, index)]
@@ -710,10 +686,10 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
                   <label
                     key={key}
                     className={cn(
-                      'group flex cursor-pointer items-start gap-3 rounded-card border px-4 py-3.5 transition-colors',
+                      'group flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3.5 transition-colors',
                       checked
-                        ? 'border-navy bg-navy text-white'
-                        : 'border-line bg-surface hover:bg-surface-2'
+                        ? 'border-ds-primary bg-ds-primary-tint'
+                        : 'border-ds-hairline bg-surface hover:bg-ds-canvas'
                     )}
                   >
                     <input
@@ -725,23 +701,16 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
                     <span
                       className={cn(
-                        'mt-0.5 grid h-5 w-5 place-items-center rounded-full border transition-all',
+                        'mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors',
                         checked
-                          ? 'border-white bg-white text-navy'
-                          : 'border-line bg-surface text-transparent'
+                          ? 'border-ds-primary bg-surface text-ds-primary'
+                          : 'border-ds-border-input bg-surface text-transparent'
                       )}
                     >
                       <Check size={12} strokeWidth={3} />
                     </span>
 
-                    <span
-                      className={cn(
-                        'font-inter text-[13px] leading-[1.45]',
-                        checked ? 'text-white' : 'text-ink'
-                      )}
-                    >
-                      {item}
-                    </span>
+                    <span className="font-sans text-sm leading-normal text-ink">{item}</span>
                   </label>
                 );
               })}
@@ -749,44 +718,36 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-[1.1fr_0.9fr]">
-            <div className="rounded-card border border-line bg-cream p-4">
-              <p className="font-inter text-[11px] font-bold uppercase tracking-[0.16em] text-ink">
-                Tip ARK
-              </p>
-              <p className="mt-2 font-inter text-[12px] leading-[1.5] text-muted">
-                {pasoActivo.tip}
-              </p>
+            <div className="rounded-md border border-ds-hairline bg-ds-canvas p-4">
+              <p className="font-sans text-sm font-semibold text-ink">Tip ARK</p>
+              <p className="mt-2 font-sans text-xs leading-normal text-muted">{pasoActivo.tip}</p>
             </div>
 
-            <div className="rounded-card border border-line bg-surface p-4">
-              <p className="font-inter text-[11px] font-bold uppercase tracking-[0.16em] text-ink">
-                Acción rápida
-              </p>
+            <div className="rounded-md border border-ds-hairline bg-surface p-4">
+              <p className="font-sans text-sm font-semibold text-ink">Acción rápida</p>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalAbierto(true)}
-                  className="glass-btn h-9 rounded-full px-3 font-inter text-[12px] font-semibold text-navy hover:text-navy-dark"
-                >
+                <Button variant="secondary" onClick={() => setModalAbierto(true)}>
                   Usar en borrador
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   onClick={() => setPasoActivoId(Math.min(8, pasoActivo.id + 1))}
-                  className="glass-btn h-9 rounded-full px-3 font-inter text-[12px] font-semibold text-navy hover:text-navy-dark"
                 >
                   Siguiente paso
-                </button>
+                </Button>
               </div>
             </div>
           </div>
-        </article>
+        </Card>
 
         <aside className="space-y-6">
-          <div className="rounded-dome bg-navy p-6 text-white shadow-dome">
-            <p className="font-orbitron text-[10px] uppercase tracking-[0.2em] text-white/60">
+          <div
+            data-testid="guia-plazos-clave"
+            className="rounded-lg border border-ds-hairline bg-ds-canvas p-6"
+          >
+            <p className="font-sans text-sm font-semibold text-ink">
               Plazos clave • no negociables
             </p>
 
@@ -795,32 +756,25 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
                 <div
                   key={plazo.id}
                   className={cn(
-                    'flex items-center justify-between rounded-[16px] px-4 py-3',
-                    plazo.destacado ? 'bg-white text-navy' : 'bg-white/10 text-white'
+                    'flex items-center justify-between rounded-md border px-4 py-3',
+                    plazo.destacado
+                      ? 'border-ds-primary bg-surface'
+                      : 'border-ds-hairline bg-surface'
                   )}
                 >
                   <div>
-                    <p className="font-inter text-[13px] font-bold">
+                    <p className="font-sans text-sm font-bold text-ink">
                       {plazo.autoridad} • {plazo.concepto}
                     </p>
-                    <p
-                      className={cn(
-                        'font-inter text-[11px]',
-                        plazo.destacado ? 'text-navy/70' : 'text-white/70'
-                      )}
-                    >
-                      {plazo.fundamento}
-                    </p>
+                    <p className="font-sans text-xs text-muted">{plazo.fundamento}</p>
                   </div>
 
                   <div className="text-right">
-                    <p className="font-playfair text-xl font-black leading-none">
+                    <p className="font-sans text-xl font-bold tabular-nums leading-none text-ink">
                       {plazo.prefijo ?? ''}
                       {plazo.cantidad}
                     </p>
-                    <p className="font-inter text-[10px] uppercase tracking-[0.16em]">
-                      {plazo.unidad}
-                    </p>
+                    <p className="font-sans text-xs text-ds-body-strong">{plazo.unidad}</p>
                   </div>
                 </div>
               ))}
@@ -828,33 +782,31 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
             <div className="mt-4 space-y-1">
               {NOTAS_PLAZOS.map((nota) => (
-                <p key={nota} className="font-inter text-[11px] leading-[1.45] text-white/60">
+                <p key={nota} className="font-sans text-xs leading-normal text-muted">
                   * {nota}
                 </p>
               ))}
             </div>
           </div>
 
-          <div className="rounded-dome border border-line bg-surface p-6">
-            <p className="font-inter text-[12px] font-bold uppercase tracking-[0.16em] text-ink">
-              Progreso por fase
-            </p>
+          <Card className="p-6">
+            <p className="font-sans text-sm font-semibold text-ink">Progreso por fase</p>
 
             <div className="mt-4 space-y-3">
               {avancePorPaso.map((item) => (
                 <div key={item.id} className="flex items-center gap-3">
-                  <span className="w-6 font-orbitron text-[11px] text-muted">
+                  <span className="w-6 font-sans text-xs tabular-nums text-muted">
                     {String(item.id).padStart(2, '0')}
                   </span>
 
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ds-hairline">
                     <div
-                      className="h-full rounded-full bg-navy transition-all"
+                      className="h-full rounded-full bg-ds-primary transition-all"
                       style={{ width: `${item.porcentaje}%` }}
                     />
                   </div>
 
-                  <span className="w-8 text-right font-inter text-[11px] text-muted">
+                  <span className="w-8 text-right font-sans text-xs tabular-nums text-muted">
                     {item.porcentaje}%
                   </span>
                 </div>
@@ -862,55 +814,44 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
             </div>
 
             <div className="mt-5 grid gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={reiniciar}
-                className="glass-btn h-10 rounded-[12px] font-inter text-[12px] font-semibold text-muted hover:text-ink"
-              >
+              <Button variant="secondary" fullWidth onClick={reiniciar}>
                 Reiniciar
-              </button>
+              </Button>
 
-              <button
-                type="button"
-                onClick={marcarTodo}
-                className="glass-btn h-10 rounded-[12px] bg-navy font-inter text-[12px] font-semibold text-white"
-              >
+              <Button variant="secondary" fullWidth onClick={marcarTodo}>
                 Marcar todo
-              </button>
+              </Button>
             </div>
 
-            <p className="mt-3 text-center font-inter text-[10px] text-muted">
+            <p className="mt-3 text-center font-sans text-xs text-muted">
               El avance se guarda localmente en este navegador.
             </p>
-          </div>
+          </Card>
         </aside>
       </section>
 
-      {/* ACTOS FISCALES MÁS COMUNES */}
       <section className="mt-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-playfair text-3xl font-black tracking-tight text-ink">
-              Tipos de actos más comunes
-            </h2>
-            <p className="mt-2 max-w-[640px] font-inter text-[13px] leading-6 text-muted">
+            <h2 className="font-sans text-2xl font-bold text-ink">Tipos de actos más comunes</h2>
+            <p className="mt-2 max-w-xl font-sans text-sm leading-normal text-muted">
               Clasifica antes de contestar. Cada acto tiene riesgo, fundamento y respuesta distinta.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-inter text-[11px] text-muted">
-              <span className="h-2 w-2 rounded-full bg-muted" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ds-hairline bg-surface px-3 py-1.5 font-sans text-xs text-ds-body-strong">
+              <span className="h-2 w-2 rounded-full bg-ds-success" />
               Bajo
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-inter text-[11px] text-navy">
-              <span className="h-2 w-2 rounded-full bg-navy/40" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ds-hairline bg-surface px-3 py-1.5 font-sans text-xs text-ds-body-strong">
+              <span className="h-2 w-2 rounded-full bg-ds-warning" />
               Medio / Alto
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-inter text-[11px] text-navy">
-              <span className="h-2 w-2 rounded-full bg-navy" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-ds-hairline bg-surface px-3 py-1.5 font-sans text-xs text-ds-body-strong">
+              <span className="h-2 w-2 rounded-full bg-ds-error" />
               Crítico
             </span>
           </div>
@@ -918,24 +859,20 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {filtro !== 'IMSS' && actosSat.length > 0 ? (
-            <div className="rounded-dome border border-line bg-surface p-5 sm:p-6">
+            <Card className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-[12px] bg-navy font-inter text-[12px] font-bold text-white">
+                  <div className="grid h-10 w-10 place-items-center rounded-md bg-ds-primary-tint font-sans text-xs font-bold text-ds-primary">
                     SAT
                   </div>
 
                   <div>
-                    <p className="font-playfair text-lg font-bold leading-none text-ink">SAT</p>
-                    <p className="mt-1 font-inter text-[11px] uppercase tracking-[0.16em] text-muted">
-                      CFF • 4 actos críticos
-                    </p>
+                    <p className="font-sans text-base font-bold leading-none text-ink">SAT</p>
+                    <p className="mt-1 font-sans text-xs text-muted">CFF • 4 actos críticos</p>
                   </div>
                 </div>
 
-                <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                  Vigilancia profunda
-                </span>
+                <Chip>Vigilancia profunda</Chip>
               </div>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -943,28 +880,24 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
                   <ActoCard key={acto.codigo} acto={acto} onUsarEnBorrador={usarActoEnBorrador} />
                 ))}
               </div>
-            </div>
+            </Card>
           ) : null}
 
           {filtro !== 'SAT' && actosImss.length > 0 ? (
-            <div className="rounded-dome border border-line bg-surface p-5 sm:p-6">
+            <Card className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-[12px] bg-ink font-inter text-[12px] font-bold text-white">
+                  <div className="grid h-10 w-10 place-items-center rounded-md border border-ds-hairline bg-ds-canvas font-sans text-xs font-bold text-ink">
                     IMSS
                   </div>
 
                   <div>
-                    <p className="font-playfair text-lg font-bold leading-none text-ink">IMSS</p>
-                    <p className="mt-1 font-inter text-[11px] uppercase tracking-[0.16em] text-muted">
-                      LSS • 4 actos críticos
-                    </p>
+                    <p className="font-sans text-base font-bold leading-none text-ink">IMSS</p>
+                    <p className="mt-1 font-sans text-xs text-muted">LSS • 4 actos críticos</p>
                   </div>
                 </div>
 
-                <span className="rounded-full border border-line bg-cream px-2.5 py-1 font-inter text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                  Seguridad social
-                </span>
+                <Chip>Seguridad social</Chip>
               </div>
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -972,151 +905,138 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
                   <ActoCard key={acto.codigo} acto={acto} onUsarEnBorrador={usarActoEnBorrador} />
                 ))}
               </div>
-            </div>
+            </Card>
           ) : null}
         </div>
 
         {actosVisibles.length === 0 ? (
-          <div className="mt-4 rounded-card border border-line bg-surface-2 p-4 font-inter text-[13px] text-muted">
+          <div className="mt-4 rounded-md border border-ds-hairline bg-ds-canvas p-4 font-sans text-sm text-muted">
             Sin resultados para la búsqueda o filtro actual en actos SAT / IMSS.
           </div>
         ) : null}
       </section>
 
-      {/* REGLA DE ORO + GENERADOR */}
       <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-dome bg-navy p-7 text-white shadow-dome">
-          <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 font-inter text-[11px] uppercase tracking-[0.16em]">
+        <div
+          data-testid="guia-regla-oro"
+          className="rounded-lg border border-ds-hairline bg-surface p-6"
+        >
+          <span className="inline-flex rounded-full border border-ds-hairline bg-ds-primary-tint px-3 py-1 font-sans text-xs font-semibold text-ds-primary">
             Regla de oro ARK Systems
           </span>
 
-          <h3 className="mt-4 max-w-[560px] font-playfair text-3xl font-black leading-[0.98]">
+          <h3 className="mt-4 max-w-xl font-sans text-2xl font-bold leading-tight text-ink">
             Contesta exacto, prueba pertinente, conserva acuse.
           </h3>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-card border border-white/15 bg-white/10 p-4">
-              <p className="font-inter text-[12px] font-bold">1. Exacto</p>
-              <p className="mt-1 font-inter text-[11px] leading-[1.45] text-white/70">
+            <div className="rounded-md border border-ds-hairline bg-ds-canvas p-4">
+              <p className="font-sans text-sm font-bold text-ink">1. Exacto</p>
+              <p className="mt-1 font-sans text-xs leading-normal text-muted">
                 Solo lo pedido. Nada de anexos voluntarios que amplíen la revisión.
               </p>
             </div>
 
-            <div className="rounded-card border border-white/15 bg-white/10 p-4">
-              <p className="font-inter text-[12px] font-bold">2. Pertinente</p>
-              <p className="mt-1 font-inter text-[11px] leading-[1.45] text-white/70">
+            <div className="rounded-md border border-ds-hairline bg-ds-canvas p-4">
+              <p className="font-sans text-sm font-bold text-ink">2. Pertinente</p>
+              <p className="mt-1 font-sans text-xs leading-normal text-muted">
                 Prueba que desvirtúa directamente. Papeles de trabajo, no capturas sueltas.
               </p>
             </div>
 
-            <div className="rounded-card bg-white p-4 text-navy">
-              <p className="font-inter text-[12px] font-bold">3. Acuse</p>
-              <p className="mt-1 font-inter text-[11px] leading-[1.45]">
+            <div className="rounded-md border border-ds-primary bg-ds-primary-tint p-4">
+              <p className="font-sans text-sm font-bold text-ink">3. Acuse</p>
+              <p className="mt-1 font-sans text-xs leading-normal text-ds-body-strong">
                 Sin acuse, no exististe. Guarda folio, sello y fecha en expediente único.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="rounded-dome border border-line bg-surface p-6 shadow-receipt">
+        <Card className="p-6">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-[12px] border border-line bg-cream font-orbitron text-[11px] font-bold text-navy">
+            <div className="grid h-10 w-10 place-items-center rounded-md border border-ds-hairline bg-ds-canvas font-sans text-xs font-bold text-ds-primary">
               TXT
             </div>
 
             <div>
-              <p className="font-playfair text-lg font-bold text-ink">Genera tu borrador</p>
-              <p className="font-inter text-[12px] text-muted">
+              <p className="font-sans text-base font-bold text-ink">Genera tu borrador</p>
+              <p className="font-sans text-xs text-muted">
                 Sin backend • Copiar, exportar y compartir
               </p>
             </div>
           </div>
 
           <div className="mt-5 space-y-3">
-            <label
-              htmlFor="acto-seleccionado"
-              className="block font-inter text-[11px] font-bold uppercase tracking-[0.16em] text-ink"
-            >
-              Tipo de acto seleccionado
-            </label>
+            <Field htmlFor="acto-seleccionado" label="Tipo de acto seleccionado">
+              <Select
+                id="acto-seleccionado"
+                value={actoSeleccionado}
+                onChange={(event) => setActoSeleccionado(event.target.value)}
+              >
+                {actosTodos.map((acto) => (
+                  <option key={acto.codigo} value={acto.codigo}>
+                    {acto.autoridad} — {acto.titulo}
+                  </option>
+                ))}
+              </Select>
+            </Field>
 
-            <select
-              id="acto-seleccionado"
-              value={actoSeleccionado}
-              onChange={(event) => setActoSeleccionado(event.target.value)}
-              className="h-11 w-full rounded-input border border-line bg-surface px-3 font-inter text-[13px] text-ink outline-none transition-colors focus:border-navy"
-            >
-              {actosTodos.map((acto) => (
-                <option key={acto.codigo} value={acto.codigo}>
-                  {acto.autoridad} — {acto.titulo}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={() => setModalAbierto(true)}
-              className="glass-btn glass-btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-input font-inter text-[13px] font-semibold"
-            >
+            <Button variant="primary" fullWidth onClick={() => setModalAbierto(true)}>
               <FileText size={16} />
               Generar borrador
-            </button>
+            </Button>
 
-            <div className="rounded-input border border-line bg-cream p-3 font-inter text-[11px] leading-[1.45] text-muted">
+            <div className="rounded-md border border-ds-hairline bg-ds-canvas p-3 font-sans text-xs leading-normal text-ds-body-strong">
               Al generar, se usa tu avance actual ({avance}%) y el paso {pasoActivo.id}. El borrador
               se abre como vista previa local para copiar o descargar TXT. Sin envío automático.
             </div>
           </div>
-        </div>
+        </Card>
       </section>
 
-      {/* MODAL BORRADOR */}
       {modalAbierto ? (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Borrador de respuesta"
+          aria-labelledby="guia-borrador-titulo"
         >
-          <div className="flex max-h-[90vh] w-full max-w-[760px] flex-col overflow-hidden rounded-t-[28px] border border-line bg-surface shadow-receipt sm:rounded-[28px]">
-            <div className="flex items-start justify-between gap-4 border-b border-line p-6">
+          <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-lg border border-ds-hairline bg-surface sm:rounded-lg">
+            <div className="flex items-start justify-between gap-4 border-b border-ds-hairline p-6">
               <div>
-                <p className="font-playfair text-lg font-bold text-ink">
+                <p id="guia-borrador-titulo" className="font-sans text-base font-bold text-ink">
                   Borrador de respuesta • Vista previa local
                 </p>
 
-                <p className="mt-1 font-inter text-[12px] text-muted">
+                <p className="mt-1 font-sans text-xs text-muted">
                   Basado en Paso {pasoActivo.id}: {pasoActivo.titulo} •{' '}
                   {actoActivo?.titulo ?? 'Acto seleccionado'} • Progreso {avance}%
                 </p>
               </div>
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
                 onClick={() => setModalAbierto(false)}
                 aria-label="Cerrar borrador"
-                className="grid h-9 w-9 place-items-center rounded-full border border-line bg-cream font-inter text-[12px] font-bold text-ink transition hover:bg-surface-2"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full p-0"
               >
                 <X size={16} />
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-auto p-6">
-              <div className="rounded-card border border-line bg-cream p-4">
-                <pre className="select-all whitespace-pre-wrap font-mono text-[12px] leading-[1.6] text-ink">
+              <div className="rounded-md border border-ds-hairline bg-ds-canvas p-4">
+                <pre className="select-all whitespace-pre-wrap font-sans text-sm leading-normal text-ink">
                   {borrador}
                 </pre>
               </div>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                <button
-                  type="button"
-                  onClick={copiarBorrador}
-                  className="glass-btn flex h-11 items-center justify-center gap-2 rounded-input font-inter text-[13px] font-semibold"
-                >
+                <Button variant="secondary" fullWidth onClick={copiarBorrador}>
                   {copiado ? (
                     <>
-                      <Check size={16} className="text-emerald-600" />
+                      <Check size={16} className="text-ds-success" />
                       <span>Copiado</span>
                     </>
                   ) : (
@@ -1125,24 +1045,16 @@ export function GuiaSATIMSS({ onBack }: GuiaSATIMSSProps) {
                       <span>Copiar borrador</span>
                     </>
                   )}
-                </button>
+                </Button>
 
-                <button
-                  type="button"
-                  onClick={descargarBorrador}
-                  className="glass-btn glass-btn-primary flex h-11 items-center justify-center gap-2 rounded-input font-inter text-[13px] font-semibold"
-                >
+                <Button variant="secondary" fullWidth onClick={descargarBorrador}>
                   <Download size={16} />
                   <span>Descargar TXT</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
-                  onClick={() => setModalAbierto(false)}
-                  className="glass-btn h-11 rounded-input font-inter text-[13px] font-semibold"
-                >
+                <Button variant="secondary" fullWidth onClick={() => setModalAbierto(false)}>
                   Cerrar
-                </button>
+                </Button>
               </div>
             </div>
           </div>
