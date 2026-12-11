@@ -258,4 +258,33 @@ describe('App — Panel de herramientas', () => {
     ]);
     expediente.activeClient = null;
   });
+  it('cliente medicina: tarjeta Ficha fiscal antes de Prioridad para Medicina', async () => {
+    expediente.activeClient = { metadata: { sector: 'medicina', entidad: 'YUC' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+    const fichaIdx = headings.indexOf('Ficha fiscal');
+    const prioIdx = headings.indexOf('Prioridad para Medicina');
+    expect(fichaIdx).toBeGreaterThanOrEqual(0);
+    expect(prioIdx).toBeGreaterThanOrEqual(0);
+    expect(fichaIdx).toBeLessThan(prioIdx);
+    expediente.activeClient = null;
+  });
+
+  it('cliente general: no aparece tarjeta Ficha fiscal', async () => {
+    expediente.activeClient = { metadata: { sector: 'general' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+    expect(headings).not.toContain('Ficha fiscal');
+    expediente.activeClient = null;
+  });
+
+  it('sin cliente: no aparece tarjeta Ficha fiscal', async () => {
+    expediente.activeClient = null;
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+    expect(headings).not.toContain('Ficha fiscal');
+  });
 });
