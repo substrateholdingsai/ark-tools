@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { HERRAMIENTAS_UI } from './herramientas-ui';
 import { CATALOGO_HERRAMIENTAS } from './catalogo-herramientas';
+import { MODULOS } from './modulos';
 
 describe('HERRAMIENTAS_UI', () => {
   it('tiene exactamente las llaves del catálogo (23)', () => {
@@ -169,6 +170,18 @@ describe('HERRAMIENTAS_UI', () => {
       expect(ui.descripcion).toBe(exp.descripcion);
       expect(ui.badge).toBe(exp.badge);
       expect(ui.migas).toBe(exp.migas);
+    }
+  });
+});
+
+describe('HERRAMIENTAS_UI modulos', () => {
+  it('fija HERRAMIENTAS_UI[id].modulo para las 23 segun la tabla', () => {
+    const esperado: Record<string, string> = { isn: 'nomina-laboral' };
+    for (const [id, mod] of Object.entries(esperado)) {
+      expect((HERRAMIENTAS_UI as any)[id].modulo).toBe(mod);
+    }
+    for (const id of Object.keys(HERRAMIENTAS_UI)) {
+      expect(MODULOS.map((m: any) => m.id)).toContain((HERRAMIENTAS_UI as any)[id].modulo);
     }
   });
 });

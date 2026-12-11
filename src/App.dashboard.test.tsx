@@ -160,3 +160,33 @@ describe('App — Panel de herramientas', () => {
     expect(titles).toHaveLength(7);
   });
 });
+
+describe('App — Panel módulos nuevos', () => {
+  beforeEach(() => {
+    window.localStorage.setItem('ark_onboarding_completed', 'true');
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    window.history.replaceState({}, '', '/');
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+  });
+
+  afterEach(() => {
+    window.history.replaceState({}, '', '/');
+    window.localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('con filtro dashboard muestra 5 secciones nuevas en orden', async () => {
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const sectionTitles = Array.from(container.querySelectorAll('h2')).map((h) =>
+      h.textContent?.trim()
+    );
+    expect(sectionTitles).toEqual([
+      'Nómina y laboral',
+      'Impuestos',
+      'CFDI y SAT',
+      'Finanzas y cobros',
+      'Compliance y defensa',
+    ]);
+  });
+});
