@@ -38,6 +38,7 @@ import { HERRAMIENTAS_UI } from '@/data/herramientas-ui';
 import { MODULOS } from '@/data/modulos';
 import type { ModuloId } from '@/data/modulos';
 import { currentBrand } from '@/config/brand';
+import { sectorDeCliente, prioridadEn, ORDEN_ALTA_MEDICINA } from '@/config/sectores';
 import { CanacoPortalBanner, CanacoAdminPadron, CanacoLandingPage } from '@/components/canaco';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { canOpenAdmin } from '@/lib/adminAccess';
@@ -957,7 +958,16 @@ function DashboardSection({
   );
 }
 
+function prioridadRank(p: string): number {
+  if (p === 'alta') return 0;
+  if (p === 'media') return 1;
+  return 2;
+}
+
 function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
+  const { activeClient } = useExpediente();
+  const sector = sectorDeCliente((activeClient as any) ?? null);
+  const entidad = (activeClient as any)?.metadata?.entidad ?? null;
   const [showEmailConfirmed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return sessionStorage.getItem(EMAIL_CONFIRMED_KEY) === '1';
@@ -1168,17 +1178,85 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
 
           {/* Tool sections */}
           <div className="space-y-6">
-            {MODULOS.map((m) => (
-              <DashboardSection
-                key={m.id}
-                id={m.id}
-                modulo={m.id}
-                title={m.titulo}
-                description={m.descripcion}
-                navFilter={navFilter}
-                onSelectTool={onSelectTool}
-              />
-            ))}
+            {sector === 'general' ? (
+              MODULOS.map((m) => (
+                <DashboardSection
+                  key={m.id}
+                  id={m.id}
+                  modulo={m.id}
+                  title={m.titulo}
+                  description={m.descripcion}
+                  navFilter={navFilter}
+                  onSelectTool={onSelectTool}
+                />
+              ))
+            ) : (
+              <>
+                {navFilter === 'dashboard' && (
+                  <CategorySection
+                    id="prioridad-medicina"
+                    title="Prioridad para Medicina"
+                    description="Herramientas que más usa un médico o clínica. Las demás siguen abajo, por módulo."
+                    columns={3}
+                  >
+                    {ORDEN_ALTA_MEDICINA.filter(
+                      (id) => prioridadEn('medicina', id, { entidad }) === 'alta'
+                    ).map((toolId) => {
+                      const ui = HERRAMIENTAS_UI[toolId];
+                      if (!ui) return null;
+                      return (
+                        <ToolCard
+                          key={toolId}
+                          icon={ui.icono}
+                          title={ui.titulo}
+                          description={ui.descripcion}
+                          badge={ui.badge}
+                          onSelect={() => onSelectTool(toolId as ToolId)}
+                        />
+                      );
+                    })}
+                  </CategorySection>
+                )}
+                {MODULOS.map((m) => {
+                  if (navFilter !== 'dashboard' && navFilter !== m.id) return null;
+                  let tools = Object.entries(HERRAMIENTAS_UI).filter(
+                    ([, ui]) => ui.modulo === m.id
+                  );
+                  if (navFilter === 'dashboard') {
+                    tools = tools.filter(
+                      ([id]) => prioridadEn('medicina', id, { entidad }) !== 'alta'
+                    );
+                  }
+                  tools = tools.sort((a, b) => {
+                    const pa = prioridadRank(prioridadEn('medicina', a[0], { entidad }));
+                    const pb = prioridadRank(prioridadEn('medicina', b[0], { entidad }));
+                    if (pa !== pb) return pa - pb;
+                    return a[1].orden - b[1].orden;
+                  });
+                  if (tools.length === 0) return null;
+                  return (
+                    <CategorySection
+                      key={m.id}
+                      id={m.id}
+                      title={m.titulo}
+                      description={m.descripcion}
+                      columns={3}
+                    >
+                      {tools.map(([toolId, ui]) => (
+                        <ToolCard
+                          key={toolId}
+                          icon={ui.icono}
+                          title={ui.titulo}
+                          description={ui.descripcion}
+                          badge={ui.badge}
+                          onSelect={() => onSelectTool(toolId as ToolId)}
+                        />
+                      ))}
+                    </CategorySection>
+                  );
+                })}
+              </>
+            )}
           </div>
         </main>
       </div>
