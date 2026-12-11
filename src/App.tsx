@@ -35,6 +35,8 @@ import type { NavItem } from './components';
 import { AlertasVigencia } from '@/data/valores-vigentes';
 import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
 import { HERRAMIENTAS_UI } from '@/data/herramientas-ui';
+import { MODULOS } from '@/data/modulos';
+import type { ModuloId } from '@/data/modulos';
 import { currentBrand } from '@/config/brand';
 import { CanacoPortalBanner, CanacoAdminPadron, CanacoLandingPage } from '@/components/canaco';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -134,7 +136,7 @@ export type ToolId =
   | 'admin';
 
 export type ToolRoute = ToolId;
-export type NavFilter = 'dashboard' | 'fiscal' | 'sat' | 'cobros' | 'compliance' | 'dof';
+export type NavFilter = 'dashboard' | ModuloId | 'dof';
 
 /** Herramientas que se pueden abrir desde ?tool= (carga inicial y botón Atrás). */
 const VALID_TOOLS: readonly ToolId[] = [
@@ -170,13 +172,23 @@ function readToolFromLocation(): ToolId {
   return toolParam && VALID_TOOLS.includes(toolParam) ? toolParam : 'dashboard';
 }
 
+const VALID_NAV_FILTERS: readonly string[] = ['dashboard', 'dof', ...MODULOS.map((m) => m.id)];
+
+function readNavFilterFromLocation(): NavFilter {
+  if (typeof window === 'undefined') return 'dashboard';
+  const param = new URLSearchParams(window.location.search).get('modulo');
+  if (param && VALID_NAV_FILTERS.includes(param)) return param as NavFilter;
+  return 'dashboard';
+}
+
+function esNavFilter(id: string): id is NavFilter {
+  return id === 'dashboard' || id === 'dof' || MODULOS.some((m) => m.id === id);
+}
+
 const navItems: NavItem[] = [
   { id: 'dashboard', label: 'Todas' },
-  { id: 'fiscal', label: 'Fiscal' },
-  { id: 'sat', label: 'SAT' },
-  { id: 'cobros', label: 'Cobros' },
-  { id: 'compliance', label: 'Compliance' },
-  { id: 'dof', label: 'DOF' },
+  ...MODULOS.map((m) => ({ id: m.id, label: m.etiqueta })),
+  { id: 'dof', label: 'Avisos DOF' },
 ];
 
 // ═════════════════════════════════════════════════════════════════
@@ -197,7 +209,7 @@ export function App() {
   const { loadDemoData } = useExpediente();
   const [activeTool, setActiveTool] = useState<ToolId>(readToolFromLocation);
   const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'leads'>('overview');
-  const [activeNavFilter, setActiveNavFilter] = useState<NavFilter>('dashboard');
+  const [activeNavFilter, setActiveNavFilter] = useState<NavFilter>(readNavFilterFromLocation);
   const [showSiemWelcome, setShowSiemWelcome] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('welcome') === 'siem';
@@ -280,7 +292,10 @@ export function App() {
 
   // Botón Atrás/Adelante del navegador: la herramienta sigue a ?tool=
   useEffect(() => {
-    const handlePopState = () => setActiveTool(readToolFromLocation());
+    const handlePopState = () => {
+      setActiveTool(readToolFromLocation());
+      setActiveNavFilter(readNavFilterFromLocation());
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
@@ -325,16 +340,17 @@ export function App() {
       return;
     }
 
-    if (
-      id === 'dashboard' ||
-      id === 'fiscal' ||
-      id === 'sat' ||
-      id === 'cobros' ||
-      id === 'compliance' ||
-      id === 'dof'
-    ) {
-      setActiveNavFilter(id);
-      navigateTo('dashboard');
+    if (esNavFilter(id)) {
+      setActiveNavFilter(id as NavFilter);
+      setActiveTool('dashboard');
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tool');
+      if (id === 'dashboard') url.searchParams.delete('modulo');
+      else url.searchParams.set('modulo', id);
+      if (url.toString() !== window.location.href) {
+        window.history.pushState({}, '', url.toString());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -908,24 +924,24 @@ interface DashboardProps {
 
 function DashboardSection({
   id,
-  section,
+  modulo,
   title,
   description,
   navFilter,
   onSelectTool,
 }: {
   id: string;
-  section: 'fiscal' | 'sat' | 'cobros' | 'compliance';
+  modulo: ModuloId;
   title: string;
   description: string;
   navFilter: NavFilter;
   onSelectTool: (tool: ToolId) => void;
 }) {
-  if (navFilter !== 'dashboard' && navFilter !== section) return null;
+  if (navFilter !== 'dashboard' && navFilter !== modulo) return null;
   return (
     <CategorySection id={id} title={title} description={description} columns={3}>
       {Object.entries(HERRAMIENTAS_UI)
-        .filter(([, ui]) => ui.seccion === section)
+        .filter(([, ui]) => ui.modulo === modulo)
         .sort((a, b) => a[1].orden - b[1].orden)
         .map(([toolId, ui]) => (
           <ToolCard
@@ -1152,38 +1168,17 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
 
           {/* Tool sections */}
           <div className="space-y-6">
-            <DashboardSection
-              id="fiscal"
-              section="fiscal"
-              title="Fiscal & Nómina"
-              description="Cálculos deterministas con fundamento en LISR, LSS, LFT y Leyes de Hacienda Estatales."
-              navFilter={navFilter}
-              onSelectTool={onSelectTool}
-            />
-            <DashboardSection
-              id="sat"
-              section="sat"
-              title="SAT & CFDI"
-              description="Conversión, validación y conciliación de comprobantes fiscales."
-              navFilter={navFilter}
-              onSelectTool={onSelectTool}
-            />
-            <DashboardSection
-              id="cobros"
-              section="cobros"
-              title="Cobros & Finanzas"
-              description="Generación de links de pago y timbrado CFDI 4.0."
-              navFilter={navFilter}
-              onSelectTool={onSelectTool}
-            />
-            <DashboardSection
-              id="compliance"
-              section="compliance"
-              title="Compliance & Auditoría"
-              description="Defensa fiscal, auditoría legal y prevención de lavado."
-              navFilter={navFilter}
-              onSelectTool={onSelectTool}
-            />
+            {MODULOS.map((m) => (
+              <DashboardSection
+                key={m.id}
+                id={m.id}
+                modulo={m.id}
+                title={m.titulo}
+                description={m.descripcion}
+                navFilter={navFilter}
+                onSelectTool={onSelectTool}
+              />
+            ))}
           </div>
         </main>
       </div>

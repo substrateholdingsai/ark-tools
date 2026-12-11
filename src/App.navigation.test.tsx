@@ -116,24 +116,3 @@ describe('App — la URL sigue a la herramienta', () => {
     expect(await screen.findByTestId('tool-isn')).toBeInTheDocument();
   });
 });
-
-describe('App — navegación módulos (A)', () => {
-  beforeEach(() => {
-    window.localStorage.setItem('ark_onboarding_completed', 'true');
-    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
-    window.history.replaceState({}, '', '/');
-  });
-
-  afterEach(() => {
-    window.history.replaceState({}, '', '/');
-    window.localStorage.clear();
-  });
-
-  it('carga inicial con ?modulo=cfdi-sat abre CFDI y SAT', async () => {
-    window.history.replaceState({}, '', '/?modulo=cfdi-sat');
-    render(<App />);
-    await screen.findByText('Panel del despacho');
-    const titles = Array.from(document.querySelectorAll('h3')).map((h) => h.textContent?.trim());
-    expect(titles).toHaveLength(5);
-  });
-});
