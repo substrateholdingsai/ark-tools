@@ -127,24 +127,26 @@ export function ExpedienteSelector() {
                   </span>
                 )}
 
-                <Field htmlFor="giro-activo" label="Giro">
-                  <Select
-                    id="giro-activo"
-                    value={activeClient.metadata?.sector === 'medicina' ? 'medicina' : 'general'}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      void updateClient(activeClient.id, {
-                        metadata: {
-                          ...(activeClient.metadata || {}),
-                          sector: next === 'medicina' ? 'medicina' : 'general',
-                        },
-                      });
-                    }}
-                  >
-                    <option value="general">General</option>
-                    <option value="medicina">Médico o clínica</option>
-                  </Select>
-                </Field>
+                {activeClient.tipo !== 'trabajador' && (
+                  <Field htmlFor="giro-activo" label="Giro">
+                    <Select
+                      id="giro-activo"
+                      value={activeClient.metadata?.sector === 'medicina' ? 'medicina' : 'general'}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        void updateClient(activeClient.id, {
+                          metadata: {
+                            ...(activeClient.metadata || {}),
+                            sector: next === 'medicina' ? 'medicina' : 'general',
+                          },
+                        });
+                      }}
+                    >
+                      <option value="general">General</option>
+                      <option value="medicina">Médico o clínica</option>
+                    </Select>
+                  </Field>
+                )}
 
                 <button
                   type="button"
@@ -457,8 +459,10 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
     setIsSaving(true);
     setError(null);
     try {
-      const metadata =
-        sector === 'medicina' ? { sector: 'medicina', ...(entidad ? { entidad } : {}) } : undefined;
+      const metadata: Record<string, unknown> = {};
+      if (sector === 'medicina') metadata.sector = 'medicina';
+      if (entidad) metadata.entidad = entidad;
+      const hasMetadata = Object.keys(metadata).length > 0;
       await onCreate({
         tipo,
         nombre: nombre.trim(),
@@ -472,7 +476,7 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
           typeof salarioDiario === 'number' && typeof sdi === 'number' && salarioDiario > 0
             ? Math.round((sdi / salarioDiario) * 1000000) / 1000000
             : 1.049315,
-        ...(metadata ? { metadata } : {}),
+        ...(hasMetadata ? { metadata } : {}),
       });
     } catch (err) {
       setError(String(err));
@@ -554,28 +558,30 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
           </div>
 
           {/* Giro y Entidad federativa */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field htmlFor="giro" label="Giro">
-              <Select
-                id="giro"
-                value={sector}
-                onChange={(e) => setSector(e.target.value as 'general' | 'medicina')}
-              >
-                <option value="general">General</option>
-                <option value="medicina">Médico o clínica</option>
-              </Select>
-            </Field>
-            <Field htmlFor="entidad" label="Entidad federativa">
-              <Select id="entidad" value={entidad} onChange={(e) => setEntidad(e.target.value)}>
-                <option value="">Sin especificar</option>
-                {ESTADOS.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.nombre}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </div>
+          {tipo !== 'trabajador' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field htmlFor="giro" label="Giro">
+                <Select
+                  id="giro"
+                  value={sector}
+                  onChange={(e) => setSector(e.target.value as 'general' | 'medicina')}
+                >
+                  <option value="general">General</option>
+                  <option value="medicina">Médico o clínica</option>
+                </Select>
+              </Field>
+              <Field htmlFor="entidad" label="Entidad federativa">
+                <Select id="entidad" value={entidad} onChange={(e) => setEntidad(e.target.value)}>
+                  <option value="">Sin especificar</option>
+                  {ESTADOS.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.nombre}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          )}
 
           {/* RFC y CURP */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

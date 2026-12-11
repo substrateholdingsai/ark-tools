@@ -10,7 +10,9 @@ export const SECTORES: Record<SectorId, SectorPerfil> = {
 };
 
 export function sectorDeCliente(client: SectorCliente): SectorId {
-  const sector = client?.sector ?? (client as any)?.metadata?.sector;
+  const sector =
+    client?.sector ??
+    (client as { metadata?: { sector?: string | null } } | null | undefined)?.metadata?.sector;
   if (sector === 'medicina') return 'medicina';
   return 'general';
 }

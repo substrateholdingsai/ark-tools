@@ -966,8 +966,8 @@ function prioridadRank(p: string): number {
 
 function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
   const { activeClient } = useExpediente();
-  const sector = sectorDeCliente((activeClient as any) ?? null);
-  const entidad = (activeClient as any)?.metadata?.entidad ?? null;
+  const sector = sectorDeCliente(activeClient ?? null);
+  const entidad = (activeClient?.metadata?.entidad as string | undefined) ?? null;
   const [showEmailConfirmed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return sessionStorage.getItem(EMAIL_CONFIRMED_KEY) === '1';
