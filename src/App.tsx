@@ -32,6 +32,7 @@ import {
 } from './components';
 import type { NavItem } from './components';
 
+import { FichaFiscalCard } from '@/components/sectores/FichaFiscalCard';
 import { AlertasVigencia } from '@/data/valores-vigentes';
 import { TOTAL_HERRAMIENTAS } from '@/data/catalogo-herramientas';
 import { HERRAMIENTAS_UI } from '@/data/herramientas-ui';
@@ -1192,6 +1193,7 @@ function Dashboard({ onSelectTool, navFilter }: DashboardProps) {
               ))
             ) : (
               <>
+                {navFilter === 'dashboard' && <FichaFiscalCard client={activeClient} />}
                 {navFilter === 'dashboard' && (
                   <CategorySection
                     id="prioridad-medicina"

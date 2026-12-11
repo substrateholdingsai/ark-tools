@@ -212,7 +212,7 @@ describe('App — Panel de herramientas', () => {
     const sectionTitles = Array.from(container.querySelectorAll('h2')).map((h) =>
       h.textContent?.trim()
     );
-    expect(sectionTitles[0]).toBe('Prioridad para Medicina');
+    expect(sectionTitles[0]).toBe('Ficha fiscal');
     const allTitles = cardTitles(container);
     expect(allTitles).toHaveLength(23);
     expect(allTitles.slice(0, 6)).toEqual([

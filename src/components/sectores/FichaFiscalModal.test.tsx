@@ -44,7 +44,7 @@ describe('FichaFiscalModal', () => {
       target: { value: 'persona_fisica' },
     });
     const sedeInputs = screen.getAllByPlaceholderText('Sede o consultorio');
-    fireEvent.change(sedeInputs[0], { target: { value: '  Hospital A  ' } });
+    fireEvent.change(sedeInputs[0]!, { target: { value: '  Hospital A  ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await vi.waitFor(() => expect(updateClient).toHaveBeenCalled());
     expect(updateClient).toHaveBeenCalledWith('c1', {
@@ -78,8 +78,8 @@ describe('FichaFiscalModal', () => {
     const client = { id: 'c1', metadata: { sector: 'medicina' } };
     render(<FichaFiscalModal client={client as any} isOpen={true} onClose={vi.fn()} />);
     const addButtons = screen.getAllByRole('button', { name: 'Agregar' });
-    const addSede = addButtons[0];
-    const addAseg = addButtons[1];
+    const addSede = addButtons[0]!;
+    const addAseg = addButtons[1]!;
     for (let i = 0; i < 6; i++) fireEvent.click(addSede);
     for (let i = 0; i < 11; i++) fireEvent.click(addAseg);
     const sedeInputs = screen.getAllByPlaceholderText('Sede o consultorio');
