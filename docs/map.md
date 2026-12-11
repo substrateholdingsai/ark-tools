@@ -464,6 +464,10 @@ Vitest omite la prueba entre repositorios. La puesta en marcha requiere configur
 los secretos, aplicar las migraciones pendientes y desplegar ambos workers. Nada de ello se ejecutó
 durante esta construcción.
 
+## 9. Firma electrónica Mifiel (v80): plomería back end, solo huella, sandbox
+
+Rutas `POST/GET /api/firma/documentos*`, `GET /api/firma/documentos/:id/xml`, `GET /api/firma/documentos/:id/firmado` y webhook público `POST /api/webhooks/mifiel/:token`. Se envía a Mifiel solo `original_hash` (SHA-256) y `name`; Ledger nunca recibe ni reenvía el PDF y no implementa e.firma (no `Certificate.create` ni `/keys`). `MIFIEL_BASE_URL` distinta al sandbox bloquea toda `/api/firma/*` con 403 `blocked_reason: 'mifiel_live_disabled'`; sin credenciales responde 503. Migración `0022_firma_documentos.sql` creada pero **no aplicada**. Pendientes: UI "Mandar a firmar", verificación de firma del webhook y constancia NOM-151 en sandbox.
+
 ---
 
 ## 7. Puerta Completa de Calidad (verificación en este commit)

@@ -39,6 +39,10 @@ COMPANY_NAME = "Substrate Holdings LLC"
 COMPANY_EMAIL = "pavel@arksystems.site"
 SUPPORT_URL = "https://wa.me/525657062511"
 AUTH_EMAIL_FROM = "ARK LEDGER <no-reply@mail.arksystems.site>"
+# Firma electrónica Mifiel (solo huella): MIFIEL_BASE_URL obliga al sandbox en desarrollo y staging.
+MIFIEL_BASE_URL = "https://app-sandbox.mifiel.com/api/v1"
+# MIFIEL_APP_ID / MIFIEL_APP_SECRET: configurar como secretos con `wrangler secret put` (los crea Pavel).
+# MIFIEL_BASE_URL = "https://app-sandbox.mifiel.com/api/v1" (sandbox obligatorio; en producci\u00f3n NO se agrega).
 # Configuración del Proveedor de Email Transaccional (Telnyx / Resend):
 # - TELNYX_API_KEY: secreto configurado vía `wrangler secret put TELNYX_API_KEY`
 # - RESEND_API_KEY: secreto configurado vía `wrangler secret put RESEND_API_KEY`
@@ -92,7 +96,7 @@ period = 60
 # ─────────────────────────────────────────────────────────────────────
 [env.staging]
 name = "ark-tools-staging"
-vars = { ENVIRONMENT = "staging", APP_URL = "https://staging.ledger.arksystems.site", AUTH_EMAIL_FROM = "ARK LEDGER <no-reply@mail.arksystems.site>" }
+vars = { ENVIRONMENT = "staging", APP_URL = "https://staging.ledger.arksystems.site", AUTH_EMAIL_FROM = "ARK LEDGER <no-reply@mail.arksystems.site>", MIFIEL_BASE_URL = "https://app-sandbox.mifiel.com/api/v1" }
 
 [[env.staging.ratelimits]]
 name = "RATE_LIMITER"
