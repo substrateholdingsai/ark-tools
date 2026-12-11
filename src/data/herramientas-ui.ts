@@ -1,0 +1,217 @@
+import type { LucideIcon } from 'lucide-react';
+import {
+  Calculator,
+  Stethoscope,
+  Building2,
+  Wallet,
+  Scale,
+  Users,
+  FileSpreadsheet,
+  ShieldCheck,
+  Globe,
+  FileCode,
+  Sparkles,
+  ShieldAlert,
+  QrCode,
+} from 'lucide-react';
+
+export type HerramientaUISeccion = 'fiscal' | 'sat' | 'cobros' | 'compliance';
+
+export interface HerramientaUI {
+  seccion: HerramientaUISeccion;
+  orden: number;
+  titulo: string;
+  descripcion: string;
+  badge?: string;
+  icono: LucideIcon;
+  migas: string;
+}
+
+export const HERRAMIENTAS_UI: Record<string, HerramientaUI> = {
+  isn: {
+    seccion: 'fiscal',
+    orden: 1,
+    titulo: 'Calculadora ISN 2026',
+    descripcion: 'Impuesto Sobre Nómina en los 32 estados. Tasas oficiales y base gravable.',
+    icono: Calculator,
+    migas: 'Calculadora ISN',
+  },
+  'retencion-clinicas': {
+    seccion: 'fiscal',
+    orden: 2,
+    titulo: 'Retención 2% Clínicas (YUC)',
+    descripcion: 'Art. 20-Bis LGHY Yucatán. Retención 2% al pago y formatos AAFY-30 / AAFY-31.',
+    badge: 'YUCATÁN',
+    icono: Stethoscope,
+    migas: 'Retención 2% Clínicas (Yucatán)',
+  },
+  sbc: {
+    seccion: 'fiscal',
+    orden: 3,
+    titulo: 'Calculadora SBC 2026',
+    descripcion: 'Salario Base de Cotización con factor de integración y tope de 25 UMAs.',
+    icono: Building2,
+    migas: 'Calculadora SBC',
+  },
+  nomina: {
+    seccion: 'fiscal',
+    orden: 4,
+    titulo: 'Nómina Rápida 2026',
+    descripcion: 'ISR + IMSS obrero. Tarifas progresivas, subsidio al empleo y neto a pagar.',
+    icono: Wallet,
+    migas: 'Nómina Rápida',
+  },
+  finiquitos: {
+    seccion: 'fiscal',
+    orden: 5,
+    titulo: 'Finiquitos y Liquidaciones',
+    descripcion: 'Cálculo LFT con Vacaciones Dignas 2023, aguinaldo y prima de antigüedad.',
+    icono: Scale,
+    migas: 'Finiquitos y Liquidaciones',
+  },
+  resico: {
+    seccion: 'fiscal',
+    orden: 6,
+    titulo: 'Calculadora RESICO 2026',
+    descripcion: 'ISR e IVA para Personas Físicas (1%-2.5%) y Morales (flujo).',
+    icono: Calculator,
+    migas: 'Calculadora RESICO',
+  },
+  'cierre-nomina': {
+    seccion: 'fiscal',
+    orden: 7,
+    titulo: 'Cierre de Nómina Masivo',
+    descripcion: 'Procesamiento en lote por período. Retenciones SAT, cuotas IMSS, ISN estatal.',
+    icono: Users,
+    migas: 'Cierre de Nómina Masivo',
+  },
+  modalidad40: {
+    seccion: 'fiscal',
+    orden: 8,
+    titulo: 'Simulador Modalidad 40',
+    descripcion: 'Proyección de pensión Ley 73 con el Acuerdo DOF 21/10/2026.',
+    icono: Calculator,
+    migas: 'Simulador Modalidad 40 (DOF 2026)',
+  },
+  recargos: {
+    seccion: 'fiscal',
+    orden: 9,
+    titulo: 'Actualización y Recargos CFF',
+    descripcion: 'Art. 17-A CFF. Factor INPC y tasa de mora vigente.',
+    icono: Calculator,
+    migas: 'Actualización y Recargos CFF',
+  },
+  'xml-excel': {
+    seccion: 'sat',
+    orden: 1,
+    titulo: 'Conversor XML a CSV/Excel',
+    descripcion: 'Extrae CFDI 3.3 y 4.0 a CSV. Hasta 200 archivos.',
+    icono: FileSpreadsheet,
+    migas: 'Conversor XML a CSV para Excel',
+  },
+  validador: {
+    seccion: 'sat',
+    orden: 2,
+    titulo: 'Validador de XMLs',
+    descripcion: 'Verificación de sellos digitales y cotejo preventivo 69-B.',
+    icono: ShieldCheck,
+    migas: 'Validador de XMLs',
+  },
+  anexo24: {
+    seccion: 'sat',
+    orden: 3,
+    titulo: 'Conciliación Anexo 24',
+    descripcion: 'Cruce CFDI vs Catálogo y Balanza Anexo 24.',
+    icono: FileSpreadsheet,
+    migas: 'Motor de Conciliación Anexo 24',
+  },
+  spei: {
+    seccion: 'cobros',
+    orden: 1,
+    titulo: 'Generador Links de Pago SPEI',
+    descripcion: 'Links de cobro instantáneos vía SPEI / Clip Checkout.',
+    icono: Globe,
+    migas: 'Generador de Links de Pago',
+  },
+  timbrado: {
+    seccion: 'cobros',
+    orden: 2,
+    titulo: 'Timbrado de Facturas CFDI 4.0',
+    descripcion: 'Pre-validación y timbrado con Facturapi v2 (preview).',
+    icono: FileCode,
+    migas: 'Timbrado de Facturas CFDI 4.0',
+  },
+  leasing: {
+    seccion: 'cobros',
+    orden: 3,
+    titulo: 'Calculadora Leasing',
+    descripcion: 'Simulador financiero y fiscal de arrendamiento.',
+    icono: Building2,
+    migas: 'Calculadora Leasing',
+  },
+  'caja-codi': {
+    seccion: 'cobros',
+    orden: 4,
+    titulo: 'Cobro con CoDi — Ark Caja',
+    descripcion: 'Cobra con CoDi sin terminal: QR en mostrador. Abre Ark Caja.',
+    icono: QrCode,
+    migas: 'Cobro con CoDi — Ark Caja',
+  },
+  'guia-sat-imss': {
+    seccion: 'compliance',
+    orden: 1,
+    titulo: 'Guía Requerimientos SAT / IMSS',
+    descripcion: 'Metodología en 8 pasos para responder auditorías.',
+    icono: Scale,
+    migas: 'Guía SAT/IMSS',
+  },
+  'auditor-cobranza': {
+    seccion: 'compliance',
+    orden: 2,
+    titulo: 'Auditoría Legal de Cobranza',
+    descripcion: 'Compara contratos vs bitácoras CRM, detecta conductas ilícitas.',
+    icono: ShieldAlert,
+    migas: 'Auditoría Legal de Cobranza',
+  },
+  'mapa-activos': {
+    seccion: 'compliance',
+    orden: 3,
+    titulo: 'Mapa de Activos Virtuales',
+    descripcion: 'Matriz legal sobre 12 conductas con criptoactivos.',
+    icono: Sparkles,
+    migas: 'Mapa de Activos Virtuales',
+  },
+  'balance-general': {
+    seccion: 'compliance',
+    orden: 4,
+    titulo: 'Balance General Comparativo',
+    descripcion: 'Análisis Horizontal y Vertical, validación A=P+C.',
+    icono: FileSpreadsheet,
+    migas: 'Balance General Comparativo',
+  },
+  'monitor-lfpiorpi': {
+    seccion: 'compliance',
+    orden: 5,
+    titulo: 'Monitor LFPIORPI',
+    descripcion: 'Evaluación determinista Art. 17 LFPIORPI, semáforo por cliente.',
+    icono: ShieldAlert,
+    migas: 'Monitor LFPIORPI',
+  },
+  'auditor-cfdi-atipico': {
+    seccion: 'compliance',
+    orden: 6,
+    titulo: 'Auditor CFDI Atípico',
+    descripcion: 'Detector de atípicos y matriz de riesgo 5x5.',
+    icono: ShieldAlert,
+    migas: 'Detector de Atípicos CFDI',
+  },
+  repse: {
+    seccion: 'compliance',
+    orden: 7,
+    titulo: 'Rastreador REPSE',
+    descripcion:
+      'Control de proveedores servicios especializados con REPSE vigente. Alertas de expiración y riesgo deducibilidad.',
+    icono: ShieldAlert,
+    migas: 'Rastreador REPSE',
+  },
+};
