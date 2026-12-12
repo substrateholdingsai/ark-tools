@@ -38,7 +38,7 @@ describe('FichaFiscalModal', () => {
       metadata: { sector: 'medicina', entidad: 'YUC', puesto: 'x' },
     };
     const onClose = vi.fn();
-    render(<FichaFiscalModal client={client as any} isOpen={true} onClose={onClose} />);
+    render(<FichaFiscalModal client={client as any} onClose={onClose} />);
     fireEvent.change(screen.getByLabelText('Régimen'), { target: { value: 'pf_resico' } });
     fireEvent.change(screen.getByLabelText('Forma de facturación'), {
       target: { value: 'persona_fisica' },
@@ -65,7 +65,7 @@ describe('FichaFiscalModal', () => {
 
   it('sin régimen no guarda y muestra error en el campo', async () => {
     const client = { id: 'c1', metadata: { sector: 'medicina' } };
-    render(<FichaFiscalModal client={client as any} isOpen={true} onClose={vi.fn()} />);
+    render(<FichaFiscalModal client={client as any} onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('Forma de facturación'), {
       target: { value: 'persona_fisica' },
     });
@@ -76,7 +76,7 @@ describe('FichaFiscalModal', () => {
 
   it('no permite sexta sede ni undécima aseguradora; descarta vacíos', async () => {
     const client = { id: 'c1', metadata: { sector: 'medicina' } };
-    render(<FichaFiscalModal client={client as any} isOpen={true} onClose={vi.fn()} />);
+    render(<FichaFiscalModal client={client as any} onClose={vi.fn()} />);
     const addButtons = screen.getAllByRole('button', { name: 'Agregar' });
     const addSede = addButtons[0]!;
     const addAseg = addButtons[1]!;
@@ -91,7 +91,7 @@ describe('FichaFiscalModal', () => {
   it('Escape cierra sin guardar', () => {
     const client = { id: 'c1', metadata: { sector: 'medicina' } };
     const onClose = vi.fn();
-    render(<FichaFiscalModal client={client as any} isOpen={true} onClose={onClose} />);
+    render(<FichaFiscalModal client={client as any} onClose={onClose} />);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
     expect(updateClient).not.toHaveBeenCalled();

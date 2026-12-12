@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { ClientRecord } from '@/lib/apiClient';
+import { Field } from '@/components/ds/Field';
 import { Button } from '@/components/ds/Button';
 import { Select } from '@/components/ds/Select';
 import { useExpediente } from '@/context/ExpedienteContext';
@@ -7,31 +9,24 @@ import {
   ETIQUETAS_REGIMEN,
   ETIQUETAS_FORMA_FACTURACION,
 } from '@/config/sectores/fichaFiscal';
-import type { RegimenFicha, FormaFacturacion } from '@/config/sectores/fichaFiscal';
+import type { RegimenFicha, FormaFacturacion, FichaFiscal } from '@/config/sectores/fichaFiscal';
 
 interface Props {
-  client?: any;
-  activeClient?: any;
-  isOpen?: boolean;
-  open?: boolean;
-  show?: boolean;
-  onClose?: () => void;
-  onCancel?: () => void;
+  client: ClientRecord;
+  onClose: () => void;
 }
 
-export function FichaFiscalModal({
-  client,
-  activeClient,
-  isOpen,
-  open,
-  show,
-  onClose,
-  onCancel,
-}: Props) {
-  const c = client ?? activeClient;
+function fechaLocal(): string {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export function FichaFiscalModal({ client, onClose }: Props) {
   const { updateClient } = useExpediente();
-  const visible = isOpen ?? open ?? show ?? true;
-  const initial = leerFicha(c);
+  const initial = leerFicha(client);
 
   const [regimen, setRegimen] = useState<RegimenFicha | null>(initial?.regimen ?? null);
   const [forma, setForma] = useState<FormaFacturacion | null>(initial?.formaFacturacion ?? null);
@@ -46,19 +41,12 @@ export function FichaFiscalModal({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!visible) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        (onClose ?? onCancel)?.();
-      }
+      if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [visible, onClose, onCancel]);
-
-  if (!visible) return null;
-
-  const closer = onClose ?? onCancel;
+  }, [onClose]);
 
   const handleSave = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -77,7 +65,7 @@ export function FichaFiscalModal({
       setFormaError(null);
     }
     if (hasError) return;
-    const ficha = {
+    const ficha: FichaFiscal = {
       regimen,
       formaFacturacion: forma,
       sedes: sedes
@@ -88,12 +76,12 @@ export function FichaFiscalModal({
         .map((s) => s.trim())
         .filter(Boolean)
         .slice(0, 10),
-      actualizada: new Date().toISOString().slice(0, 10),
+      actualizada: fechaLocal(),
     };
     try {
-      const metadataActual = (c?.metadata ?? {}) as Record<string, unknown>;
-      await updateClient(c.id, { metadata: { ...metadataActual, fichaFiscal: ficha } });
-      closer?.();
+      const metadataActual = (client.metadata ?? {}) as Record<string, unknown>;
+      await updateClient(client.id, { metadata: { ...metadataActual, fichaFiscal: ficha } });
+      onClose();
     } catch {
       setSaveError('No se pudo guardar la ficha fiscal.');
     }
@@ -110,7 +98,7 @@ export function FichaFiscalModal({
           <h2 className="text-base font-semibold text-ink">Ficha fiscal</h2>
           <button
             type="button"
-            onClick={() => closer?.()}
+            onClick={onClose}
             aria-label="Cerrar"
             className="rounded p-1 text-muted hover:text-ink"
           >
@@ -118,11 +106,10 @@ export function FichaFiscalModal({
           </button>
         </div>
 
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm text-muted">Régimen</label>
+        <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
+          <Field htmlFor="regimen" label="Régimen" error={regimenError}>
             <Select
-              aria-label="Régimen"
+              id="regimen"
               value={regimen ?? ''}
               onChange={(e) => setRegimen((e.target.value || null) as RegimenFicha | null)}
             >
@@ -133,17 +120,11 @@ export function FichaFiscalModal({
                 </option>
               ))}
             </Select>
-            {regimenError && (
-              <p role="alert" className="mt-1 text-xs text-red-600">
-                {regimenError}
-              </p>
-            )}
-          </div>
+          </Field>
 
-          <div>
-            <label className="mb-1 block text-sm text-muted">Forma de facturación</label>
+          <Field htmlFor="forma" label="Forma de facturación" error={formaError}>
             <Select
-              aria-label="Forma de facturación"
+              id="forma"
               value={forma ?? ''}
               onChange={(e) => setForma((e.target.value || null) as FormaFacturacion | null)}
             >
@@ -154,12 +135,7 @@ export function FichaFiscalModal({
                 </option>
               ))}
             </Select>
-            {formaError && (
-              <p role="alert" className="mt-1 text-xs text-red-600">
-                {formaError}
-              </p>
-            )}
-          </div>
+          </Field>
 
           <div>
             <div className="mb-1 text-sm text-muted">Sedes</div>
@@ -168,6 +144,7 @@ export function FichaFiscalModal({
                 <div key={idx} className="flex gap-2">
                   <input
                     type="text"
+                    aria-label={`Sede ${idx + 1}`}
                     placeholder="Sede o consultorio"
                     value={sede}
                     maxLength={80}
@@ -180,6 +157,7 @@ export function FichaFiscalModal({
                   />
                   <button
                     type="button"
+                    aria-label={`Quitar sede ${idx + 1}`}
                     onClick={() => setSedes(sedes.filter((_, i) => i !== idx))}
                     className="rounded-md border border-ds-border-input px-3 text-sm text-ink"
                   >
@@ -191,6 +169,7 @@ export function FichaFiscalModal({
             <div className="mt-2">
               <Button
                 variant="secondary"
+                type="button"
                 onClick={() => {
                   if (sedes.length < 5) setSedes([...sedes, '']);
                 }}
@@ -208,6 +187,7 @@ export function FichaFiscalModal({
                 <div key={idx} className="flex gap-2">
                   <input
                     type="text"
+                    aria-label={`Aseguradora ${idx + 1}`}
                     placeholder="Aseguradora"
                     value={aseg}
                     maxLength={80}
@@ -220,6 +200,7 @@ export function FichaFiscalModal({
                   />
                   <button
                     type="button"
+                    aria-label={`Quitar aseguradora ${idx + 1}`}
                     onClick={() => setAseguradoras(aseguradoras.filter((_, i) => i !== idx))}
                     className="rounded-md border border-ds-border-input px-3 text-sm text-ink"
                   >
@@ -231,6 +212,7 @@ export function FichaFiscalModal({
             <div className="mt-2">
               <Button
                 variant="secondary"
+                type="button"
                 onClick={() => {
                   if (aseguradoras.length < 10) setAseguradoras([...aseguradoras, '']);
                 }}
@@ -247,17 +229,17 @@ export function FichaFiscalModal({
           </p>
 
           {saveError && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-ds-error">
               {saveError}
             </p>
           )}
-        </div>
 
-        <div className="mt-4 flex justify-end">
-          <Button variant="primary" onClick={() => void handleSave()}>
-            Guardar
-          </Button>
-        </div>
+          <div className="flex justify-end">
+            <Button variant="primary" type="submit">
+              Guardar
+            </Button>
+          </div>
+        </form>
       </div>
     </div>
   );

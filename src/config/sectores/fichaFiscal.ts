@@ -36,23 +36,6 @@ export const ETIQUETAS_FORMA_FACTURACION: Record<FormaFacturacion, string> = {
   sociedad_mercantil: 'Sociedad mercantil',
 };
 
-// Aliases comunes
-export const REGIMEN_LABELS = ETIQUETAS_REGIMEN;
-export const FORMA_FACTURACION_LABELS = ETIQUETAS_FORMA_FACTURACION;
-export const REGIMENES = ETIQUETAS_REGIMEN;
-export const FORMAS_FACTURACION = ETIQUETAS_FORMA_FACTURACION;
-export const regimenLabels = ETIQUETAS_REGIMEN;
-export const formaFacturacionLabels = ETIQUETAS_FORMA_FACTURACION;
-
-export const REGIMEN_OPTIONS = (Object.keys(ETIQUETAS_REGIMEN) as RegimenFicha[]).map((value) => ({
-  value,
-  label: ETIQUETAS_REGIMEN[value],
-}));
-
-export const FORMA_FACTURACION_OPTIONS = (
-  Object.keys(ETIQUETAS_FORMA_FACTURACION) as FormaFacturacion[]
-).map((value) => ({ value, label: ETIQUETAS_FORMA_FACTURACION[value] }));
-
 function esFichaValida(value: unknown): value is FichaFiscal {
   if (!value || typeof value !== 'object') return false;
   const f = value as Record<string, unknown>;
@@ -74,8 +57,7 @@ function esFichaValida(value: unknown): value is FichaFiscal {
 export function leerFicha(client: unknown): FichaFiscal | null {
   if (!client || typeof client !== 'object') return null;
   const c = client as Record<string, unknown>;
-  const metadata = (c.metadata ?? (c as { metadata?: unknown }).metadata) as
-    Record<string, unknown> | null | undefined;
+  const metadata = c.metadata as Record<string, unknown> | null | undefined;
   if (!metadata || typeof metadata !== 'object') return null;
   const ficha = (metadata as Record<string, unknown>).fichaFiscal;
   if (!esFichaValida(ficha)) return null;
