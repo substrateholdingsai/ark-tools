@@ -3,7 +3,7 @@
  * Exportador de Cédula Comparativa Fiscal a CSV para Excel (UTF-8 con BOM)
  */
 
-import type { ResultadoComparativaFiscal, ProyeccionMes, ResumenLeasing } from '../types';
+import type { ResultadoComparativaFiscal } from '../types';
 import { obtenerReglasFiscalesActivo } from './calcularLeasing';
 
 function escaparCSV(valor: string | number | undefined | null): string {
@@ -167,76 +167,6 @@ export function descargarCSVComparativaFiscal(
   const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
   const fechaIso = new Date().toISOString().slice(0, 10);
   const nombreFinal = nombreArchivo || `ARK_Cedula_Comparativa_Leasing_Fiscal_${fechaIso}.csv`;
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', nombreFinal);
-  link.style.visibility = 'hidden';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-// ─── Exportadores legacy (compatibilidad) ───────────────────────────────
-export function generarCSVProyeccion(proyeccion: ProyeccionMes[], resumen: ResumenLeasing): string {
-  const lineas: string[] = [];
-  lineas.push('PROYECCIÓN DE LEASING RECURRENTE — ARK LEDGER');
-  lineas.push(`MRR Final,${resumen.mrrFinal}`);
-  lineas.push(`ARR Proyectado,${resumen.arrProyectado}`);
-  lineas.push(`Clientes Finales,${resumen.clientesFinales}`);
-  lineas.push('');
-
-  const encabezados = [
-    'Mes',
-    'Clientes Inicio',
-    'Clientes Nuevos',
-    'Clientes Perdidos',
-    'Clientes Cierre',
-    'Ingresos Setup ($)',
-    'Ingresos Rentas ($)',
-    'Ingreso Total Mes ($)',
-    'Costos Directos ($)',
-    'Utilidad Mes ($)',
-    'Ingreso Acumulado ($)',
-    'Utilidad Acumulada ($)',
-  ];
-  lineas.push(encabezados.map(escaparCSV).join(','));
-
-  for (const m of proyeccion) {
-    lineas.push(
-      [
-        `Mes ${m.mes}`,
-        m.clientesInicio,
-        m.clientesNuevos,
-        m.clientesPerdidos,
-        m.clientesFin,
-        m.ingresosSetup,
-        m.ingresosRentas,
-        m.ingresoTotalMes,
-        m.costosDirectos,
-        m.utilidadMes,
-        m.ingresoAcumulado,
-        m.utilidadAcumulada,
-      ]
-        .map(escaparCSV)
-        .join(',')
-    );
-  }
-
-  return '\uFEFF' + lineas.join('\r\n');
-}
-
-export function descargarCSVProyeccion(
-  proyeccion: ProyeccionMes[],
-  resumen: ResumenLeasing,
-  nombreArchivo?: string
-): void {
-  const contenido = generarCSVProyeccion(proyeccion, resumen);
-  const blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
-  const fechaIso = new Date().toISOString().slice(0, 10);
-  const nombreFinal = nombreArchivo || `ARK_Proyeccion_Leasing_${fechaIso}.csv`;
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

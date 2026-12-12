@@ -5,9 +5,6 @@ import {
   obtenerReglasFiscalesActivo,
   compararLeasingFiscal,
   estimarRentaLeasingSugerida,
-  PARAMETROS_DEFAULT,
-  proyectarMeses,
-  calcularResumenLeasing,
   formatearMXN,
 } from './calcularLeasing';
 
@@ -141,18 +138,14 @@ describe('Simulador Fiscal: Arrendamiento Puro (Leasing) vs Crédito vs Contado'
     });
   });
 
-  describe('estimarRentaLeasingSugerida & Compatibilidad Legacy', () => {
+  describe('estimarRentaLeasingSugerida & formatearMXN', () => {
     it('estima una renta mensual financiera coherente', () => {
       const renta = estimarRentaLeasingSugerida(450_000, 36, 15, 14);
       expect(renta).toBeGreaterThan(11_000);
       expect(renta).toBeLessThan(16_000);
     });
 
-    it('mantiene operativas las funciones legacy para conectores StayPuft', () => {
-      const proyeccion = proyectarMeses(PARAMETROS_DEFAULT);
-      const resumen = calcularResumenLeasing(PARAMETROS_DEFAULT, proyeccion);
-      expect(proyeccion).toHaveLength(12);
-      expect(resumen.mrrFinal).toBeGreaterThan(0);
+    it('formatea moneda en pesos mexicanos', () => {
       expect(formatearMXN(175000)).toContain('175,000');
     });
   });

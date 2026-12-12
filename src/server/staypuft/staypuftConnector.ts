@@ -64,10 +64,10 @@ import {
 } from '../../tools/xml-validador/lib/validadorCFDI';
 import { calcularComisionClip } from '../../tools/spei/lib/clipClient';
 import {
-  PARAMETROS_DEFAULT as LEASING_DEFAULT,
-  calcularResumenLeasing,
-  proyectarMeses,
+  PARAMETROS_FISCAL_DEFAULT,
+  compararLeasingFiscal,
 } from '../../tools/leasing/lib/calcularLeasing';
+import type { ParametrosComparativaFiscal } from '../../tools/leasing/types';
 import { calcularDictamenCobranza } from '../../tools/auditor-cobranza/lib/calcularDictamen';
 import { ejecutarConciliacionAnexo24 } from '../../tools/anexo24/lib/motorConciliacion';
 import {
@@ -1083,22 +1083,31 @@ const TOOL_SPECS_MAP: Record<
     preview_supported: true,
     law_cited: [
       'LISR Art. 27 y Art. 28 Fracc. XIII (Deducción de rentas y arrendamiento de equipo)',
-      'NIF D-5 (Arrendamientos y proyección financiera de flujos recurrentes)',
+      'LISR Art. 34 y Art. 36 Fracc. II (Depreciación y topes de compra)',
+      'LIVA Art. 5 Fracc. I (Acreditamiento de IVA)',
     ],
     inputs: {
-      clientesIniciales: 'number',
-      clientesNuevosPorMes: 'number',
-      tasaChurnPorcentaje: 'number',
-      setupFee: 'number',
-      rentaMensual: 'number',
-      costoDirectoPorCliente: 'number',
+      tipoActivo: 'TipoActivoFiscal',
+      valorFacturaSinIva: 'number',
       plazoMeses: 'number',
+      engancheCreditoPorcentaje: 'number',
+      tasaInteresCreditoAnual: 'number',
+      comisionAperturaLeasingPorcentaje: 'number',
+      rentaMensualLeasingSinIva: 'number',
+      valorResidualPorcentaje: 'number',
+      opcionTerminal: 'OpcionTerminalCFF',
+      tasaIsrPorcentaje: 'number',
+      incluirPtu: 'boolean',
     },
     outputs: {
-      resumen: 'ResumenLeasing (mrrFinal, arrFinal, utilidadNetaAcumulada, ltvEstimado)',
-      mesesProyectados: 'number',
+      contado: 'DetalleMetodoAdquisicion',
+      credito: 'DetalleMetodoAdquisicion',
+      leasing: 'DetalleMetodoAdquisicion',
+      flujoAnual: 'FlujoAnualComparativo[]',
+      mejorOpcionCostoNeto: 'MetodoAdquisicionId',
+      dictamenPericial: 'string',
     },
-    sample_preview_payload: { ...LEASING_DEFAULT },
+    sample_preview_payload: { ...PARAMETROS_FISCAL_DEFAULT },
   },
   'caja-codi': {
     route: '/#caja-codi',
@@ -2197,27 +2206,105 @@ export async function executeToolPreview(
       }
 
       case 'leasing': {
+        const isDemo = rawPayload && Object.keys(rawPayload).length === 0;
+        if (isDemo) {
+          return {
+            ok: false,
+            statusCode: 400,
+            error:
+              "Campos requeridos faltantes para Leasing: 'tipoActivo', 'valorFacturaSinIva', 'plazoMeses', 'rentaMensualLeasingSinIva'. Use los nombres de campo correctos del catálogo.",
+          };
+        }
+
+        const camposPermitidos = new Set(Object.keys(PARAMETROS_FISCAL_DEFAULT));
+        const camposNoPermitidos = Object.keys(payload).filter((k) => !camposPermitidos.has(k));
+        const errores: string[] = [];
+        if (camposNoPermitidos.length > 0) {
+          errores.push(`Campos no permitidos para Leasing: ${camposNoPermitidos.join(', ')}.`);
+        }
+
+        const tiposActivoValidos = [
+          'auto_combustion',
+          'auto_hibrido',
+          'equipo_computo',
+          'maquinaria',
+        ];
+        if (payload.tipoActivo === undefined) {
+          errores.push(
+            "'tipoActivo' es requerido y debe ser uno de: auto_combustion, auto_hibrido, equipo_computo, maquinaria."
+          );
+        } else if (
+          typeof payload.tipoActivo !== 'string' ||
+          !tiposActivoValidos.includes(payload.tipoActivo)
+        ) {
+          errores.push(
+            "'tipoActivo' debe ser uno de: auto_combustion, auto_hibrido, equipo_computo, maquinaria."
+          );
+        }
+
+        const valorFactura = payload.valorFacturaSinIva;
+        if (valorFactura === undefined) {
+          errores.push("'valorFacturaSinIva' es requerido y debe ser un número mayor a 0.");
+        } else {
+          const n = Number(valorFactura);
+          if (!Number.isFinite(n) || n <= 0) {
+            errores.push("'valorFacturaSinIva' debe ser un número mayor a 0.");
+          }
+        }
+
+        const plazoMeses = payload.plazoMeses;
+        if (plazoMeses === undefined) {
+          errores.push("'plazoMeses' es requerido y debe estar entre 12 y 60.");
+        } else {
+          const n = Number(plazoMeses);
+          if (!Number.isFinite(n) || n < 12 || n > 60) {
+            errores.push("'plazoMeses' debe estar entre 12 y 60.");
+          }
+        }
+
+        const rentaMensual = payload.rentaMensualLeasingSinIva;
+        if (rentaMensual === undefined) {
+          errores.push(
+            "'rentaMensualLeasingSinIva' es requerido y debe ser un número mayor o igual a 0."
+          );
+        } else {
+          const n = Number(rentaMensual);
+          if (!Number.isFinite(n) || n < 0) {
+            errores.push("'rentaMensualLeasingSinIva' debe ser un número mayor o igual a 0.");
+          }
+        }
+
+        if (payload.opcionTerminal !== undefined) {
+          if (
+            typeof payload.opcionTerminal !== 'string' ||
+            !['compra_residual', 'renovacion', 'devolucion'].includes(payload.opcionTerminal)
+          ) {
+            errores.push(
+              "'opcionTerminal' debe ser uno de: compra_residual, renovacion, devolucion."
+            );
+          }
+        }
+
+        if (payload.incluirPtu !== undefined && typeof payload.incluirPtu !== 'boolean') {
+          errores.push("'incluirPtu' debe ser un booleano.");
+        }
+
+        if (errores.length > 0) {
+          return {
+            ok: false,
+            statusCode: 400,
+            error:
+              'Campos requeridos faltantes o inválidos para Leasing: ' +
+              errores.join(' ') +
+              '. Use los nombres de campo correctos del catálogo (tipoActivo, valorFacturaSinIva, plazoMeses, rentaMensualLeasingSinIva).',
+          };
+        }
+
         const params = {
-          clientesIniciales: Number(payload.clientesIniciales ?? LEASING_DEFAULT.clientesIniciales),
-          clientesNuevosPorMes: Number(
-            payload.clientesNuevosPorMes ?? LEASING_DEFAULT.clientesNuevosPorMes
-          ),
-          tasaChurnPorcentaje: Number(
-            payload.tasaChurnPorcentaje ?? LEASING_DEFAULT.tasaChurnPorcentaje
-          ),
-          setupFee: Number(payload.setupFee ?? LEASING_DEFAULT.setupFee),
-          rentaMensual: Number(payload.rentaMensual ?? LEASING_DEFAULT.rentaMensual),
-          costoDirectoPorCliente: Number(
-            payload.costoDirectoPorCliente ?? LEASING_DEFAULT.costoDirectoPorCliente
-          ),
-          plazoMeses: Number(payload.plazoMeses ?? LEASING_DEFAULT.plazoMeses),
-        };
-        const proyeccion = proyectarMeses(params);
-        const resumen = calcularResumenLeasing(params, proyeccion);
-        resultOutput = {
-          resumen,
-          mesesProyectados: proyeccion.length,
-        };
+          ...PARAMETROS_FISCAL_DEFAULT,
+          ...payload,
+        } as ParametrosComparativaFiscal;
+        resultOutput = compararLeasingFiscal(params);
         break;
       }
 

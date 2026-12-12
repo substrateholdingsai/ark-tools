@@ -732,7 +732,14 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
                     ? { xmlContent: XML_VALIDADOR_PREVIEW }
                     : tool.id === 'repse'
                       ? { proveedores: SEED_PROVEEDORES }
-                      : {};
+                      : tool.id === 'leasing'
+                        ? {
+                            tipoActivo: 'auto_combustion',
+                            valorFacturaSinIva: 450000,
+                            plazoMeses: 36,
+                            rentaMensualLeasingSinIva: 13600,
+                          }
+                        : {};
 
         const res = await worker.fetch(
           new Request(`https://ledger.arksystems.site/api/internal/tools/${tool.id}/preview`, {
