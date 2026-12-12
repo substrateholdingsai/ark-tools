@@ -123,7 +123,8 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   const [isLoadingExpedientes, setIsLoadingExpedientes] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const requestIdRef = useRef(0);
+  const listRequestRef = useRef(0);
+  const mutationEpochRef = useRef(0);
   const activeClientRef = useRef<ClientRecord | null>(null);
   activeClientRef.current = activeClient;
 
@@ -204,62 +205,69 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Cargar lista de clientes desde la API.
   const refreshClients = useCallback(async () => {
     if (!auth?.isLoaded || !auth.isSignedIn || !authTenantId) return;
-    const reqId = ++requestIdRef.current;
+    const reqId = ++listRequestRef.current;
+    const startedMutationEpoch = mutationEpochRef.current;
     setIsLoadingClients(true);
     setError(null);
     try {
       const list = await apiClient.clients.list({ tenant_id: tenantId });
-      if (reqId !== requestIdRef.current) return;
+      if (reqId !== listRequestRef.current) return;
 
-      setClients((prev) => {
-        const demoClients = prev.filter(
-          (c) =>
-            c.metadata?.is_demo ||
-            c.id === DEMO_CLIENT_EMPRESA_ID ||
-            c.id === DEMO_CLIENT_TRABAJADOR_ID
-        );
-        return [...demoClients, ...list.filter((c) => !demoClients.some((d) => d.id === c.id))];
-      });
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(`${STORAGE_CLIENTS_CACHE}_${tenantId}`, JSON.stringify(list));
-      }
-
-      setActiveClientState((prev) => {
-        if (!prev) return prev;
-        if (
-          prev.metadata?.is_demo ||
-          prev.id === DEMO_CLIENT_EMPRESA_ID ||
-          prev.id === DEMO_CLIENT_TRABAJADOR_ID
-        ) {
-          return prev;
+      // Si hubo mutaciones mientras esta lista estaba en vuelo, descartar la lista:
+      // no tocar clients ni activeClient. La carga se apaga igual si es la ultima lista.
+      if (mutationEpochRef.current !== startedMutationEpoch) {
+        // descartar
+      } else {
+        setClients((prev) => {
+          const demoClients = prev.filter(
+            (c) =>
+              c.metadata?.is_demo ||
+              c.id === DEMO_CLIENT_EMPRESA_ID ||
+              c.id === DEMO_CLIENT_TRABAJADOR_ID
+          );
+          return [...demoClients, ...list.filter((c) => !demoClients.some((d) => d.id === c.id))];
+        });
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem(`${STORAGE_CLIENTS_CACHE}_${tenantId}`, JSON.stringify(list));
         }
-        const found = list.find((c) => c.id === prev.id);
-        const activeKey = `${STORAGE_ACTIVE_CLIENT}_${tenantId}`;
-        if (found) {
+
+        setActiveClientState((prev) => {
+          if (!prev) return prev;
           if (
-            found.id === prev.id &&
-            found.updated_at === prev.updated_at &&
-            JSON.stringify(found.metadata ?? null) === JSON.stringify(prev.metadata ?? null)
+            prev.metadata?.is_demo ||
+            prev.id === DEMO_CLIENT_EMPRESA_ID ||
+            prev.id === DEMO_CLIENT_TRABAJADOR_ID
           ) {
             return prev;
           }
-          if (typeof window !== 'undefined') {
-            window.localStorage.setItem(activeKey, JSON.stringify(found));
+          const found = list.find((c) => c.id === prev.id);
+          const activeKey = `${STORAGE_ACTIVE_CLIENT}_${tenantId}`;
+          if (found) {
+            if (
+              found.id === prev.id &&
+              found.updated_at === prev.updated_at &&
+              JSON.stringify(found.metadata ?? null) === JSON.stringify(prev.metadata ?? null)
+            ) {
+              return prev;
+            }
+            if (typeof window !== 'undefined') {
+              window.localStorage.setItem(activeKey, JSON.stringify(found));
+            }
+            return found;
           }
-          return found;
-        }
-        if (typeof window !== 'undefined') {
-          window.localStorage.removeItem(activeKey);
-        }
-        return null;
-      });
+          if (typeof window !== 'undefined') {
+            window.localStorage.removeItem(activeKey);
+          }
+          return null;
+        });
+      }
     } catch (err) {
-      if (reqId !== requestIdRef.current) return;
+      if (reqId !== listRequestRef.current) return;
       console.error('[ExpedienteContext] No se pudieron actualizar los clientes.', err);
       handleAuthorizationError(err);
       setError(err instanceof Error ? err.message : 'No se pudieron actualizar los clientes.');
     } finally {
-      if (reqId === requestIdRef.current) {
+      if (reqId === listRequestRef.current) {
         setIsLoadingClients(false);
       }
     }
@@ -311,7 +319,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Crear cliente
   const createClient = useCallback(
     async (input: CreateClientInput): Promise<ClientRecord> => {
-      requestIdRef.current += 1;
+      mutationEpochRef.current += 1;
       setError(null);
       try {
         const newClient = await apiClient.clients.create({
@@ -334,7 +342,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Actualizar cliente
   const updateClient = useCallback(
     async (id: string, updates: Partial<ClientRecord>): Promise<ClientRecord> => {
-      requestIdRef.current += 1;
+      mutationEpochRef.current += 1;
       setError(null);
       try {
         const updated = await apiClient.clients.update(id, { ...updates, tenant_id: tenantId });
@@ -356,7 +364,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Eliminar cliente
   const deleteClient = useCallback(
     async (id: string): Promise<void> => {
-      requestIdRef.current += 1;
+      mutationEpochRef.current += 1;
       setError(null);
       try {
         await apiClient.clients.delete(id, tenantId);

@@ -217,6 +217,8 @@ describe('ExpedienteContext race', () => {
     resolveFirst();
     await new Promise((r) => setTimeout(r, 200));
     expect(screen.getByText('active:B')).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 500));
+    expect(screen.getByText('loading:false')).toBeTruthy();
     unmount();
     vi.unstubAllGlobals();
   });

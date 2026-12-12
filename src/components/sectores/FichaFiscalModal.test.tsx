@@ -96,6 +96,15 @@ describe('FichaFiscalModal', () => {
     expect(onClose).toHaveBeenCalled();
     expect(updateClient).not.toHaveBeenCalled();
   });
+  it('Cancelar cierra sin guardar', () => {
+    const client = { id: 'c1', metadata: { sector: 'medicina' } };
+    const onClose = vi.fn();
+    render(<FichaFiscalModal client={client as any} onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText('R\u00e9gimen'), { target: { value: 'pf_resico' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(onClose).toHaveBeenCalled();
+    expect(updateClient).not.toHaveBeenCalled();
+  });
 
   it('fecha local en huso Mexico', async () => {
     const prevTz = process.env.TZ;
