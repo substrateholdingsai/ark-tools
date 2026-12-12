@@ -234,7 +234,10 @@ export function FichaFiscalModal({ client, onClose }: Props) {
             </p>
           )}
 
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" type="button" onClick={onClose}>
+              Cancelar
+            </Button>
             <Button variant="primary" type="submit">
               Guardar
             </Button>
