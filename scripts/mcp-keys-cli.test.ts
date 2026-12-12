@@ -345,6 +345,16 @@ describe('validaciones', () => {
       expect(() => validateScopes(['calc_invalido'])).toThrow();
       expect(() => validateScopes(['calc_isn', 'scope_falso'])).toThrow();
     });
+
+    it('acepta los 3 scopes nuevos de D3 (calc_comision_clip, consultar_guia_sat_imss, consultar_mapa_activos_virtuales)', () => {
+      expect(() =>
+        validateScopes([
+          'calc_comision_clip',
+          'consultar_guia_sat_imss',
+          'consultar_mapa_activos_virtuales',
+        ])
+      ).not.toThrow();
+    });
   });
 
   describe('validateEnvironment', () => {

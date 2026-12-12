@@ -147,6 +147,9 @@ export const MCP_TOOL_SCOPES: readonly string[] = [
   'calc_retencion_clinicas',
   'get_fiscal_values',
   'validar_cfdi',
+  'calc_comision_clip',
+  'consultar_guia_sat_imss',
+  'consultar_mapa_activos_virtuales',
 ] as const;
 
 export const MCP_TOOL_SCOPE_SET = new Set<string>(MCP_TOOL_SCOPES);

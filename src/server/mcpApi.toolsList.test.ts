@@ -36,9 +36,9 @@ describe('MCP tools/list', () => {
     }
   });
 
-  it('tools/list returns exactly the ten first-release tools', async () => {
+  it('tools/list returns exactly the thirteen first-release tools', async () => {
     const tools = await listTools();
-    expect(tools).toHaveLength(10);
+    expect(tools).toHaveLength(13);
     expect(tools.map((t) => t.name)).toEqual(MCP_FIRST_RELEASE_TOOLS.map((t) => t.name));
     const expected = new Set([
       'calc_isn',
@@ -51,6 +51,9 @@ describe('MCP tools/list', () => {
       'calc_retencion_clinicas',
       'get_fiscal_values',
       'validar_cfdi',
+      'calc_comision_clip',
+      'consultar_guia_sat_imss',
+      'consultar_mapa_activos_virtuales',
     ]);
     expect(new Set(tools.map((t) => t.name))).toEqual(expected);
   });

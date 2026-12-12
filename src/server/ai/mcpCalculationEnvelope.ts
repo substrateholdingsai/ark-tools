@@ -1,4 +1,6 @@
 import { CATALOGO_2026, TABLA_INPC, TASA_IVA_GENERAL } from '../../data/valores-vigentes/catalogo';
+import { NOTAS_PLAZOS } from '../../data/actos';
+import { AVISO_LEGAL_AV, FUENTES_AV } from '../../data/conductas';
 import type { ValorFiscal } from '../../data/valores-vigentes/tipos';
 import { ESTADOS } from '../../tools/isn/data/estados';
 import type { ResultadoISN } from '../../tools/isn/types';
@@ -10,6 +12,8 @@ import type { ResultadoResico } from '../../tools/resico/types';
 import type { ResultadoRecargos } from '../../tools/recargos/types';
 import type { ResultadoModalidad40 } from '../../tools/modalidad40/types';
 import type { RetencionClinicasResultado } from '../../tools/retencion-clinicas/types';
+import type { ComisionClip } from '../../tools/spei/types';
+import { TASA_BASE_CLIP_PCT, SOBRETASAS_MSI } from '../../tools/spei/lib/clipClient';
 import { RECARGOS_YUCATAN_2026 } from '../../tools/recargos/data/constantes';
 import {
   TASA_IMPUESTO_EJERCICIO_PROFESIONAL_PCT,
@@ -618,5 +622,148 @@ export function getFiscalValuesEnvelope(
     })),
     legalBasis,
     catalogVersions: [CATALOG_VERSION_ENTRY, ...CATALOGO_2026.map(fiscalValueVersion)],
+  });
+}
+
+export function wrapCalcComisionClip(
+  inputs: Record<string, unknown>,
+  result: ComisionClip
+): McpCalculationEnvelope<ComisionClip> {
+  return createEnvelope({
+    tool: 'calc_comision_clip',
+    inputs,
+    details: result,
+    total: result.netoRecibido,
+    breakdown: [
+      { label: 'Monto cobrado', amount: result.montoCobrado },
+      { label: 'Comisión total', amount: -result.comisionTotal },
+      { label: 'Neto recibido', amount: result.netoRecibido },
+    ],
+    legalBasis: [
+      {
+        ordenamiento: 'Ley del Impuesto al Valor Agregado',
+        articulo: 'Artículo 1 (tasa 16%)',
+        vigencia: 'Vigente 2026',
+      },
+    ],
+    catalogVersions: [
+      CATALOG_VERSION_ENTRY,
+      customVersion('TASA_IVA_GENERAL', TASA_IVA_GENERAL, 'src/data/valores-vigentes/catalogo.ts'),
+      customVersion(
+        'TASA_BASE_CLIP_PCT',
+        TASA_BASE_CLIP_PCT,
+        'Tarifa comercial pública de Clip Checkout; src/tools/spei/lib/clipClient.ts'
+      ),
+      customVersion(
+        'SOBRETASAS_MSI',
+        SOBRETASAS_MSI,
+        'Tarifas comerciales públicas de Clip Checkout por meses sin intereses; src/tools/spei/lib/clipClient.ts'
+      ),
+    ],
+    warnings: [
+      'Tarifa comercial de Clip tomada del código de Ledger; confirma la tarifa vigente en tu contrato con Clip.',
+      'No se generó ninguna liga de pago ni se contactó a Clip.',
+    ],
+  });
+}
+
+export function wrapConsultaGuiaSatImss(
+  inputs: Record<string, unknown>,
+  result: { pasos: unknown[]; actos: unknown[]; plazos: unknown[]; notas: string[] }
+): McpCalculationEnvelope<{
+  pasos: unknown[];
+  actos: unknown[];
+  plazos: unknown[];
+  notas: string[];
+}> {
+  const fundamentos = new Set<string>();
+  for (const paso of result.pasos) fundamentos.add((paso as { fundamento: string }).fundamento);
+  for (const acto of result.actos) fundamentos.add((acto as { fundamento: string }).fundamento);
+  for (const plazo of result.plazos) fundamentos.add((plazo as { fundamento: string }).fundamento);
+
+  const legalBasis = Array.from(fundamentos).map((articulo) => ({
+    ordenamiento: 'Fundamento citado en la Guía SAT/IMSS de Ledger',
+    articulo,
+    vigencia: 'Sin vigencia registrada en el catálogo',
+  }));
+
+  const notasRelevantes = NOTAS_PLAZOS.filter(
+    (nota) => nota.includes('Buzón Tributario') || nota.includes('días hábiles')
+  );
+
+  return createEnvelope({
+    tool: 'consultar_guia_sat_imss',
+    inputs,
+    details: result,
+    total: result.pasos.length + result.actos.length + result.plazos.length,
+    breakdown: [
+      { label: 'Pasos', amount: result.pasos.length },
+      { label: 'Actos', amount: result.actos.length },
+      { label: 'Plazos', amount: result.plazos.length },
+    ],
+    legalBasis,
+    catalogVersions: [CATALOG_VERSION_ENTRY],
+    warnings: [
+      'Plazos de referencia del catálogo; el plazo que corre es el que indica el acto notificado.',
+      ...notasRelevantes,
+    ],
+  });
+}
+
+export function wrapConsultaMapaActivos(
+  inputs: Record<string, unknown>,
+  result: Record<string, unknown>
+): McpCalculationEnvelope<Record<string, unknown>> {
+  const secciones: Array<{ label: string; key: string }> = [
+    { label: 'Conductas', key: 'conductas' },
+    { label: 'Autoridades', key: 'autoridades' },
+    { label: 'Hitos', key: 'hitos' },
+    { label: 'Umbrales', key: 'umbrales' },
+    { label: 'Frontera', key: 'frontera' },
+  ];
+
+  const presentes = secciones.filter((s) => Array.isArray(result[s.key]));
+  const total = presentes.reduce((sum, s) => sum + (result[s.key] as unknown[]).length, 0);
+
+  const conductas = Array.isArray(result.conductas) ? (result.conductas as unknown[]) : [];
+  const pares = new Set<string>();
+  for (const c of conductas) {
+    const item = c as { marcoLegal: string; articulo: string };
+    pares.add(`${item.marcoLegal}|||${item.articulo}`);
+  }
+
+  let legalBasis: { ordenamiento: string; articulo: string; vigencia: string }[];
+  if (pares.size > 0) {
+    legalBasis = Array.from(pares).map((clave) => {
+      const [marcoLegal, articulo] = clave.split('|||') as [string, string];
+      return {
+        ordenamiento: marcoLegal,
+        articulo,
+        vigencia: 'Sin vigencia registrada en el catálogo',
+      };
+    });
+  } else {
+    legalBasis = FUENTES_AV.map((fuente) => ({
+      ordenamiento: fuente,
+      articulo: 'Fuente general del mapa',
+      vigencia: 'Sin vigencia registrada en el catálogo',
+    }));
+  }
+
+  return createEnvelope({
+    tool: 'consultar_mapa_activos_virtuales',
+    inputs,
+    details: result,
+    total,
+    breakdown: presentes.map((s) => ({
+      label: s.label,
+      amount: (result[s.key] as unknown[]).length,
+    })),
+    legalBasis,
+    catalogVersions: [CATALOG_VERSION_ENTRY],
+    warnings: [
+      AVISO_LEGAL_AV,
+      'Umbrales expresados en UMA; Ledger no los convierte a MXN en esta herramienta.',
+    ],
   });
 }
