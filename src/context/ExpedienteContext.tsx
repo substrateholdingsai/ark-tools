@@ -16,6 +16,7 @@ import React, {
   useLayoutEffect,
   useCallback,
   useMemo,
+  useRef,
 } from 'react';
 import AuthContext from './AuthContext';
 import {
@@ -114,12 +115,17 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   const tenantId = authTenantId || 'default-tenant';
 
   const [activeClient, setActiveClientState] = useState<ClientRecord | null>(null);
+  const activeClientId = activeClient?.id;
   const [clients, setClients] = useState<ClientRecord[]>([]);
   const [expedientes, setExpedientes] = useState<ExpedienteRecord[]>([]);
 
   const [isLoadingClients, setIsLoadingClients] = useState(false);
   const [isLoadingExpedientes, setIsLoadingExpedientes] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const requestIdRef = useRef(0);
+  const activeClientRef = useRef<ClientRecord | null>(null);
+  activeClientRef.current = activeClient;
 
   useLayoutEffect(() => {
     if (!auth?.isLoaded) return;
@@ -198,10 +204,13 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Cargar lista de clientes desde la API.
   const refreshClients = useCallback(async () => {
     if (!auth?.isLoaded || !auth.isSignedIn || !authTenantId) return;
+    const reqId = ++requestIdRef.current;
     setIsLoadingClients(true);
     setError(null);
     try {
       const list = await apiClient.clients.list({ tenant_id: tenantId });
+      if (reqId !== requestIdRef.current) return;
+
       setClients((prev) => {
         const demoClients = prev.filter(
           (c) =>
@@ -215,40 +224,46 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
         window.localStorage.setItem(`${STORAGE_CLIENTS_CACHE}_${tenantId}`, JSON.stringify(list));
       }
 
-      // Si el cliente activo es demo, conservarlo; si es de API y ya no existe, limpiarlo
-      if (
-        activeClient &&
-        !activeClient.metadata?.is_demo &&
-        activeClient.id !== DEMO_CLIENT_EMPRESA_ID &&
-        activeClient.id !== DEMO_CLIENT_TRABAJADOR_ID
-      ) {
-        const found = list.find((c) => c.id === activeClient.id);
-        if (found) {
-          setActiveClientState(found);
-          window.localStorage.setItem(
-            `${STORAGE_ACTIVE_CLIENT}_${tenantId}`,
-            JSON.stringify(found)
-          );
-        } else {
-          setActiveClient(null);
+      setActiveClientState((prev) => {
+        if (!prev) return prev;
+        if (
+          prev.metadata?.is_demo ||
+          prev.id === DEMO_CLIENT_EMPRESA_ID ||
+          prev.id === DEMO_CLIENT_TRABAJADOR_ID
+        ) {
+          return prev;
         }
-      }
+        const found = list.find((c) => c.id === prev.id);
+        const activeKey = `${STORAGE_ACTIVE_CLIENT}_${tenantId}`;
+        if (found) {
+          if (
+            found.id === prev.id &&
+            found.updated_at === prev.updated_at &&
+            JSON.stringify(found.metadata ?? null) === JSON.stringify(prev.metadata ?? null)
+          ) {
+            return prev;
+          }
+          if (typeof window !== 'undefined') {
+            window.localStorage.setItem(activeKey, JSON.stringify(found));
+          }
+          return found;
+        }
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem(activeKey);
+        }
+        return null;
+      });
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       console.error('[ExpedienteContext] No se pudieron actualizar los clientes.', err);
       handleAuthorizationError(err);
       setError(err instanceof Error ? err.message : 'No se pudieron actualizar los clientes.');
     } finally {
-      setIsLoadingClients(false);
+      if (reqId === requestIdRef.current) {
+        setIsLoadingClients(false);
+      }
     }
-  }, [
-    auth?.isLoaded,
-    auth?.isSignedIn,
-    authTenantId,
-    tenantId,
-    activeClient,
-    setActiveClient,
-    handleAuthorizationError,
-  ]);
+  }, [auth?.isLoaded, auth?.isSignedIn, authTenantId, tenantId, handleAuthorizationError]);
 
   // Cargar expedientes del cliente activo (o los últimos del tenant)
   const refreshExpedientes = useCallback(async () => {
@@ -258,13 +273,13 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
     try {
       const list = await apiClient.expedientes.list({
         tenant_id: tenantId,
-        client_id: activeClient?.id,
+        client_id: activeClientId,
         limit: 100,
       });
       setExpedientes(list);
       if (typeof window !== 'undefined') {
-        const cacheKey = activeClient
-          ? `${STORAGE_EXPEDIENTES_CACHE}_${tenantId}_${activeClient.id}`
+        const cacheKey = activeClientId
+          ? `${STORAGE_EXPEDIENTES_CACHE}_${tenantId}_${activeClientId}`
           : `${STORAGE_EXPEDIENTES_CACHE}_${tenantId}`;
         window.localStorage.setItem(cacheKey, JSON.stringify(list));
       }
@@ -280,7 +295,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
     auth?.isSignedIn,
     authTenantId,
     tenantId,
-    activeClient,
+    activeClientId,
     handleAuthorizationError,
   ]);
 
@@ -296,6 +311,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Crear cliente
   const createClient = useCallback(
     async (input: CreateClientInput): Promise<ClientRecord> => {
+      requestIdRef.current += 1;
       setError(null);
       try {
         const newClient = await apiClient.clients.create({
@@ -318,6 +334,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Actualizar cliente
   const updateClient = useCallback(
     async (id: string, updates: Partial<ClientRecord>): Promise<ClientRecord> => {
+      requestIdRef.current += 1;
       setError(null);
       try {
         const updated = await apiClient.clients.update(id, { ...updates, tenant_id: tenantId });
@@ -339,6 +356,7 @@ export function ExpedienteProvider({ children }: { children: React.ReactNode }) 
   // Eliminar cliente
   const deleteClient = useCallback(
     async (id: string): Promise<void> => {
+      requestIdRef.current += 1;
       setError(null);
       try {
         await apiClient.clients.delete(id, tenantId);
