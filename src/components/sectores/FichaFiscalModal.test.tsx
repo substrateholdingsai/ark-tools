@@ -96,4 +96,29 @@ describe('FichaFiscalModal', () => {
     expect(onClose).toHaveBeenCalled();
     expect(updateClient).not.toHaveBeenCalled();
   });
+
+  it('fecha local en huso Mexico', async () => {
+    const prevTz = process.env.TZ;
+    process.env.TZ = 'America/Mexico_City';
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-12T05:30:00Z'));
+    const client = { id: 'c1', metadata: { sector: 'medicina' } };
+    const onClose = vi.fn();
+    render(<FichaFiscalModal client={client as any} onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText('R\u00e9gimen'), { target: { value: 'pf_resico' } });
+    fireEvent.change(screen.getByLabelText('Forma de facturaci\u00f3n'), {
+      target: { value: 'persona_fisica' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await vi.waitFor(() => expect(updateClient).toHaveBeenCalled());
+    expect(updateClient).toHaveBeenCalledWith(
+      'c1',
+      expect.objectContaining({
+        metadata: expect.objectContaining({
+          fichaFiscal: expect.objectContaining({ actualizada: '2026-12-11' }),
+        }),
+      })
+    );
+    process.env.TZ = prevTz;
+  });
 });
