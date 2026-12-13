@@ -109,6 +109,7 @@ describe('validar_cfdi UUID previo (v2)', () => {
     const { db } = d1ConMigracion();
     const env = { DB: db } as any;
     const r1 = await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, FECHA);
+    expect(r1.success).toBe(true);
     const r2 = await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, FECHA);
     expect(r2.success).toBe(true);
     if (!r2.success) return;
@@ -217,7 +218,10 @@ describe('validar_cfdi UUID previo (v2)', () => {
     const { db } = d1ConMigracion();
     const env = { DB: db } as any;
     const r1 = await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, FECHA);
-    const prevId = (r1.data.registro as any).id;
+    if (!r1.success) throw new Error('la primera revisión debía salir bien');
+    const prevId = (r1.data.registro as { id: string | null }).id;
+    expect(typeof prevId).toBe('string');
+    expect(prevId).toBeTruthy();
     const r2 = await ejecutarValidarCfdi(env, { xml: XML_VALIDO }, CTX, FECHA);
     expect(r2.success).toBe(true);
     if (!r2.success) return;
