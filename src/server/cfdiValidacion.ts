@@ -25,7 +25,7 @@ export const VALIDAR_CFDI_TOOL_NAME = 'validar_cfdi';
  * Versión del motor que queda en cada registro. Súbela cuando cambien las
  * reglas de `validadorCFDI.ts`, para saber con qué reglas se revisó cada factura.
  */
-export const MOTOR_VALIDADOR_CFDI_VERSION = 'xml-validador/1.0.0';
+export const MOTOR_VALIDADOR_CFDI_VERSION = 'xml-validador/1.1.0';
 
 /** Tope del texto XML aceptado (caracteres). Un CFDI típico pesa < 100 KB. */
 export const MAX_XML_CFDI_LENGTH = 2_000_000;
@@ -36,6 +36,8 @@ export const LIMITES_VALIDAR_CFDI = [
   'No verifica el sello digital ni el certificado del emisor o del SAT.',
   'No es una validación del SAT ni un dictamen; la decisión final corresponde al contador.',
   'Solo XML (CFDI 4.0 y 3.3); un PDF no es la factura.',
+  'No cruza el RFC del emisor con la lista 69-B del SAT.',
+  'El aviso de UUID repetido solo compara contra las revisiones guardadas de tu despacho en el último año; no consulta al SAT.',
 ] as const;
 
 export const AVISO_REGISTRO_CFDI =
@@ -44,7 +46,7 @@ export const AVISO_REGISTRO_CFDI =
 export const VALIDAR_CFDI_TOOL: AiToolFunction = {
   name: VALIDAR_CFDI_TOOL_NAME,
   description:
-    'Revisa el XML de una factura CFDI 4.0 o 3.3: estructura, timbre fiscal (UUID), RFC, régimen, código postal, uso de CFDI, método y forma de pago, cuadratura de subtotal, impuestos y total, y moneda. Úsalo cuando el contador adjunte el XML de una factura y pida revisarla o validarla: pasa el contenido completo del archivo XML, sin modificarlo, en el campo xml. No lo uses con un PDF ni con un resumen de la factura. No consulta al SAT (no sabe si está vigente o cancelada) ni verifica el sello digital. Cada llamada deja un registro de trazabilidad con la huella SHA-256 del XML, el UUID, los RFC enmascarados, el total y el resultado; el XML y los nombres no se guardan. El resultado es una revisión de formato y consistencia, NO es una validación del SAT ni un dictamen; la decisión final corresponde al profesional.',
+    'Revisa el XML de una factura CFDI 4.0 o 3.3: estructura, timbre fiscal (UUID), RFC, régimen, código postal, uso de CFDI, método y forma de pago, cuadratura de subtotal, impuestos y total, y moneda. También advierte pagos en efectivo mayores a $2,000 e IVA no trasladado por separado, y avisa si el UUID ya se revisó antes en el despacho. Úsalo cuando el contador adjunte el XML de una factura y pida revisarla o validarla: pasa el contenido completo del archivo XML, sin modificarlo, en el campo xml. No lo uses con un PDF ni con un resumen de la factura. No consulta al SAT (no sabe si está vigente o cancelada) ni verifica el sello digital. Cada llamada deja un registro de trazabilidad con la huella SHA-256 del XML, el UUID, los RFC enmascarados, el total y el resultado; el XML y los nombres no se guardan. El resultado es una revisión de formato y consistencia, NO es una validación del SAT ni un dictamen; la decisión final corresponde al profesional.',
   parameters: {
     type: 'object',
     properties: {
@@ -149,6 +151,51 @@ async function guardarRegistro(
   }
 }
 
+export async function consultarUuidPrevio(
+  env: Env,
+  tenantId: string,
+  uuid: string,
+  xmlSha256: string
+): Promise<{
+  consultado: boolean;
+  motivo?: string;
+  revisionesPrevias?: number;
+  mismoXml?: number;
+  xmlDistinto?: number;
+  primeraRevision?: string | null;
+}> {
+  if (!UUID_REGEX.test(uuid)) {
+    return { consultado: false, motivo: 'sin UUID válido' };
+  }
+  const db = getD1(env);
+  if (!db) {
+    return { consultado: false, motivo: 'sin base de datos' };
+  }
+  const uuidUpper = uuid.toUpperCase();
+  try {
+    const row = (await db
+      .prepare(
+        'SELECT COUNT(*) AS n, SUM(CASE WHEN xml_sha256 = ? THEN 1 ELSE 0 END) AS mismo, MIN(created_at) AS primera FROM cfdi_validaciones WHERE tenant_id = ? AND cfdi_uuid = ?'
+      )
+      .bind(xmlSha256, tenantId, uuidUpper)
+      .first()) as { n: number; mismo: number | null; primera: string | null } | null;
+    const n = Number(row?.n ?? 0);
+    const mismo = Number(row?.mismo ?? 0);
+    const primera = row?.primera ?? null;
+    return {
+      consultado: true,
+      revisionesPrevias: n,
+      mismoXml: mismo,
+      xmlDistinto: n - mismo,
+      primeraRevision: primera,
+    };
+  } catch {
+    // eslint-disable-next-line no-console
+    console.error('[validar_cfdi] no se pudo consultar UUID previo');
+    return { consultado: false, motivo: 'error de consulta' };
+  }
+}
+
 export async function ejecutarValidarCfdi(
   env: Env,
   args: Record<string, unknown>,
@@ -167,7 +214,23 @@ export async function ejecutarValidarCfdi(
 
   const huella = await sha256Hex(xml);
   const dictamen = validarCFDI(xml, 'factura.xml');
+  const uuidPrevio = await consultarUuidPrevio(env, ctx.tenantId, dictamen.uuid, huella.hex);
   const registro = await guardarRegistro(env, ctx, huella, dictamen, ahora);
+
+  const avisos: string[] = [];
+  if (uuidPrevio.consultado) {
+    const distinto = uuidPrevio.xmlDistinto ?? 0;
+    const mismo = uuidPrevio.mismoXml ?? 0;
+    if (distinto > 0) {
+      avisos.push(
+        `Este UUID ya se revisó en tu despacho con un XML distinto (${distinto} vez${distinto === 1 ? '' : 'es'}, primera: ${uuidPrevio.primeraRevision}). Puede ser una factura alterada o un XML distinto con UUID repetido: compáralo contra el XML descargado del SAT.`
+      );
+    } else if (mismo > 0) {
+      avisos.push(
+        `Este UUID ya se revisó en tu despacho con el mismo XML (${mismo} vez${mismo === 1 ? '' : 'es'}, primera: ${uuidPrevio.primeraRevision}). Puede ser una factura que ya se registró.`
+      );
+    }
+  }
 
   return {
     success: true,
@@ -191,6 +254,8 @@ export async function ejecutarValidarCfdi(
         moneda: dictamen.moneda,
       },
       reglas: dictamen.reglas,
+      uuidPrevio,
+      avisos,
       huella: { algoritmo: 'SHA-256', xmlSha256: huella.hex, bytes: huella.bytes },
       registro: {
         guardado: registro.guardado,
