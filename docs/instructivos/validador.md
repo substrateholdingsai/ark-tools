@@ -2,7 +2,7 @@
 
 ## ¿Qué es?
 
-Revisión interna de XML bien formado para CFDI 3.3/4.0. El motor ejecuta 15 códigos de regla en cinco categorías: estructura, vigencia, timbre, fiscal y aritmética. Revisa formato del RFC, presencia de UUID/sellos/certificado, algunos campos fiscales, PUE/PPD, moneda y consistencia aritmética.
+Revisión interna de XML bien formado para CFDI 3.3/4.0. El motor ejecuta 17 códigos de regla en cinco categorías: estructura, vigencia, timbre, fiscal y aritmética. Revisa formato del RFC, presencia de UUID/sellos/certificado, algunos campos fiscales, PUE/PPD, moneda y consistencia aritmética. Reglas fiscales adicionales: NOBANC-01 (pago en efectivo mayor a $2,000.00; fundamento: Art. 27 fr. III LISR y Art. 147 fr. IV LISR; Art. 5 fr. I LIVA) e IVA-01 (IVA no trasladado por separado; fundamento: Art. 5 fr. II LIVA y Art. 32 fr. III LIVA).
 
 No consulta listas del SAT, no valida el XSD oficial, no verifica firmas criptográficas y no garantiza deducibilidad. Los RFC se revisan por formato; sellos y certificado, solo por presencia.
 
