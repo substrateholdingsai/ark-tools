@@ -20,6 +20,7 @@ interface DocumentoXML {
   tags: Map<string, Record<string, string>>;
   impuestosGlobales: Record<string, string> | null;
   traslados: Array<Record<string, string>>;
+  pagos: Array<Record<string, string>>;
 }
 
 function obtenerNombreLocal(nombre: string): string {
@@ -32,6 +33,7 @@ function parsearDocumentoXML(xml: string): DocumentoXML {
     tags: new Map(),
     impuestosGlobales: null,
     traslados: [],
+    pagos: [],
   };
   const pilaTags: string[] = [];
   const parser = new SaxesParser({ xmlns: false });
@@ -67,6 +69,7 @@ function parsearDocumentoXML(xml: string): DocumentoXML {
         documento.impuestosGlobales = atributos;
       }
       if (nombre === 'traslado') documento.traslados.push(atributos);
+      if (nombre === 'pago' && documento.raiz === 'comprobante') documento.pagos.push(atributos);
     }
 
     pilaTags.push(nombre);
@@ -467,6 +470,72 @@ export function validarCFDI(xmlText: string, fileName: string = 'factura.xml'): 
       descripcion: `Método: ${metodoPago || 'N/A'}, Forma de Pago: ${formaPago || 'N/A'}`,
       severidad: 'exito',
     });
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 5b. PAGO EN EFECTIVO MAYOR A $2,000.00 (NOBANC-01)
+  // ─────────────────────────────────────────────────────────────
+  const UMBRAL_PAGO_NO_BANCARIZADO_MXN = 2000; // Art. 27 fr. III LISR
+  const FORMAS_PAGO_EFECTIVO = ['01']; // Solo 01 Efectivo. Otras claves de c_FormaPago dudosas quedan para revisión de Karla (ver orden v100).
+  const FUNDAMENTO_NOBANC =
+    'Art. 27 fr. III LISR (personas morales) y Art. 147 fr. IV LISR (personas físicas): pagos mayores a $2,000.00 por transferencia, cheque nominativo, tarjeta de crédito, débito o de servicios, o monedero electrónico autorizado por el SAT. Art. 5 fr. I LIVA: el IVA solo es acreditable si la erogación es deducible para ISR.';
+
+  if (tipoComprobante === 'I' && metodoPago === 'PUE' && FORMAS_PAGO_EFECTIVO.includes(formaPago)) {
+    let montoMxn: number | null = null;
+    if (moneda === 'MXN') {
+      montoMxn = total;
+    } else if (tipoCambio !== 1 && Number.isFinite(tipoCambio)) {
+      montoMxn = total * tipoCambio;
+    }
+    if (montoMxn !== null && montoMxn > UMBRAL_PAGO_NO_BANCARIZADO_MXN) {
+      reglas.push({
+        codigo: 'NOBANC-01',
+        categoria: 'fiscal',
+        titulo: 'Pago en efectivo mayor a $2,000.00',
+        descripcion: `La forma de pago es 01 (Efectivo) por $${montoMxn.toFixed(2)} MXN${moneda !== 'MXN' ? ` (tipo de cambio ${tipoCambio.toFixed(2)})` : ''}. Para quien recibe la factura, un pago mayor a $2,000.00 en efectivo no es deducible para ISR y su IVA no es acreditable, salvo la excepción para zonas sin servicios financieros, que esta revisión no evalúa. No cambia la validez del CFDI.`,
+        severidad: 'advertencia',
+        fundamentoLegal: FUNDAMENTO_NOBANC,
+      });
+    }
+  }
+
+  if (tipoComprobante === 'P') {
+    let cuenta = 0;
+    let suma = 0;
+    for (const pago of documento.pagos) {
+      const forma = (pago['formadepagop'] || '').trim();
+      if (!FORMAS_PAGO_EFECTIVO.includes(forma)) continue;
+      const monto = parseFloat(pago['monto'] || '0') || 0;
+      const monedaP = (pago['monedap'] || 'MXN').toUpperCase();
+      let tc = 1;
+      const tcAttr = pago['tipocambiop'];
+      if (tcAttr !== undefined && tcAttr !== '' && tcAttr !== null) {
+        const parsed = parseFloat(tcAttr);
+        if (Number.isFinite(parsed)) tc = parsed;
+      }
+      let montoMxn = monto;
+      if (monedaP !== 'MXN') {
+        if (tc !== 1 && Number.isFinite(tc)) {
+          montoMxn = monto * tc;
+        } else {
+          continue; // sin tipo de cambio válido, no cuenta
+        }
+      }
+      if (montoMxn > UMBRAL_PAGO_NO_BANCARIZADO_MXN) {
+        cuenta += 1;
+        suma += montoMxn;
+      }
+    }
+    if (cuenta > 0) {
+      reglas.push({
+        codigo: 'NOBANC-01',
+        categoria: 'fiscal',
+        titulo: 'Pago en efectivo mayor a $2,000.00',
+        descripcion: `Se detectaron ${cuenta} pago(s) en efectivo (FormaDePagoP 01) por $${suma.toFixed(2)} MXN que superan el umbral de $2,000.00. Para quien recibe la factura, un pago mayor a $2,000.00 en efectivo no es deducible para ISR y su IVA no es acreditable, salvo la excepción para zonas sin servicios financieros, que esta revisión no evalúa. No cambia la validez del CFDI.`,
+        severidad: 'advertencia',
+        fundamentoLegal: FUNDAMENTO_NOBANC,
+      });
+    }
   }
 
   // ─────────────────────────────────────────────────────────────

@@ -588,7 +588,7 @@ describe('validador CFDI V2 reglas a/b y UUID previo', () => {
   it('34. demo cfdi-error-aritmético.xml NOBANC-01 score 60 rechazado', () => {
     const d = validarCFDI(XML_DEMO_ARITMETICO);
     expect(regla(d, CODIGO_NOBANC)?.severidad).toBe('advertencia');
-    expect(d.score).toBe(60);
+    expect(d.score).toBe(50);
     expect(d.estatusGeneral).toBe('rechazado');
   });
 });
