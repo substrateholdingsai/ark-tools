@@ -3,6 +3,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { execFileSync } from 'child_process';
+import { createRequire } from 'module';
+import path from 'path';
 import { pathToFileURL } from 'url';
 
 // ============================================================================
@@ -38,13 +40,33 @@ function interpolate(sql: string, params: unknown[]): string {
   return sql.replace(/\?/g, () => sqlLiteral(params[i++]));
 }
 
+/**
+ * Cómo invocar wrangler sin shell en cualquier sistema operativo.
+ * En Windows, execFileSync('wrangler') no encuentra wrangler.cmd (sin shell no
+ * se resuelve la extensión .cmd). Por eso se ejecuta el bin JS de wrangler con
+ * el mismo node que corre este script: sigue sin shell y sin escape de cmd.exe.
+ */
+export function wranglerInvocation(args: string[]): [string, string[]] {
+  const require = createRequire(import.meta.url);
+  const pkgPath = require.resolve('wrangler/package.json');
+  const pkg = require('wrangler/package.json') as { bin: Record<string, string> };
+  const wranglerBin = path.join(path.dirname(pkgPath), pkg.bin.wrangler);
+  return [process.execPath, [wranglerBin, ...args]];
+}
+
 // Executor inyectable para pruebas. Por defecto usa execFileSync real.
 export const d1Executor = {
   execute: (
     cmd: string,
     args: string[],
     options: { encoding?: string; maxBuffer?: number }
-  ): Buffer | string => execFileSync(cmd, args, options),
+  ): Buffer | string => {
+    if (cmd === 'wrangler') {
+      const [node, nodeArgs] = wranglerInvocation(args);
+      return execFileSync(node, nodeArgs, options as any);
+    }
+    return execFileSync(cmd, args, options as any);
+  },
 };
 
 function d1RawExecute(sql: string): any {
