@@ -9,7 +9,7 @@ describe('Validador XML public scope', () => {
     const tool = CATALOGO_HERRAMIENTAS.find((item) => item.id === 'validador');
     if (!tool) throw new Error('No se encontró el Validador en el catálogo');
 
-    expect(CODIGOS_REGLA_VALIDADOR).toHaveLength(15);
+    expect(CODIGOS_REGLA_VALIDADOR).toHaveLength(17);
     expect(tool.descripcion).toContain(`${CODIGOS_REGLA_VALIDADOR.length} códigos`);
     expect(tool.descripcion).toContain('no consulta listas del SAT');
     expect(tool.descripcion).toContain('no valida el XSD oficial');
