@@ -20,7 +20,9 @@ interface DocumentoXML {
   tags: Map<string, Record<string, string>>;
   impuestosGlobales: Record<string, string> | null;
   traslados: Array<Record<string, string>>;
+  trasladosConcepto: Array<Record<string, string>>;
   pagos: Array<Record<string, string>>;
+  objetosImpConceptos: string[];
 }
 
 function obtenerNombreLocal(nombre: string): string {
@@ -33,7 +35,9 @@ function parsearDocumentoXML(xml: string): DocumentoXML {
     tags: new Map(),
     impuestosGlobales: null,
     traslados: [],
+    trasladosConcepto: [],
     pagos: [],
+    objetosImpConceptos: [],
   };
   const pilaTags: string[] = [];
   const parser = new SaxesParser({ xmlns: false });
@@ -68,8 +72,14 @@ function parsearDocumentoXML(xml: string): DocumentoXML {
       ) {
         documento.impuestosGlobales = atributos;
       }
-      if (nombre === 'traslado') documento.traslados.push(atributos);
+      if (nombre === 'traslado') {
+        documento.traslados.push(atributos);
+        if (pilaTags.includes('concepto')) documento.trasladosConcepto.push(atributos);
+      }
       if (nombre === 'pago' && documento.raiz === 'comprobante') documento.pagos.push(atributos);
+      if (nombre === 'concepto' && documento.raiz === 'comprobante') {
+        documento.objetosImpConceptos.push((atributos['objetoimp'] || '').toLowerCase());
+      }
     }
 
     pilaTags.push(nombre);
@@ -534,6 +544,50 @@ export function validarCFDI(xmlText: string, fileName: string = 'factura.xml'): 
         descripcion: `Se detectaron ${cuenta} pago(s) en efectivo (FormaDePagoP 01) por $${suma.toFixed(2)} MXN que superan el umbral de $2,000.00. Para quien recibe la factura, un pago mayor a $2,000.00 en efectivo no es deducible para ISR y su IVA no es acreditable, salvo la excepción para zonas sin servicios financieros, que esta revisión no evalúa. No cambia la validez del CFDI.`,
         severidad: 'advertencia',
         fundamentoLegal: FUNDAMENTO_NOBANC,
+      });
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // IVA NO TRASLADADO POR SEPARADO (IVA-01)
+  // ─────────────────────────────────────────────────────────────
+  const FUNDAMENTO_IVA =
+    'Art. 5 fr. II LIVA: el IVA es acreditable si fue trasladado expresamente y consta por separado en el CFDI. Art. 32 fr. III LIVA: obligación del emisor de trasladarlo en forma expresa y por separado.';
+
+  if (
+    (tipoComprobante === 'I' || tipoComprobante === 'E') &&
+    documento.objetosImpConceptos.includes('02')
+  ) {
+    const hayTraslado002 = documento.traslados.some((t) => (t['impuesto'] || '') === '002');
+    const hayIvaConceptoTasaPositiva = documento.trasladosConcepto.some((t) => {
+      if ((t['impuesto'] || '') !== '002') return false;
+      if ((t['tipofactor'] || '').toUpperCase() !== 'TASA') return false;
+      const tasa = parseFloat(t['tasaocuota'] || '0');
+      return Number.isFinite(tasa) && tasa > 0;
+    });
+    if (!hayTraslado002) {
+      reglas.push({
+        codigo: 'IVA-01',
+        categoria: 'fiscal',
+        titulo: 'IVA no trasladado por separado',
+        descripcion:
+          'Hay conceptos marcados como objeto de impuesto (ObjetoImp 02) pero no se encontró IVA (impuesto 002) trasladado por separado. Si la operación está gravada, el IVA no viene desglosado y quien recibe la factura no podría acreditarlo; si es exenta o a tasa 0, también debe aparecer el traslado 002 con TipoFactor Exento o tasa 0.',
+        severidad: 'advertencia',
+        fundamentoLegal: FUNDAMENTO_IVA,
+      });
+    } else if (
+      hayIvaConceptoTasaPositiva &&
+      (documento.impuestosGlobales === null ||
+        !(documento.impuestosGlobales['totalimpuestostrasladados'] || '').trim())
+    ) {
+      reglas.push({
+        codigo: 'IVA-01',
+        categoria: 'fiscal',
+        titulo: 'IVA no trasladado por separado',
+        descripcion:
+          'El IVA aparece en los conceptos pero falta el total de impuestos trasladados a nivel comprobante.',
+        severidad: 'advertencia',
+        fundamentoLegal: FUNDAMENTO_IVA,
       });
     }
   }

@@ -22,6 +22,7 @@ export const CODIGOS_REGLA_VALIDADOR = [
   'ARIT-01',
   'MON-01',
   'NOBANC-01',
+  'IVA-01',
 ] as const;
 
 export type CodigoReglaAuditoria =
