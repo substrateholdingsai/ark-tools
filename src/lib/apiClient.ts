@@ -69,10 +69,10 @@ export interface ExpedienteRecord {
   created_at: string;
 }
 
+/** Respuesta pública de verificación: sin título ni datos del cliente o del despacho. */
 export interface CertificadoVerificacion {
   input_hash: string;
   tool_id: string;
-  titulo: string | null;
   catalog_version: string;
   created_at: string;
 }

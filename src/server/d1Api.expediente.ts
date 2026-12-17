@@ -469,7 +469,9 @@ export async function handleExpedienteApiRequest(
   // 2. EXPEDIENTES (/api/expedientes)
   // ═══════════════════════════════════════════════════════════════════
 
-  // GET /api/expedientes/verify — Verificación pública de autenticidad por hash SHA-256
+  // GET /api/expedientes/verify — Verificación pública de autenticidad por hash SHA-256.
+  // Pública y sin sesión: nunca devuelve el título (lo escribe el contador y puede llevar
+  // el nombre del cliente o del trabajador), ni inputs, outputs, cliente o despacho.
   if (url.pathname === '/api/expedientes/verify' && request.method === 'GET') {
     try {
       const hash = url.searchParams.get('hash')?.trim().toLowerCase();
@@ -482,7 +484,7 @@ export async function handleExpedienteApiRequest(
 
       const row = await db
         .prepare(
-          `SELECT e.input_hash, e.tool_id, e.titulo, e.catalog_version, e.created_at
+          `SELECT e.input_hash, e.tool_id, e.catalog_version, e.created_at
            FROM expedientes e
            WHERE LOWER(e.input_hash) = ?
            ORDER BY e.created_at DESC LIMIT 1`
@@ -506,7 +508,6 @@ export async function handleExpedienteApiRequest(
           certificado: {
             input_hash: String(row.input_hash),
             tool_id: String(row.tool_id),
-            titulo: row.titulo ? String(row.titulo) : null,
             catalog_version: String(row.catalog_version),
             created_at: String(row.created_at),
           },

@@ -221,6 +221,14 @@ describe('Expediente Único — Backend Handlers (/api/clients & /api/expediente
         tool_id: 'nomina',
         input_hash: 'a'.repeat(64),
       });
+      expect(data.certificado).not.toHaveProperty('titulo');
+      expect(data.certificado).not.toHaveProperty('client_nombre');
+      expect(data.certificado).not.toHaveProperty('client_rfc');
+      expect(data.certificado).not.toHaveProperty('tenant_name');
+      expect(JSON.stringify(data)).not.toContain('Cálculo de nómina');
+      expect(JSON.stringify(data)).not.toContain('Nombre Privado');
+      const sql = String((db.prepare.mock.calls[0] as unknown[])[0]);
+      expect(sql).not.toMatch(/titulo/);
       expect(data.certificado).not.toHaveProperty('inputs');
       expect(data.certificado).not.toHaveProperty('outputs');
       expect(data.certificado).not.toHaveProperty('cliente');

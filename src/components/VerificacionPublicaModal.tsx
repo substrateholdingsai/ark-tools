@@ -140,7 +140,7 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
             {/* Metadatos del Certificado */}
             <p className="text-xs text-muted">
               La consulta pública confirma que existe un expediente con ese Folio de Integridad, sin
-              exponer datos personales ni resultados. del expediente.
+              exponer el título, datos personales ni resultados del expediente.
             </p>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
@@ -150,7 +150,7 @@ export function VerificacionPublicaModal({ hash, isOpen, onClose }: Props) {
                 </span>
                 <div className="flex items-center gap-1.5 font-semibold text-ink">
                   <FileText size={13} className="shrink-0 text-navy" />
-                  <span className="truncate">{certificado.titulo || certificado.tool_id}</span>
+                  <span className="truncate">{certificado.tool_id}</span>
                 </div>
               </div>
 

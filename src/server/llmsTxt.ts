@@ -289,12 +289,16 @@ La API pública \`/api/expedientes/verify?hash={hash}\` responde:
 \`\`\`json
 {
   "verified": true,
-  "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "tool_id": "cierre-nomina",
-  "catalog_version": "${CURRENT_CATALOG_VERSION}",
-  "created_at": "2026-10-16T20:00:00.000Z"
+  "certificado": {
+    "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tool_id": "cierre-nomina",
+    "catalog_version": "${CURRENT_CATALOG_VERSION}",
+    "created_at": "2026-10-16T20:00:00.000Z"
+  }
 }
 \`\`\`
+
+No devuelve el título del expediente, ni inputs, outputs, cliente o despacho.
 `;
 }
 
