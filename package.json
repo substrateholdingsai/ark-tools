@@ -33,6 +33,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "verify:catalogo": "tsx scripts/verificar-catalogo.ts",
+    "diag:vigencias": "tsx scripts/diagnostico-vigencias.ts",
     "watch:dof": "python scripts/dof_sat_watcher.py",
     "generate:stress-cfdi": "python scripts/cfdi_stress_generator.py",
     "audit:d1": "python scripts/d1_audit_verifier.py",
