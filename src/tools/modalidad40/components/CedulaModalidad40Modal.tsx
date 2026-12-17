@@ -177,7 +177,7 @@ export function CedulaModalidad40Modal({
                 Fecha de Emisión: {resultado.fechaCalculoIso.split('T')[0]}
               </span>
               <span className="block font-mono text-[10px] font-bold text-emerald-700">
-                ● Tasa Cuota 2026: {inversion.tasaCuotaPct}% LSS
+                ● Tasa Cuota vigente: {inversion.tasaCuotaPct}% LSS
               </span>
             </div>
           </div>

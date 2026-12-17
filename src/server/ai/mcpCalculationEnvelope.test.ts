@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Env } from '../../index';
 import { executeAiTool, AI_TOOLS_CATALOG } from './tools';
 import { CATALOGO_2026 } from '../../data/valores-vigentes/catalogo';
+import { tasaCuotaModalidad40 } from '../../tools/modalidad40/lib/calcularModalidad40';
 
 type Envelope = {
   tool: string;
@@ -128,8 +129,10 @@ const cases: Array<{
         pension: { pensionMensualEstimada: number };
       };
       expect(details.limites.sbcEfectivo).toBe(717.31);
-      expect(details.inversion.cuotaMensual).toBe(3148.38);
-      expect(details.inversion.inversionTotal).toBe(75561.12);
+      // La tasa depende de la fecha del cálculo (14.438% en 2026, 15.528% en 2027).
+      const cuotaEsperada = Math.round(717.31 * 30.4 * (tasaCuotaModalidad40() / 100) * 100) / 100;
+      expect(details.inversion.cuotaMensual).toBe(cuotaEsperada);
+      expect(details.inversion.inversionTotal).toBe(Math.round(cuotaEsperada * 24 * 100) / 100);
       expect(details.pension.pensionMensualEstimada).toBe(16783.17);
       expect(details).not.toHaveProperty('fechaCalculoIso');
     },

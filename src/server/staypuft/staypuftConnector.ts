@@ -1317,7 +1317,7 @@ const TOOL_SPECS_MAP: Record<
     preview_supported: true,
     law_cited: [
       'LSS 1997 Arts. 218 a 221 (Continuación Voluntaria en el Régimen Obligatorio — Modalidad 40)',
-      'Reforma LSS Art. 168 y Segundo Transitorio (Cuota progresiva Modalidad 40 2026: 14.438%)',
+      'Reforma LSS Art. 168 y Segundo Transitorio (Cuota progresiva Modalidad 40: 14.438% en 2026, 15.528% en 2027)',
       'LSS 1973 Arts. 167 y 171 (Cuantía básica, incrementos anuales y factor de edad 60-65 años)',
       'Acuerdo ACDO.AS2.HCT.101026/302.P.DG, Punto Cuarto (medida temporal; alcance jurídico discutido), aprobado 10/10/2026, DOF 21/10/2026, vigente desde 22/10/2026',
     ],

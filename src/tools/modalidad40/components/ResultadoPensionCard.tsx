@@ -30,7 +30,7 @@ export function ResultadoPensionCard({
 🎁 *Aguinaldo Anual:* $${pension.aguinaldoAnual.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
 📊 *Semanas Totales:* ${pension.semanasTotales} semanas
 ⚖️ *SBC Modalidad 40:* $${limites.sbcEfectivo.toFixed(2)} MXN/día (Límite DOF 2026: $${limites.limitePermitidoDof2026.toFixed(2)})
-💳 *Aportación Mensual al IMSS:* $${inversion.cuotaMensual.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN (${inversion.tasaCuotaPct}% en 2026)
+💳 *Aportación Mensual al IMSS:* $${inversion.cuotaMensual.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN (${inversion.tasaCuotaPct}% vigente)
 💵 *Inversión Total (${resultado.parametros.mesesAportacion} meses):* $${inversion.inversionTotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
 📈 *Ganancia Mensual Neta:* +$${roi.incrementoMensualPension.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
 ⏱️ *Retorno de Inversión (ROI):* Recuperas el 100% de lo invertido en ${roi.tiempoRecuperacionFormateado}.
@@ -58,7 +58,7 @@ export function ResultadoPensionCard({
             Pensión Mensual Estimada
           </h2>
         </div>
-        <Chip>Cuota 2026: {inversion.tasaCuotaPct}% LSS</Chip>
+        <Chip>Cuota vigente: {inversion.tasaCuotaPct}% LSS</Chip>
       </div>
 
       {/* Cúpula de Cristal con Cifra Magnificada */}

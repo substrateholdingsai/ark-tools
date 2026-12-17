@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import worker, { type Env } from '../../index';
 import { CATALOGO_HERRAMIENTAS, TOTAL_HERRAMIENTAS } from '../../data/catalogo-herramientas';
 import { SEED_PROVEEDORES } from '../../tools/repse/types';
@@ -833,6 +833,12 @@ describe('StayPuft Internal Connector for Ark Ledger (v3.1)', () => {
     });
 
     it('rejects noncanonical fields and returns the calculation for the six canonical inputs', async () => {
+      // Vector de 2026 (cuota 14.438%): la tasa de Modalidad 40 depende de la fecha.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-12-17T18:00:00Z'));
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
       const invalid = await postModalidad40Preview({
         ultimoSbc: 600,
         sbcDeseado: 2932.75,

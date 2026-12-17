@@ -6,7 +6,7 @@
  *
  * Características:
  * - Proyección del límite aplicado: SBC previo + hasta 1 UMA diaria (máx 25 UMAs).
- * - Proyección de inversión acumulada con la cuota oficial 2026 (14.438%).
+ * - Proyección de inversión acumulada con la cuota vigente a la fecha (catálogo por fecha).
  * - Estimación de pensión Ley 73 con cuantía básica, incrementos anuales, edad, asignaciones y factor Fox.
  * - Análisis de retorno de inversión (ROI) vs. no aportar en Modalidad 40.
  * - Expediente Único D1 y emisión de una proyección con folio determinista y QR de referencia.
@@ -73,6 +73,8 @@ export function Modalidad40({ onBack }: Modalidad40Props) {
   const inversion = useMemo(() => {
     return calcularInversionModalidad40(limites.sbcEfectivo, params.mesesAportacion);
   }, [limites.sbcEfectivo, params.mesesAportacion]);
+
+  const tasaCuotaVigente = inversion.tasaCuotaPct;
 
   // 3. Proyección actuarial de Pensión Ley 73
   const pension = useMemo(() => {
@@ -212,7 +214,9 @@ export function Modalidad40({ onBack }: Modalidad40Props) {
 
         <div className="flex items-center gap-2 font-sans text-sm text-muted">
           <Sparkles className="h-4 w-4 flex-shrink-0 text-ds-primary" />
-          <span>Medida temporal: SBC previo + 1 UMA · Cuota 14.438% · Proyección Ley 73</span>
+          <span>
+            Medida temporal: SBC previo + 1 UMA · Cuota {tasaCuotaVigente}% · Proyección Ley 73
+          </span>
         </div>
       </div>
 

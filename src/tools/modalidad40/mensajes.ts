@@ -28,7 +28,7 @@ export const PRESENTACION_BOVEDA_MODALIDAD40 = {
 
 export const ADVERTENCIAS_MODALIDAD40 = [
   NOTA_ALCANCE_ACUERDO_MODALIDAD40,
-  'Proyección nominal con valores 2026: la cuota (14.438%) y la UMA se actualizan cada año; el cronograma no es un calendario de cobros reales del IMSS.',
+  'Proyección nominal con la cuota vigente a la fecha del cálculo (14.438% en 2026, 15.528% en 2027) y la UMA del catálogo; ambas se actualizan cada año; el cronograma no es un calendario de cobros reales del IMSS.',
   'El salario promedio se estima con el último SBC y el SBC efectivo sobre las últimas 250 semanas; no sustituye el historial real de salarios del IMSS.',
   'El incremento del 11% (Decreto Fox) se aplica según la regla actual de la herramienta; su elegibilidad y vigencia en 2026 deben confirmarse antes de presentarlo como derecho.',
   'La pensión es una proyección del simulador, no una cotización ni una resolución del IMSS.',

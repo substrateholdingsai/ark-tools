@@ -10,7 +10,9 @@ import {
   calcularAniosExcedentes,
   VALORES_OFICIALES_M40,
   validarParametrosModalidad40,
+  tasaCuotaModalidad40,
 } from './calcularModalidad40';
+import { SinValorVigenteError } from '@/data/valores-vigentes/porFecha';
 
 describe('Motor Matemático de Modalidad 40 (Ley 73 + DOF 21/10/2026)', () => {
   it('aplica la restricción de Último SBC + 1 UMA según el Acuerdo DOF 21/10/2026', () => {
@@ -73,7 +75,7 @@ describe('Motor Matemático de Modalidad 40 (Ley 73 + DOF 21/10/2026)', () => {
   it('calcula la cuota mensual de Modalidad 40 con la tasa oficial de 2026 (14.438%)', () => {
     const sbc = 1000.0;
     const meses = 24;
-    const inversion = calcularInversionModalidad40(sbc, meses);
+    const inversion = calcularInversionModalidad40(sbc, meses, '2026-12-17');
 
     // 1000 * 30.4 * 0.14438 = 4389.15
     const cuotaEsperada = Math.round(1000 * 30.4 * 0.14438 * 100) / 100;
@@ -84,6 +86,24 @@ describe('Motor Matemático de Modalidad 40 (Ley 73 + DOF 21/10/2026)', () => {
     expect(inversion.cronograma).toHaveLength(24);
     expect(inversion.cronograma[0]?.mes).toBe(1);
     expect(inversion.cronograma[23]?.mes).toBe(24);
+  });
+
+  it('toma la tasa por fecha: 14.438% hasta el 2026-12-31 y 15.528% desde el 2027-01-01', () => {
+    expect(tasaCuotaModalidad40('2026-01-01')).toBe(14.438);
+    expect(tasaCuotaModalidad40('2026-12-31')).toBe(14.438);
+    expect(tasaCuotaModalidad40('2027-01-01')).toBe(15.528);
+    expect(tasaCuotaModalidad40('2027-12-31')).toBe(15.528);
+
+    const inversion2027 = calcularInversionModalidad40(1000, 12, '2027-01-01');
+    expect(inversion2027.tasaCuotaPct).toBe(15.528);
+    // 1000 * 30.4 * 0.15528 = 4720.51
+    expect(inversion2027.cuotaMensual).toBe(4720.51);
+    expect(inversion2027.inversionTotal).toBe(Math.round(4720.51 * 12 * 100) / 100);
+  });
+
+  it('no inventa tasa fuera del catálogo: lanza SinValorVigenteError', () => {
+    expect(() => tasaCuotaModalidad40('2025-12-31')).toThrow(SinValorVigenteError);
+    expect(() => tasaCuotaModalidad40('2028-01-01')).toThrow(SinValorVigenteError);
   });
 
   it('mapea correctamente los rangos de la tabla del Artículo 167 LSS', () => {
@@ -196,14 +216,17 @@ describe('Motor Matemático de Modalidad 40 (Ley 73 + DOF 21/10/2026)', () => {
   });
 
   it('reproduce el vector de referencia del lunes', async () => {
-    const resultado = await simularModalidad40({
-      ultimoSbc: 600,
-      sbcDeseado: 2932.75,
-      semanasPrevias: 1250,
-      mesesAportacion: 24,
-      edadJubilacion: 65,
-      asignacionFamiliar: true,
-    });
+    const resultado = await simularModalidad40(
+      {
+        ultimoSbc: 600,
+        sbcDeseado: 2932.75,
+        semanasPrevias: 1250,
+        mesesAportacion: 24,
+        edadJubilacion: 65,
+        asignacionFamiliar: true,
+      },
+      { fecha: '2026-12-17' }
+    );
 
     expect(resultado.limites.sbcEfectivo).toBe(717.31);
     expect(resultado.inversion.cuotaMensual).toBe(3148.38);
@@ -212,5 +235,26 @@ describe('Motor Matemático de Modalidad 40 (Ley 73 + DOF 21/10/2026)', () => {
     expect(resultado.roi.pensionSinM40).toBe(15395.83);
     expect(resultado.roi.incrementoMensualPension).toBe(1387.34);
     expect(resultado.roi.mesesRecuperacionRoi).toBe(55);
+  });
+
+  it('con fecha 2027 el mismo vector cambia solo la cuota (15.528%) y lo que depende de ella', async () => {
+    const resultado = await simularModalidad40(
+      {
+        ultimoSbc: 600,
+        sbcDeseado: 2932.75,
+        semanasPrevias: 1250,
+        mesesAportacion: 24,
+        edadJubilacion: 65,
+        asignacionFamiliar: true,
+      },
+      { fecha: '2027-01-01' }
+    );
+
+    expect(resultado.inversion.tasaCuotaPct).toBe(15.528);
+    expect(resultado.inversion.cuotaMensual).toBe(3386.07);
+    expect(resultado.inversion.inversionTotal).toBe(81265.68);
+    expect(resultado.pension.pensionMensualEstimada).toBe(16783.17);
+    expect(resultado.roi.incrementoMensualPension).toBe(1387.34);
+    expect(resultado.roi.mesesRecuperacionRoi).toBe(59);
   });
 });

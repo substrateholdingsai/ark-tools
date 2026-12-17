@@ -6,8 +6,9 @@
  *    - Límite del nuevo SBC: No puede superar el último salario registrado previo a la baja más 1 UMA.
  *    - Tope máximo absoluto general de 25 UMAs (Art. 28 LSS).
  *    - Mínimo permitido: Salario Mínimo General vigente (Art. 218 LSS).
- * 2. Cuota de Continuación Voluntaria 2026:
- *    - Tasa de 14.438% del SBC conforme a la reforma gradual a las cuotas de Cesantía y Vejez (Art. 168 LSS).
+ * 2. Cuota de Continuación Voluntaria (tasa según la fecha del cálculo, catálogo por fecha):
+ *    - 14.438% en 2026 y 15.528% en 2027, conforme a la reforma gradual a las cuotas de
+ *      Cesantía y Vejez (Art. 168 LSS, Transitorio Segundo, DOF 16/12/2020).
  * 3. Cálculo Actuarial de Pensión por Cesantía y Vejez (Ley del Seguro Social 1973):
  *    - Tabla oficial de Cuantía Básica e Incrementos Anuales (Art. 167 LSS).
  *    - Fracciones de año por excedente de semanas (semestre de gracia Art. 167).
@@ -17,6 +18,7 @@
  */
 
 import { CATALOGO_2026, CUOTA_MODALIDAD_40_PCT_2026 } from '@/data/valores-vigentes/catalogo';
+import { valorVigenteEn } from '@/data/valores-vigentes/porFecha';
 import type {
   ParametrosModalidad40,
   LimitesModalidad40,
@@ -128,8 +130,23 @@ export const VALORES_OFICIALES_M40 = {
   UMA_DIARIA: obtenerValorCatalogo('UMA_DIARIA_2026', 117.31),
   SMG_DIARIO: obtenerValorCatalogo('SALARIO_MINIMO_GENERAL_2026', 315.04),
   TOPE_25_UMA: obtenerValorCatalogo('TOPE_SBC_25_UMA_2026', 2932.75),
+  /** Tasa fija de 2026. Para calcular use `tasaCuotaModalidad40(fecha)`. */
   TASA_CUOTA_2026: CUOTA_MODALIDAD_40_PCT_2026,
 };
+
+/**
+ * Tasa de la cuota de Modalidad 40 (porcentaje del SBC) vigente en `fecha`
+ * (YYYY-MM-DD). Sin fecha, usa el día de hoy en la Ciudad de México, calculado
+ * en cada llamada. Lanza SinValorVigenteError si el catálogo no tiene valor
+ * para esa fecha: es preferible a cobrar una tasa vencida.
+ */
+export function tasaCuotaModalidad40(fecha?: string): number {
+  const valor = valorVigenteEn('CUOTA_MODALIDAD_40', fecha);
+  if (typeof valor !== 'number') {
+    throw new TypeError('CUOTA_MODALIDAD_40 debe ser numérica en el catálogo');
+  }
+  return valor;
+}
 
 /**
  * Tabla oficial del Artículo 167 de la Ley del Seguro Social de 1973.
@@ -273,9 +290,10 @@ export function evaluarLimitesModalidad40(
  */
 export function calcularInversionModalidad40(
   sbcEfectivo: number,
-  mesesAportacion: number
+  mesesAportacion: number,
+  fecha?: string
 ): InversionModalidad40 {
-  const tasaCuotaPct = VALORES_OFICIALES_M40.TASA_CUOTA_2026;
+  const tasaCuotaPct = tasaCuotaModalidad40(fecha);
   // Promedio mensual actuarial: 30.4 días por mes
   const cuotaMensual = Math.round(sbcEfectivo * 30.4 * (tasaCuotaPct / 100) * 100) / 100;
   const cuotaAnual = Math.round(cuotaMensual * 12 * 100) / 100;
@@ -451,7 +469,8 @@ export async function generarSelloSha256(data: unknown): Promise<string> {
  * Función principal que ejecuta la corrida completa del simulador.
  */
 export async function simularModalidad40(
-  params: ParametrosModalidad40
+  params: ParametrosModalidad40,
+  opciones: { fecha?: string } = {}
 ): Promise<ResultadoModalidad40> {
   const validacion = validarParametrosModalidad40(params);
   if (!validacion.ok) {
@@ -459,7 +478,11 @@ export async function simularModalidad40(
   }
 
   const limites = evaluarLimitesModalidad40(params.ultimoSbc, params.sbcDeseado);
-  const inversion = calcularInversionModalidad40(limites.sbcEfectivo, params.mesesAportacion);
+  const inversion = calcularInversionModalidad40(
+    limites.sbcEfectivo,
+    params.mesesAportacion,
+    opciones.fecha
+  );
 
   const pension = calcularPensionLey73(
     params.ultimoSbc,
