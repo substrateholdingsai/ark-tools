@@ -2,7 +2,26 @@
 
 Fecha del diagnóstico: 2026-12-17, sobre `main` = `d37cc05`. Solo hechos del código; sin valores 2027 ni recomendaciones legales. No se cambió ningún valor ni vigencia.
 
-## Resumen
+## Después de la Fase 0 (commit 8e75a53, 2026-12-17)
+
+El diagnóstico de abajo describe `main` antes de la Fase 0. Con la Fase 0:
+
+- `get_fiscal_values` ya no se bloquea el 1-ene: los valores 2026 con reemplazo 2027 pasan a "históricos". Devuelve un aviso por cada valor provisional.
+- `pnpm verify:catalogo` sigue en verde el 1-ene (0 críticos vencidos) y lista los provisionales.
+- La pantalla deja de alertar los valores que ya tienen reemplazo y muestra los provisionales como "PROVISIONAL: <qué falta publicar>".
+- Las calculadoras siguen sin cambios: leen ids `_2026`. En particular, el simulador de Modalidad 40 sigue usando 14.438% aunque el catálogo ya tiene 15.528% para 2027; migrar los motores al selector por fecha es el paso 2 del plan.
+- **Siguiente fecha límite:** la UMA y el tope SBC 2026 vencen el 2027-01-31. Sin la UMA 2027 (INEGI, enero) cargada, desde el 1-feb `get_fiscal_values` vuelve a bloquearse y `verify:catalogo` sale en rojo.
+
+| Concepto 2027                                      | Valor              | Estado                 | Fuente                                                                                      |
+| -------------------------------------------------- | ------------------ | ---------------------- | ------------------------------------------------------------------------------------------- |
+| TASA_RECARGOS_MORA                                 | 2.07%              | oficial                | LIF 2027 art. 11 fr. I (prórroga 1.38%) + CFF 21, DOF 13/11/2026, código 5803757            |
+| CUOTA_MODALIDAD_40                                 | 15.528%            | oficial, revisar       | LSS arts. 168 y 218, transitorio segundo, DOF 16/12/2020 (tope CEAV patrón 7.513% → 8.603%) |
+| 8 cuotas IMSS/INFONAVIT patrón                     | sin cambio         | oficial (tasas de ley) | LSS 25, 106, 147, 168, 211; Ley INFONAVIT 29                                                |
+| TARIFA_ISR_MENSUAL                                 | tarifa 2026        | **provisional**        | Anexo 8 RMF 2027 sin publicar                                                               |
+| ISN Yucatán general, bruta micro/pequeña, gobierno | 3.75 / 3.75 / 4.75 | **provisional**        | LGHY art. 24, sin reforma 2027 publicada                                                    |
+| ISN Yucatán estímulo y neta micro/pequeña          | 0.75 / 3.0         | **provisional**        | Decreto 147/2025 solo cubrió 2026; sin decreto 2027                                         |
+
+## Resumen (antes de la Fase 0)
 
 1. **Ningún motor de cálculo usa todavía la búsqueda por fecha** (`valorVigenteEn` / `entradaVigenteEn`). Por eso, el 2 de enero ninguna calculadora lanza `SinValorVigenteError`: todas siguen calculando **con los valores 2026 en silencio**, porque leen ids o constantes `_2026` fijos.
 2. **La herramienta `get_fiscal_values` sí se va a bloquear.** `validateFiscalCatalog()` (`src/server/ai/mcpCatalogGuard.ts:5-27`) devuelve `CATALOG_EXPIRED` si cualquier valor de criticidad `ALTA` está vencido. Desde el 1-ene vencen `TARIFA_ISR_MENSUAL_2026`, `CUOTA_MODALIDAD_40_2026`, `TASA_RECARGOS_MORA_2026` y las 5 tasas ISN Yucatán 2026, todas `ALTA`. Se llama en `src/server/ai/tools.ts:893-897`, y `get_fiscal_values` está en la primera versión del MCP (`src/server/mcpFirstReleaseTools.ts:10`) y en Noah (`src/server/ai/agent.ts:45`). El resto de las herramientas MCP no pasa por esa guarda.
