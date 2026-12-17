@@ -39,6 +39,9 @@ describe('AlertasVigencia', () => {
 
   it('no renderiza nada si todo está vigente', () => {
     vi.mocked(useEstadoCatalogo).mockReturnValue({
+      historicos: [],
+      futuros: [],
+      provisionales: [],
       vigentes: [{ ...baseValor, id: 'x', nombre: 'X' } as any],
       proximosAVencer: [],
       vencidos: [],
@@ -51,6 +54,9 @@ describe('AlertasVigencia', () => {
   it('muestra lista con enlaces DOF cuando hay críticos vencidos', () => {
     const valor = { ...baseValor, id: 'uma.diaria.2026', nombre: 'UMA diaria 2026' };
     vi.mocked(useEstadoCatalogo).mockReturnValue({
+      historicos: [],
+      futuros: [],
+      provisionales: [],
       vigentes: [],
       proximosAVencer: [],
       vencidos: [valor],
@@ -74,6 +80,9 @@ describe('AlertasVigencia', () => {
   it('muestra lista para próximos a vencer', () => {
     const valor = { ...baseValor, id: 'x', nombre: 'UMA' };
     vi.mocked(useEstadoCatalogo).mockReturnValue({
+      historicos: [],
+      futuros: [],
+      provisionales: [],
       vigentes: [],
       proximosAVencer: [valor],
       vencidos: [],
@@ -96,6 +105,9 @@ describe('AlertasVigencia', () => {
     const vencido = { ...baseValor, id: 'b', nombre: 'Vencido' };
     const proximo = { ...baseValor, id: 'a', nombre: 'Proximo' };
     vi.mocked(useEstadoCatalogo).mockReturnValue({
+      historicos: [],
+      futuros: [],
+      provisionales: [],
       vigentes: [],
       proximosAVencer: [proximo],
       vencidos: [vencido],
@@ -129,6 +141,9 @@ describe('AlertasVigencia', () => {
     const cuarto = crear('cuarto', '2026-04-01');
     const sinFecha = crear('sin fecha', null);
     vi.mocked(useEstadoCatalogo).mockReturnValue({
+      historicos: [],
+      futuros: [],
+      provisionales: [],
       vigentes: [],
       criticos: [cuarto],
       vencidos: [cuarto, segundo, primero],

@@ -90,7 +90,7 @@ ${t.description}
 Esquema de entrada: ${props || 'sin argumentos'}${required}.
 `;
   });
-  return `## MCP — detalle de las nueve herramientas
+  return `## MCP — detalle de las ${mcpFirstReleaseTools().length} herramientas
 
 ${blocks.join('\n')}
 > Nota: los resultados son referencias de cálculo, no dictámenes fiscales ni laborales. Cada resultado incluye fundamento legal, versión de catálogo y folio de referencia determinista.

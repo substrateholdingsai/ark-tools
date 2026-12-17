@@ -9,4 +9,7 @@ export const MCP_FIRST_RELEASE_TOOL_NAMES = [
   'calc_retencion_clinicas',
   'get_fiscal_values',
   'validar_cfdi',
+  'calc_comision_clip',
+  'consultar_guia_sat_imss',
+  'consultar_mapa_activos_virtuales',
 ] as const;

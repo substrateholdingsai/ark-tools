@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { evaluarVigencia, evaluarLote, idSucesorEnCatalogo } from './vigencia';
-import { CATALOGO_2026 } from './catalogo';
+import { evaluarVigencia, evaluarLote, tieneReemplazoVigente } from './vigencia';
 import type { ValorFiscal } from './tipos';
 
 const base: Omit<ValorFiscal, 'id' | 'vigencia' | 'fuente' | 'verificadoPor'> = {
@@ -12,11 +11,16 @@ const base: Omit<ValorFiscal, 'id' | 'vigencia' | 'fuente' | 'verificadoPor'> = 
   esProyeccion: false,
 };
 
-function makeValor(id: string, inicio: string, fin: string | null): ValorFiscal {
+function makeValor(
+  id: string,
+  inicio: string,
+  fin: string | null,
+  concepto = 'TEST_CONCEPTO'
+): ValorFiscal {
   return {
     ...base,
     id,
-    concepto: 'TEST_CONCEPTO',
+    concepto,
     vigencia: { inicio, fin },
     fuente: {
       organismo: 'SAT',
@@ -81,9 +85,9 @@ describe('evaluarLote', () => {
 
   it('clasifica correctamente un lote mixto', () => {
     const lote = [
-      makeValor('a', '2026-01-01', '2026-12-31'), // vigente
-      makeValor('b', '2026-01-01', '2026-07-01'), // proximo
-      makeValor('c', '2026-01-01', '2026-03-01'), // vencido
+      makeValor('a', '2026-01-01', '2026-12-31', 'A'), // vigente
+      makeValor('b', '2026-01-01', '2026-07-01', 'B'), // proximo
+      makeValor('c', '2026-01-01', '2026-03-01', 'C'), // vencido
     ];
     const r = evaluarLote(lote, { fechaReferencia: ref });
     expect(r.vigentes.map((v) => v.id)).toEqual(['a']);
@@ -91,29 +95,41 @@ describe('evaluarLote', () => {
     expect(r.vencidos.map((v) => v.id)).toEqual(['c']);
     expect(r.criticos.map((v) => v.id)).toEqual(['c']);
   });
-});
 
-describe('valores históricos con sucesor en el catálogo', () => {
-  it('ISN Yucatán 2025 es histórico en 2026, no vencido', () => {
-    const v = CATALOGO_2026.find((x) => x.id === 'ISN_YUC_2025_GENERAL')!;
-    const r = evaluarVigencia(v, { fechaReferencia: new Date('2026-12-08T12:00:00Z') });
-    expect(r.estado).toBe('historico');
-    expect(r.requiereAtencion).toBe(false);
-    expect(r.mensaje).toContain('ISN_YUC_2026_GENERAL');
-    expect(r.mensaje).not.toMatch(/Actualizar/);
+  it('un vencido con reemplazo vigente va a historicos y no genera alerta', () => {
+    const lote = [
+      makeValor('viejo', '2025-01-01', '2025-12-31'),
+      makeValor('nuevo', '2026-01-01', '2026-12-31'),
+    ];
+    const r = evaluarLote(lote, { fechaReferencia: ref });
+    expect(r.historicos.map((v) => v.id)).toEqual(['viejo']);
+    expect(r.vencidos).toEqual([]);
+    expect(r.criticos).toEqual([]);
   });
 
-  it('busca el sucesor cambiando el año del id', () => {
-    const ids = new Set(['ISN_YUC_2026_GENERAL', 'UMA_2027']);
-    expect(idSucesorEnCatalogo('ISN_YUC_2025_GENERAL', ids)).toBe('ISN_YUC_2026_GENERAL');
-    expect(idSucesorEnCatalogo('UMA_2026', ids)).toBe('UMA_2027');
-    expect(idSucesorEnCatalogo('UMA_2025', ids)).toBeNull();
-    expect(idSucesorEnCatalogo('SIN_ANIO', ids)).toBeNull();
+  it('un valor que aún no entra en vigor va a futuros, y su antecesor no se alerta', () => {
+    const lote = [
+      makeValor('actual', '2026-01-01', '2026-07-01'),
+      makeValor('siguiente', '2026-07-02', '2026-12-31'),
+    ];
+    const r = evaluarLote(lote, { fechaReferencia: ref });
+    expect(r.futuros.map((v) => v.id)).toEqual(['siguiente']);
+    expect(r.proximosAVencer).toEqual([]);
+    expect(r.vigentes.map((v) => v.id)).toEqual(['actual']);
   });
 
-  it('un valor vencido sin sucesor sigue vencido', () => {
-    const v = CATALOGO_2026.find((x) => x.id === 'ISN_YUC_2026_GENERAL')!;
-    const r = evaluarVigencia(v, { fechaReferencia: new Date('2027-02-01T12:00:00Z') });
-    expect(r.estado).toBe('vencido');
+  it('un valor vigente provisional va a provisionales', () => {
+    const v = { ...makeValor('p', '2026-01-01', '2026-12-31'), provisional: 'Falta publicar' };
+    const r = evaluarLote([v], { fechaReferencia: ref });
+    expect(r.provisionales.map((x) => x.id)).toEqual(['p']);
+    expect(r.vigentes.map((x) => x.id)).toEqual(['p']);
+  });
+
+  it('tieneReemplazoVigente solo cuenta entradas del mismo concepto vigentes en la fecha', () => {
+    const viejo = makeValor('viejo', '2025-01-01', '2025-12-31');
+    const otro = makeValor('otro', '2026-01-01', null, 'OTRO');
+    expect(tieneReemplazoVigente(viejo, [viejo, otro], ref)).toBe(false);
+    const nuevo = makeValor('nuevo', '2026-01-01', '2026-12-31');
+    expect(tieneReemplazoVigente(viejo, [viejo, nuevo], ref)).toBe(true);
   });
 });

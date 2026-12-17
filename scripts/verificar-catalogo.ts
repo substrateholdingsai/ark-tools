@@ -3,7 +3,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { CATALOGO_2026 } from '../src/data/valores-vigentes/catalogo';
-import { evaluarVigencia } from '../src/data/valores-vigentes/vigencia';
+import { evaluarLote, evaluarVigencia } from '../src/data/valores-vigentes/vigencia';
 import { ESTADOS } from '../src/tools/isn/data/estados';
 import { RECARGOS_YUCATAN_2026 } from '../src/tools/recargos/data/constantes';
 
@@ -24,15 +24,25 @@ for (const v of CATALOGO_2026) {
   console.log(`   Vigencia:  ${v.vigencia.inicio} → ${v.vigencia.fin ?? 'sin fin'}`);
   console.log(`   Estado:    ${r.mensaje}`);
 
+  if (v.provisional) console.log(`   ⚠️ PROVISIONAL: ${v.provisional}`);
+
   if (v.esProyeccion) proyecciones++;
-  if (r.estado === 'vencido' && v.criticidad === 'ALTA') criticosVencidos++;
 }
+
+// Críticos vencidos = vencidos SIN reemplazo vigente y de criticidad ALTA.
+const loteCatalogo = evaluarLote(CATALOGO_2026);
+criticosVencidos = loteCatalogo.criticos.length;
+const provisionalesVigentes = loteCatalogo.provisionales.length;
+const provisionalesCargados = CATALOGO_2026.filter((v) => v.provisional).length;
 
 console.log('\n' + '─'.repeat(80));
 console.log(`\n📊 RESUMEN:`);
 console.log(`   Total de valores:        ${CATALOGO_2026.length}`);
 console.log(`   Proyecciones pendientes: ${proyecciones}`);
 console.log(`   Críticos vencidos:       ${criticosVencidos}`);
+console.log(
+  `   Provisionales cargados:  ${provisionalesCargados} (vigentes hoy: ${provisionalesVigentes})`
+);
 
 if (proyecciones > 0) {
   console.log(`\n⚠️  Hay ${proyecciones} valores sin verificar contra fuente oficial.`);

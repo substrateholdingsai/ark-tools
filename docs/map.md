@@ -1,13 +1,13 @@
 # ARK LEDGER — Mapa del Proyecto y Estado Actual (map.md)
 
-**Versión:** 3.1 — Suite de 23 Herramientas + Bóveda Offline Criptográfica (Art. 30 CFF) + Motor de Marca Blanca (CANACO SERVYTUR MÉRIDA) + Workers AI / StayPuft + Facturapi v2 (CFDI 4.0) + GEO Engine (/llms.txt)
-**Fecha:** Noviembre 2026  
-**Rama:** `main` @ `e9a11f3` (`fix(catalogo): citar DOF 16/12/2020 (código 5607729) en CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ_2026` — desplegado en producción `ark-tools-production`, versión `515ed278-b229-4eef-86c6-1e45a7df5c84`, `/health` HTTP 200)  
+**Versión:** 3.2 (orden v104)
+**Fecha:** 2026-12-17
+**Estado al 2026-12-17:** producción = `f3efb7c` (versión Cloudflare `98e710a8`, deploy v97 del 2026-12-13); `main` = `d37cc05` (validador CFDI V2, sin desplegar). CI de GitHub sin correr desde 2026-12-05 por bloqueo de facturación de la cuenta: la puerta de calidad se corre a mano.
 **Worker:** `ark-tools-production` en `https://ledger.arksystems.site`  
 **Repositorio:** `https://github.com/substrateholdingsai/ark-tools`  
 **Mantenedor:** Substrate Holdings LLC
 
-> Este documento describe el **estado actual** del repositorio en `main`. Es la única fuente de verdad para conteos, rutas de API, migraciones y métricas de calidad. El detalle histórico de Sprints 1-34 se movió a `docs/changelog.md` (ver §8) para que este mapa se mantenga estable y no acumule conteos desactualizados.
+> Este documento describe el **estado actual** del repositorio en `main`. Es la única fuente de verdad para conteos, rutas de API, migraciones y métricas de calidad. El detalle histórico de Sprints 1-34 está en `docs/changelog.md` y la bitácora que vivía aquí se movió a `docs/historico/map-bitacora-2026.md` para que este mapa se mantenga estable y no acumule conteos desactualizados.
 
 ---
 
@@ -16,17 +16,17 @@
 | Métrica                        | Estado                                                                                                                                                                                                                                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Herramientas integradas**    | **23 de 23** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas` y `repse`)                                                                                                                                                               |
-| **Catálogo fiscal (DOF 2026)** | **22 entradas registradas** (16 valores base + 6 tasas ISN Yucatán); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **22/22**, 0 proyecciones                                                          |
+| **Catálogo fiscal (DOF 2026)** | **38 entradas registradas**: 22 de 2026 (16 valores base + 6 tasas ISN Yucatán) y 16 de 2027 (6 provisionales); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **38/38**, 0 proyecciones               |
 | **ISN Yucatán**                | **Versionado 2025/2026** (Art. 21–27 LGHY, Decreto 138/2025 y Decreto 147/2025): 2025 = **3.0%**, 2026 general = **3.75%**, 2026 micro/pequeña (1–50 emp.) = **3.0% neto** (−0.75% estímulo), gobierno estatal = **4.75% bruto** (estímulo no confirmado). Cédula Oficial AAFY exportable en CSV UTF-8 BOM |
 | **Ventanilla Tripartita**      | **CANACO — AAFY — SAT — IMSS**: Registro simultáneo (NRP IMSS 11 chars + REC Estatal AAFY), sincronización en D1 y distintivo `Tripartito AAFY-IMSS` en Padrón de Socios                                                                                                                                   |
-| **Migraciones D1**             | **0001 → 0016 aplicadas; 0017 y 0018 pendientes de aprobación** (`ark_tools_db`)                                                                                                                                                                                                                           |
+| **Migraciones D1**             | **0001 → 0022** en `migrations/`. `0022_firma_documentos` NO está aplicada en producción; el estado remoto de las demás se confirma con `wrangler d1 migrations list ark_tools_db --env production --remote` (ver §6)                                                                                      |
 | **Timbrado CFDI 4.0**          | **Facturapi v2** (Sandbox SAT `EKU9003173C9` + Producción). Rutas `/api/facturapi/*`. **Estado: `preview_only`** — timbrado en vivo deshabilitado hasta que el distribuidor ATEB/Facturapi firme precios por escrito. `ok: true` = pre-validación fiscal funciona, NO timbrado live                        |
 | **Approval Gate (StayPuft)**   | Bloquea POST timbrado y DELETE cancelación en `/api/facturapi/invoices` sin aprobación explícita de Pavel                                                                                                                                                                                                  |
 | **Workers AI / StayPuft**      | Conector v3.1, telemetría de neuronas/tokens, `/api/internal/ai/ask`, `/api/internal/metrics`                                                                                                                                                                                                              |
 | **Typecheck (TypeScript)**     | **0 errores** en modo estricto (`pnpm typecheck` → `tsc --noEmit`) — verificado                                                                                                                                                                                                                            |
 | **Linting (ESLint)**           | **0 errores, 0 advertencias** (`pnpm lint --max-warnings 0`) — verificado                                                                                                                                                                                                                                  |
 | **Formato (Prettier)**         | **100% uniforme** (`pnpm format:check` pasa) — verificado                                                                                                                                                                                                                                                  |
-| **Pruebas (Vitest)**           | **110 suites pasadas / 984 pruebas pasadas (100% de éxito en vitest run)** — verificado en puerta completa                                                                                                                                                                                                 |
+| **Pruebas (Vitest)**           | **183 archivos / 1,637 pruebas** en verde sobre `d37cc05` (corrida de Claude, 2026-12-17)                                                                                                                                                                                                                  |
 | **Compliance Multi-Tenant**    | **Marco LFPDPPP (DRAFT pendiente de revisión legal):** 3 docs en `docs/compliance/`, fuente parametrizada `src/data/compliance-legal.ts`, `LegalComplianceModal.tsx` conectado a `Footer.tsx` y `CanacoLandingPage.tsx`                                                                                    |
 | **GEO Engine**                 | `/llms.txt`, `/llms-full.txt`, `/robots.txt` generados dinámicamente desde el catálogo canónico (23 herramientas)                                                                                                                                                                                          |
 
@@ -361,11 +361,6 @@ Fuente única: `src/data/catalogo-herramientas.ts`. `TOTAL_HERRAMIENTAS = CATALO
 - `catalogo-herramientas.ts`: título/descripción de `timbrado` actualizado a **Facturapi PAC** (alimenta `/llms.txt` y el prompt de Noah).
 - **Se eliminaron/marcaron como reemplazadas** todas las referencias user-facing a PAC y "ATEB en modo preview" en `Footer.tsx`, `LandingPage.tsx`, `App.tsx`, `TimbradoFacturas.tsx` y `docs/instructivos/timbrado.md`. Esto se declara explícitamente arriba.
 
-### ⚠️ Aviso crítico para el walkthrough CANACO (lun 2026-11-16 10:00)
-
-- El timbrado está en **`preview_only`**: la pre-validación matemática y fiscal funciona (`ok: true`), pero el **timbrado en vivo ante el SAT está deshabilitado** hasta que los precios de distribuidor ATEB / Facturapi se firmen por escrito.
-- **No claimar** que el timbrado live está habilitado. El diagnóstico `ok` valida el motor de pre-validación, no el envío al PAC.
-
 ---
 
 ## 5. Valores Fiscales Vigentes (DOF 2026)
@@ -399,30 +394,34 @@ Catálogo en `src/data/valores-vigentes/catalogo.ts` — **22 entradas oficiales
 
 ---
 
-## 6. Migraciones D1 (0001 → 0018)
+## 6. Migraciones D1 (0001 → 0022)
 
-Las migraciones `0001`–`0016` están aplicadas en `ark_tools_db`; `0017` y `0018` están pendientes de aprobación:
+Lista de archivos en `migrations/`. `0022` está creada pero **no aplicada** en producción. Este mapa no afirma el estado remoto de las demás: confírmalo con `pnpm exec wrangler d1 migrations list ark_tools_db --env production --remote` (solo lectura).
 
-| #   | Archivo                                | Tabla / propósito                                                                                                       |
-| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 1   | `0001_initial_schema.sql`              | Esquema inicial (users, tenants, guia_progress, arkangel_ledger, activos_watchlist)                                     |
-| 2   | `0002_expediente_unico.sql`            | clients, expedientes, columnas client_id                                                                                |
-| 3   | `0003_native_auth.sql`                 | Auth nativo, sesiones, rate limits                                                                                      |
-| 4   | `0004_tenant_invitations.sql`          | tenant_invitations, tenant_memberships                                                                                  |
-| 5   | `0005_alegra_integration.sql`          | tenant_alegra_accounts, alegra_invoices (mantener por compatibilidad)                                                   |
-| 6   | `0006_ai_usage_paywall.sql`            | ai_usage (cuota y paywall Workers AI)                                                                                   |
-| 7   | `0007_leads_crm.sql`                   | leads_ark_tools (CRM prospectos)                                                                                        |
-| 8   | `0008_tenant_subscriptions.sql`        | tenant_subscriptions (billing/Pro)                                                                                      |
-| 9   | `0009_canaco_buzon_documental.sql`     | Buzón Documental CANACO                                                                                                 |
-| 10  | `0010_sentinela_regulatory_events.sql` | sentinela_regulatory_events (alertas regulatorias)                                                                      |
-| 11  | `0011_billing_webhook_events.sql`      | billing_webhook_events                                                                                                  |
-| 12  | `0012_staypuft_audit_log.sql`          | staypuft_audit_log (bitácora inmutable operador StayPuft)                                                               |
-| 13  | `0013_staypuft_ai_telemetry.sql`       | staypuft_ai_telemetry (CREATE TABLE IF NOT EXISTS, idempotente; auto-create en runtime + try/catch, métricas nunca 500) |
-| 14  | `0014_canaco_lifecycle.sql`            | Ciclo de vida CANACO, pagos, consentimientos y solicitudes ARCO                                                         |
-| 15  | `0015_canaco_structured_employees.sql` | Datos estructurados de empleados CANACO                                                                                 |
-| 16  | `0016_canaco_delegaciones.sql`         | Delegaciones CANACO y asignaciones a registros del CRM                                                                  |
-| 17  | `0017_canaco_comms_jobs.sql`           | Índice CRM de trabajos de comunicaciones CANACO y recibos del worker                                                    |
-| 18  | `0018_canaco_sales_consent.sql`        | Consentimiento específico de Sales y vínculos de comunicaciones CANACO                                                  |
+| #   | Archivo                                | Tabla / propósito                                                                                                         |
+| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `0001_initial_schema.sql`              | Esquema inicial (users, tenants, guia_progress, arkangel_ledger, activos_watchlist)                                       |
+| 2   | `0002_expediente_unico.sql`            | clients, expedientes, columnas client_id                                                                                  |
+| 3   | `0003_native_auth.sql`                 | Auth nativo, sesiones, rate limits                                                                                        |
+| 4   | `0004_tenant_invitations.sql`          | tenant_invitations, tenant_memberships                                                                                    |
+| 5   | `0005_alegra_integration.sql`          | tenant_alegra_accounts, alegra_invoices (mantener por compatibilidad)                                                     |
+| 6   | `0006_ai_usage_paywall.sql`            | ai_usage (cuota y paywall Workers AI)                                                                                     |
+| 7   | `0007_leads_crm.sql`                   | leads_ark_tools (CRM prospectos)                                                                                          |
+| 8   | `0008_tenant_subscriptions.sql`        | tenant_subscriptions (billing/Pro)                                                                                        |
+| 9   | `0009_canaco_buzon_documental.sql`     | Buzón Documental CANACO                                                                                                   |
+| 10  | `0010_sentinela_regulatory_events.sql` | sentinela_regulatory_events (alertas regulatorias)                                                                        |
+| 11  | `0011_billing_webhook_events.sql`      | billing_webhook_events                                                                                                    |
+| 12  | `0012_staypuft_audit_log.sql`          | staypuft_audit_log (bitácora inmutable operador StayPuft)                                                                 |
+| 13  | `0013_staypuft_ai_telemetry.sql`       | staypuft_ai_telemetry (CREATE TABLE IF NOT EXISTS, idempotente; auto-create en runtime + try/catch, métricas nunca 500)   |
+| 14  | `0014_canaco_lifecycle.sql`            | Ciclo de vida CANACO, pagos, consentimientos y solicitudes ARCO                                                           |
+| 15  | `0015_canaco_structured_employees.sql` | Datos estructurados de empleados CANACO                                                                                   |
+| 16  | `0016_canaco_delegaciones.sql`         | Delegaciones CANACO y asignaciones a registros del CRM                                                                    |
+| 17  | `0017_canaco_comms_jobs.sql`           | Índice CRM de trabajos de comunicaciones CANACO y recibos del worker                                                      |
+| 18  | `0018_canaco_sales_consent.sql`        | Consentimiento específico de Sales y vínculos de comunicaciones CANACO                                                    |
+| 19  | `0019_tenant_status.sql`               | Columnas `status` (active/inactive) e `inactive_at` en tenants                                                            |
+| 20  | `0020_facturapi_renombre.sql`          | Renombra `tenant_alegra_accounts` a `tenant_facturapi_accounts` y sus columnas `alegra_*` a `facturapi_*`                 |
+| 21  | `0021_cfdi_validaciones.sql`           | `cfdi_validaciones`: huella y resultado de cada validación de CFDI (sin XML) con índices por tenant/fecha, SHA-256 y UUID |
+| 22  | `0022_firma_documentos.sql`            | `firma_documentos`, `firma_firmantes`, `firma_eventos` (firma Mifiel). **No aplicada**                                    |
 
 > **No aplicar migraciones remotamente sin aprobación de Pavel.** Local only.
 
@@ -441,8 +440,7 @@ balances de créditos.
 El proxy Ledger usa `SALES_WORKER_URL`, `SALES_WORKER_INTERNAL_KEY` y
 `CANACO_SALES_TENANT_ID` desde la configuración del Worker; el secreto nunca se expone a la SPA.
 `CANACO_SALES_TENANT_ID` debe coincidir exactamente con el tenant Ledger y con
-`CAMPAIGN_ALLOWED_TENANTS` de Sales. Las migraciones Ledger 0017 y 0018 siguen pendientes de
-aplicación: crean los trabajos y vínculos y agregan el consentimiento específico para Sales.
+`CAMPAIGN_ALLOWED_TENANTS` de Sales. Las migraciones Ledger 0017 y 0018 (estado remoto por confirmar, ver §6): crean los trabajos y vínculos y agregan el consentimiento específico para Sales.
 El consentimiento previo de Arkangel no sustituye al nuevo consentimiento; los contactos
 existentes deben otorgarlo explícitamente. Al capturar un prospecto no demo con ese consentimiento,
 Ledger ingiere el contacto en Sales y guarda el ID devuelto en el vínculo por tenant, sin deducirlo
@@ -464,41 +462,27 @@ Vitest omite la prueba entre repositorios. La puesta en marcha requiere configur
 los secretos, aplicar las migraciones pendientes y desplegar ambos workers. Nada de ello se ejecutó
 durante esta construcción.
 
-## 9. Firma electrónica Mifiel (v80): plomería back end, solo huella, sandbox
+## 7. Puerta Completa de Calidad
+
+Corrida de Claude el 2026-12-17 sobre `d37cc05` más los cambios de documentos de la orden v104 (Linux, Node 22):
+
+| Comando                                  | Resultado                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm typecheck` (`tsc --noEmit`)        | ✅ sin errores                                                                                 |
+| `pnpm lint` (`eslint --max-warnings 0`)  | ✅ sin errores ni advertencias                                                                 |
+| `pnpm format:check` (`prettier --check`) | ✅ "All matched files use Prettier code style!"                                                |
+| `pnpm verify:catalogo`                   | ✅ 38 entradas (22 de 2026 + 16 de 2027, 6 provisionales), 0 proyecciones, 0 críticos vencidos |
+| `pnpm test` (`vitest run`)               | ✅ 183 archivos / 1,637 pruebas, ~100 s                                                        |
+
+> En Windows (clon de Pavel, 2026-12-16) `vitest run` no llegó al resumen final en 13 minutos. Pendiente de diagnóstico; ver el reporte de la orden v104.
+
+---
+
+## 8. Firma electrónica Mifiel (v80): plomería back end, solo huella, sandbox
 
 Rutas `POST/GET /api/firma/documentos*`, `GET /api/firma/documentos/:id/xml`, `GET /api/firma/documentos/:id/firmado` y webhook público `POST /api/webhooks/mifiel/:token`. Se envía a Mifiel solo `original_hash` (SHA-256) y `name`; Ledger nunca recibe ni reenvía el PDF y no implementa e.firma (no `Certificate.create` ni `/keys`). `MIFIEL_BASE_URL` distinta al sandbox bloquea toda `/api/firma/*` con 403 `blocked_reason: 'mifiel_live_disabled'`; sin credenciales responde 503. Migración `0022_firma_documentos.sql` creada pero **no aplicada**. Pendientes: UI "Mandar a firmar", verificación de firma del webhook y constancia NOM-151 en sandbox.
 
 ---
-
-## 7. Puerta Completa de Calidad (verificación en este commit)
-
-Ejecutada localmente antes de revisar este mapa:
-
-| Comando                                  | Resultado                                                                         |
-| ---------------------------------------- | --------------------------------------------------------------------------------- |
-| `pnpm typecheck` (`tsc --noEmit`)        | ✅ PASS — 0 errores TypeScript                                                    |
-| `pnpm lint` (`eslint --max-warnings 0`)  | ✅ PASS — 0 errores, 0 advertencias                                               |
-| `pnpm format:check` (`prettier --check`) | ✅ PASS — repositorio 100% uniforme                                               |
-| `pnpm verify:catalogo`                   | ✅ PASS — 22/22 entradas del catálogo + recargos Yucatán 2.07%, 0 proyecciones    |
-| `pnpm test` (`vitest run`)               | ✅ PASS — 110 suites pasadas / 984 pruebas pasadas (100% de éxito en vitest run). |
-
-> `map.md` solo afirma "100% uniforme" de formato porque `pnpm format:check` pasó en este commit.
-
----
-
-## 8. Bitácora de Sprints (histórico)
-
-El detalle cronológico de **Sprints 1-34** (incluyendo el evolución de conteos de herramientas 13→14→15→18→19→20, conteos de pruebas, correcciones de formato, catálogo sincronizado, etc.) se encuentra en `docs/changelog.md`. Este mapa (`map.md`) se mantiene como **estado actual** únicamente; `docs/changelog.md` conserva el historial completo para referencia y auditoría.
-
-### Fases fiscales 2026 — 18 de noviembre de 2026
-
-- **Fase 1 — Hardcodes eliminados:** StayPuft consume ISN Yucatán desde `estados.ts` con fail-closed; retención clínicas usa constantes citadas; cierre-nómina, RESICO y SPEI eliminan defaults fiscales duplicados.
-- **Fase 2 — ISN Yucatán al catálogo:** seis valores 2025/2026 migrados a `catalogo.ts`; `estados.ts` consume `getValor`; vigencia y escáner validados.
-- **Fase 3 — Selector Federal/Estatal:** recargos admite `federal` y `estatal_yucatan`; Yucatán usa 2.07% según Art. 56, Decreto 140/2025; CANACO prioriza Yucatán y ARK conserva federal.
-
----
-
-**Nota de verificación para el walkthrough CANACO (lun 2026-11-16 10:00, actualizada 18-nov-2026):** 23 herramientas (13 esenciales PyME/CANACO + 10 corporativo/forense/Yucatán), timbrado `preview_only` (Facturapi Sandbox SAT `EKU9003173C9`), ISN Yucatán 3.75% bruto / 3.0% neto MIPyME 2026 + Cédula Oficial AAFY, recargos estatales Yucatán 2.07% (Art. 56, Decreto 140/2025), Cierre de Nómina + Layout IDSE/DISPMAG (175 chars, longitud Ledger no confirmada por manual oficial IMSS), Ventanilla Tripartita CANACO (NRP + REC + distintivo AAFY-IMSS), WhatsApp Studio, formato Prettier verificado (100%), typecheck 0, lint 0/0, catálogo 22/22, pruebas 110 suites / 984 tests (100%).
 
 ## Nota de alcance — Bóveda Offline (.zip) y verificación "2034 sin servidor"
 

@@ -29,7 +29,10 @@ import {
 import { useExpediente, type CreateClientInput } from '@/context/ExpedienteContext';
 import { useOptionalAuth } from '@/context/AuthContext';
 import type { ClientRecord, ExpedienteRecord, TipoCliente } from '@/lib/apiClient';
+import { ESTADOS } from '@/tools/isn/data/estados';
 import { GlassButton } from './ui/GlassButton';
+import { Select } from './ds/Select';
+import { Field } from './ds/Field';
 import { PapelDeTrabajoModal } from './PapelDeTrabajoModal';
 
 export function ExpedienteSelector() {
@@ -41,6 +44,7 @@ export function ExpedienteSelector() {
     isLoadingExpedientes,
     setActiveClient,
     createClient,
+    updateClient,
     loadDemoData,
     clearDemoData,
   } = useExpediente();
@@ -121,6 +125,27 @@ export function ExpedienteSelector() {
                     <Sparkles size={9} className="text-amber-600" />
                     <span>Demo</span>
                   </span>
+                )}
+
+                {activeClient.tipo !== 'trabajador' && (
+                  <Field htmlFor="giro-activo" label="Giro">
+                    <Select
+                      id="giro-activo"
+                      value={activeClient.metadata?.sector === 'medicina' ? 'medicina' : 'general'}
+                      onChange={(e) => {
+                        const next = e.target.value;
+                        void updateClient(activeClient.id, {
+                          metadata: {
+                            ...(activeClient.metadata || {}),
+                            sector: next === 'medicina' ? 'medicina' : 'general',
+                          },
+                        });
+                      }}
+                    >
+                      <option value="general">General</option>
+                      <option value="medicina">Médico o clínica</option>
+                    </Select>
+                  </Field>
                 )}
 
                 <button
@@ -411,6 +436,8 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
   const [autoSdi, setAutoSdi] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sector, setSector] = useState<'general' | 'medicina'>('general');
+  const [entidad, setEntidad] = useState('');
 
   // Auto cálculo de SDI sugerido cuando se escribe el salario diario
   const handleSalarioDiarioChange = (val: number | '') => {
@@ -432,6 +459,10 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
     setIsSaving(true);
     setError(null);
     try {
+      const metadata: Record<string, unknown> = {};
+      if (sector === 'medicina') metadata.sector = 'medicina';
+      if (entidad) metadata.entidad = entidad;
+      const hasMetadata = Object.keys(metadata).length > 0;
       await onCreate({
         tipo,
         nombre: nombre.trim(),
@@ -445,6 +476,7 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
           typeof salarioDiario === 'number' && typeof sdi === 'number' && salarioDiario > 0
             ? Math.round((sdi / salarioDiario) * 1000000) / 1000000
             : 1.049315,
+        ...(hasMetadata ? { metadata } : {}),
       });
     } catch (err) {
       setError(String(err));
@@ -524,6 +556,32 @@ function CreateClientModal({ initialName, onClose, onCreate }: CreateClientModal
               className="focus:outline-hidden w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-navy"
             />
           </div>
+
+          {/* Giro y Entidad federativa */}
+          {tipo !== 'trabajador' && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field htmlFor="giro" label="Giro">
+                <Select
+                  id="giro"
+                  value={sector}
+                  onChange={(e) => setSector(e.target.value as 'general' | 'medicina')}
+                >
+                  <option value="general">General</option>
+                  <option value="medicina">Médico o clínica</option>
+                </Select>
+              </Field>
+              <Field htmlFor="entidad" label="Entidad federativa">
+                <Select id="entidad" value={entidad} onChange={(e) => setEntidad(e.target.value)}>
+                  <option value="">Sin especificar</option>
+                  {ESTADOS.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.nombre}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </div>
+          )}
 
           {/* RFC y CURP */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

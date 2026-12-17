@@ -8,9 +8,6 @@ export type {
   FlujoAnualComparativo,
   ResultadoComparativaFiscal,
   PresetActivoFiscal,
-  ParametrosLeasing,
-  ProyeccionMes,
-  ResumenLeasing,
 } from './types';
 export {
   PARAMETROS_FISCAL_DEFAULT,
@@ -18,15 +15,9 @@ export {
   obtenerReglasFiscalesActivo,
   compararLeasingFiscal,
   estimarRentaLeasingSugerida,
-  PARAMETROS_DEFAULT,
-  PRESETS_MODELO,
-  proyectarMeses,
-  calcularResumenLeasing,
   formatearMXN,
 } from './lib/calcularLeasing';
 export {
   generarCSVComparativaFiscal,
   descargarCSVComparativaFiscal,
-  generarCSVProyeccion,
-  descargarCSVProyeccion,
 } from './lib/exportarProyeccion';

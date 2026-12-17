@@ -2,7 +2,7 @@
 
 [![Producción](https://img.shields.io/badge/Producci%C3%B3n-ledger.arksystems.site-0A192F?style=for-the-badge&logo=cloudflare&logoColor=D4AF37)](https://ledger.arksystems.site)
 [![Herramientas](https://img.shields.io/badge/Herramientas_Fiscales-23_de_23_Vigentes-emerald?style=for-the-badge)](src/data/catalogo-herramientas.ts)
-[![Valores DOF](https://img.shields.io/badge/Auditor%C3%ADa_DOF_2026-8%2F8_Oficiales-gold?style=for-the-badge)](src/data/valores-vigentes/catalogo.ts)
+[![Valores DOF](https://img.shields.io/badge/Auditor%C3%ADa_DOF-38%2F38_Oficiales-gold?style=for-the-badge)](src/data/valores-vigentes/catalogo.ts)
 [![GEO Engine](https://img.shields.io/badge/GEO_Engine-%2Fllms.txt-blue?style=for-the-badge)](https://ledger.arksystems.site/llms.txt)
 
 Suite integral de **23 herramientas fiscales, laborales, forenses y de compliance** diseñada para contadores públicos, firmas legales y directores de finanzas en México. Construida sobre arquitectura de borde global con **Cloudflare Workers, D1 Database, Workers AI (Llama 3.3 70B), WebCrypto y Bóveda Offline Criptográfica (Art. 30 CFF)**.
@@ -50,61 +50,64 @@ Implementación en producción para la **Cámara Nacional de Comercio, Servicios
 
 ---
 
-## 🧰 Catálogo Canónico de las 22 Herramientas
+## 🧰 Catálogo Canónico de las 23 Herramientas
 
 Cada herramienta cuenta con cédula de trabajo, validación normativa, exportación de datos (CSV con BOM UTF-8) y su respectivo instructivo en [`docs/instructivos/`](docs/instructivos/README.md):
 
 ### I. Fiscal y Laboral (Expediente Único + Cédula Oficial PDF/QR)
 
-|  #  | ID              | Herramienta                                   | Fundamento y Alcance                                                                                                                                                                   |
-| :-: | :-------------- | :-------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|  1  | `isn`           | **Calculadora de Impuesto Sobre Nómina**      | Tasas oficiales de los 32 estados de la República (Yucatán 3.75% bruto / 3.0% neto MIPyME 2026, Decreto 138/2025 + 147/2025, CDMX, NL, Edomex) con sobretasas y exenciones.            |
-|  2  | `sbc`           | **Calculadora de Salario Base de Cotización** | Integración del SBC conforme al Art. 27 y 28 de la LSS, factores de integración LFT, días de vacaciones dignas y tope de 25 UMAs.                                                      |
-|  3  | `nomina`        | **Calculadora de Nómina Rápida 2026**         | Retención de ISR mensual (Art. 96 LISR / Anexo 8 RMF), cuotas obrero-patronales IMSS 2026 y subsidio al empleo.                                                                        |
-|  4  | `finiquitos`    | **Finiquitos y Liquidaciones LFT**            | Cuantificación de aguinaldo (Art. 87), vacaciones (Art. 76), prima vacacional (Art. 80), prima de antigüedad (Art. 162) e indemnización (Arts. 48 y 50).                               |
-|  5  | `resico`        | **Calculadora y Cédula RESICO 2026**          | Régimen Simplificado de Confianza: Personas Físicas (tasas marginales 1% al 2.5%, retención 1.25%) y Personas Morales (flujo de efectivo 30%), con control del tope de \$3.5M / \$35M. |
-|  6  | `cierre-nomina` | **Cierre de Nómina Masivo (Batch DOF)**       | Auditoría masiva de nómina multi-empresa cruzando CFDI timbrados vs registros de asistencia y horas extras (LFT Art. 132).                                                             |
-|  7  | `recargos`      | **Actualización y Recargos Fiscales (CFF)**   | Cálculo de actualización inflacionaria vía serie histórica INPC oficial (Art. 17-A CFF) y recargos por mora (1.47% mensual LIF Art. 8 / CFF Art. 21).                                  |
-|  8  | `modalidad40`   | **Simulador de Modalidad 40 (IMSS)**          | Proyección actuarial Ley 73 con cuota vigente (14.438%), auditoría del tope de inscripción DOF (salario previo + 1 UMA), ROI y pensión neta.                                           |
+|  #  | ID                   | Herramienta                                      | Fundamento y Alcance                                                                                                                                                                   |
+| :-: | :------------------- | :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|  1  | `isn`                | **Calculadora de Impuesto Sobre Nómina**         | Tasas oficiales de los 32 estados de la República (Yucatán 3.75% bruto / 3.0% neto MIPyME 2026, Decreto 138/2025 + 147/2025, CDMX, NL, Edomex) con sobretasas y exenciones.            |
+|  2  | `sbc`                | **Calculadora de Salario Base de Cotización**    | Integración del SBC conforme al Art. 27 y 28 de la LSS, factores de integración LFT, días de vacaciones dignas y tope de 25 UMAs.                                                      |
+|  3  | `nomina`             | **Calculadora de Nómina Rápida 2026**            | Retención de ISR mensual (Art. 96 LISR / Anexo 8 RMF), cuotas obrero-patronales IMSS 2026 y subsidio al empleo.                                                                        |
+|  4  | `finiquitos`         | **Finiquitos y Liquidaciones LFT**               | Cuantificación de aguinaldo (Art. 87), vacaciones (Art. 76), prima vacacional (Art. 80), prima de antigüedad (Art. 162) e indemnización (Arts. 48 y 50).                               |
+|  5  | `resico`             | **Calculadora y Cédula RESICO 2026**             | Régimen Simplificado de Confianza: Personas Físicas (tasas marginales 1% al 2.5%, retención 1.25%) y Personas Morales (flujo de efectivo 30%), con control del tope de \$3.5M / \$35M. |
+|  6  | `cierre-nomina`      | **Cierre de Nómina Masivo (Batch DOF)**          | Auditoría masiva de nómina multi-empresa cruzando CFDI timbrados vs registros de asistencia y horas extras (LFT Art. 132).                                                             |
+|  7  | `recargos`           | **Actualización y Recargos Fiscales (CFF)**      | Cálculo de actualización inflacionaria vía serie histórica INPC oficial (Art. 17-A CFF) y recargos por mora (2.07% mensual: prórroga 1.38% LIF 2026 Art. 11 + 50% CFF Art. 21).        |
+|  8  | `modalidad40`        | **Simulador de Modalidad 40 (IMSS)**             | Proyección actuarial Ley 73 con cuota vigente (14.438%), auditoría del tope de inscripción DOF (salario previo + 1 UMA), ROI y pensión neta.                                           |
+|  9  | `retencion-clinicas` | **Retención 2% Clínicas y Hospitales (Yucatán)** | Retención del 2% sobre honorarios médicos (Arts. 20-Bis a 20-Quinquies LGHY), formatos AAFY-30 y AAFY-31. Solo Yucatán.                                                                |
 
 ### II. Patrimonial y Análisis Financiero
 
 |  #  | ID                | Herramienta                     | Fundamento y Alcance                                                                                                                         |
 | :-: | :---------------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------- |
-|  9  | `balance-general` | **Balance General Comparativo** | Análisis Horizontal (AH %) y Vertical (AV %) con validación matemática estricta de la ecuación contable $A = P + C$ (tolerancia \$0.02 MXN). |
+| 10  | `balance-general` | **Balance General Comparativo** | Análisis Horizontal (AH %) y Vertical (AV %) con validación matemática estricta de la ecuación contable $A = P + C$ (tolerancia \$0.02 MXN). |
 
 ### III. SAT y Auditoría Forense de CFDI 4.0
 
-|  #  | ID                     | Herramienta                           | Fundamento y Alcance                                                                                                                                                                                                |
-| :-: | :--------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 10  | `xml-excel`            | **Conversor Masivo XML a Excel**      | Procesamiento por lotes de comprobantes CFDI 4.0 / 3.3 con desglose de impuestos retenidos/trasladados y exportación instantánea.                                                                                   |
-| 11  | `validador`            | **Validador y Auditor de XMLs**       | Inspección estructural de esquemas XSD, vigencia del Certificado de Sello Digital (CSD) y congruencia de nodos tributarios.                                                                                         |
-| 12  | `anexo24`              | **Motor de Conciliación Anexo 24**    | Cruce de XMLs emitidos vs metadata SAT y generación automatizada de balanza Anexo 24 y pólizas contables para Contpaqi/COI.                                                                                         |
-| 13  | `auditor-cfdi-atipico` | **Detector Forense de CFDI Atípicos** | Detección pericial de anomalías con Ley de Benford, Z-Score, alertas de pagos en efectivo > \$2,000 (Art. 27 LISR), cancelaciones extemporáneas (Art. 29-A CFF) y cruce con la lista negra de EFOS (Art. 69-B CFF). |
+|  #  | ID                     | Herramienta                           | Fundamento y Alcance                                                                                                                                                                                                                                      |
+| :-: | :--------------------- | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11  | `xml-excel`            | **Conversor Masivo XML a Excel**      | Procesamiento por lotes de comprobantes CFDI 4.0 / 3.3 con desglose de impuestos retenidos/trasladados y exportación instantánea.                                                                                                                         |
+| 12  | `validador`            | **Validador y Auditor de XMLs**       | Revisión de formato y consistencia (17 códigos de regla), aviso de efectivo > \$2,000 e IVA no trasladado por separado. No valida el XSD oficial, no verifica sellos ni consulta el estatus en el SAT.                                                    |
+| 13  | `anexo24`              | **Motor de Conciliación Anexo 24**    | Cruce de XMLs emitidos vs metadata SAT y generación automatizada de balanza Anexo 24 y pólizas contables para Contpaqi/COI.                                                                                                                               |
+| 14  | `auditor-cfdi-atipico` | **Detector Forense de CFDI Atípicos** | Detección pericial de anomalías con Ley de Benford, Z-Score, alertas de pagos en efectivo > \$2,000 (Art. 27 LISR), cancelaciones extemporáneas (Art. 29-A CFF) y cruce contra una lista interna de muestra de RFC (no es la lista oficial 69-B del SAT). |
 
 ### IV. Cobros y Facturación Fiscal B2B
 
-|  #  | ID         | Herramienta                                         | Fundamento y Alcance                                                                                                                                                                                                    |
-| :-: | :--------- | :-------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 14  | `spei`     | **Generador de Enlaces de Cobro SPEI**              | Liquidación de honorarios contables mediante transferencias interbancarias y checkout Clip con desglose de comisiones y MSI.                                                                                            |
-| 15  | `leasing`  | **Simulador Fiscal: Leasing vs Crédito vs Contado** | Comparador tripartito con topes de deducción vehicular (\$175k / \$250k MOI LISR Art. 36 Fracc. II vs \$200 / \$285 diarios en rentas LISR Art. 28 Fracc. XIII), cómputo, maquinaria y opciones terminales CFF Art. 15. |
-| 16  | `timbrado` | **Cobros y Timbrado CFDI 4.0 (Facturapi v2)**       | Conexión multi-empresa para emisión, timbrado oficial y cancelación con motivos SAT de facturas CFDI 4.0.                                                                                                               |
+|  #  | ID          | Herramienta                                         | Fundamento y Alcance                                                                                                                                                                                                    |
+| :-: | :---------- | :-------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15  | `spei`      | **Generador de Enlaces de Cobro SPEI**              | Liquidación de honorarios contables mediante transferencias interbancarias y checkout Clip con desglose de comisiones y MSI.                                                                                            |
+| 16  | `leasing`   | **Simulador Fiscal: Leasing vs Crédito vs Contado** | Comparador tripartito con topes de deducción vehicular (\$175k / \$250k MOI LISR Art. 36 Fracc. II vs \$200 / \$285 diarios en rentas LISR Art. 28 Fracc. XIII), cómputo, maquinaria y opciones terminales CFF Art. 15. |
+| 17  | `timbrado`  | **Cobros y Timbrado CFDI 4.0 (Facturapi v2)**       | Conexión multi-empresa para emisión, timbrado oficial y cancelación con motivos SAT de facturas CFDI 4.0.                                                                                                               |
+| 18  | `caja-codi` | **Cobro con CoDi (Ark Caja)**                       | Enlace externo a caja.arksystems.site para cobrar con CoDi sin terminal; no procesa tarjetas ni efectivo desde Ledger.                                                                                                  |
 
 ### V. Compliance y Defensa Jurídica
 
-|  #  | ID                 | Herramienta                                  | Fundamento y Alcance                                                                                                                         |
-| :-: | :----------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| 17  | `guia-sat-imss`    | **Guía Interactiva de Actos de Molestia**    | Protocolo de 8 pasos para atención de visitas domiciliarias, revisiones de gabinete, cartas invitación y embargos, con plazos del CFF y LSS. |
-| 18  | `auditor-cobranza` | **Auditoría Legal de Cobranza**              | Evaluación de 43 conductas tipificadas bajo el Art. 284 Bis del Código Penal Federal, CONDUSEF y PROFECO, con certificación inmutable en D1. |
-| 19  | `mapa-activos`     | **Mapa de Activos Virtuales y Cripto**       | Matriz regulatoria fiscal y de prevención de lavado de dinero (LFPIORPI / Ley Fintech) para tenencia y custodia de criptoactivos.            |
-| 20  | `monitor-lfpiorpi` | **Monitor de Actividades Vulnerables (PLD)** | Detección de umbrales en UMA 2026 para Identificación (1,605 UMA) y Aviso ante la UIF-SAT (3,210 UMA) con regla de acumulación de 6 meses.   |
+|  #  | ID                 | Herramienta                                  | Fundamento y Alcance                                                                                                                                           |
+| :-: | :----------------- | :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 19  | `guia-sat-imss`    | **Guía Interactiva de Actos de Molestia**    | Protocolo de 8 pasos para atención de visitas domiciliarias, revisiones de gabinete, cartas invitación y embargos, con plazos del CFF y LSS.                   |
+| 20  | `auditor-cobranza` | **Auditoría Legal de Cobranza**              | Evaluación de 43 conductas tipificadas bajo el Art. 284 Bis del Código Penal Federal, CONDUSEF y PROFECO, con certificación inmutable en D1.                   |
+| 21  | `mapa-activos`     | **Mapa de Activos Virtuales y Cripto**       | Matriz regulatoria fiscal y de prevención de lavado de dinero (LFPIORPI / Ley Fintech) para tenencia y custodia de criptoactivos.                              |
+| 22  | `monitor-lfpiorpi` | **Monitor de Actividades Vulnerables (PLD)** | Detección de umbrales en UMA 2026 para Identificación (1,605 UMA) y Aviso ante la UIF-SAT (3,210 UMA) con regla de acumulación de 6 meses.                     |
+| 23  | `repse`            | **Rastreador REPSE**                         | Control de proveedores de servicios especializados con registro REPSE (LFT Arts. 13 y 15), alertas de vencimiento a 30/60/90 días. No consulta el padrón STPS. |
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
 - **Runtime de Borde:** Cloudflare Workers (`compatibility_date = "2024-10-11"`, `nodejs_compat`).
-- **Base de Datos Distribuida:** Cloudflare D1 (`ark_tools_db`, SQLite multi-tenant, 13 migraciones).
+- **Base de Datos Distribuida:** Cloudflare D1 (`ark_tools_db`, SQLite multi-tenant, 22 migraciones; 0022 sin aplicar en producción).
 - **Inteligencia Artificial:** Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct`).
 - **Almacenamiento de Objetos:** Cloudflare R2 (`CANACO_DOCS`).
 - **Frontend:** React 18, TypeScript (modo estricto), Vite 5, Tailwind CSS y Lucide Icons.
@@ -163,7 +166,7 @@ pnpm typecheck        # tsc --noEmit (0 errores de tipos en TypeScript estricto)
 pnpm lint             # ESLint (falla con cualquier warning)
 pnpm format:check     # Prettier --check en todo el repositorio
 pnpm test             # Suite completa de pruebas en Vitest
-pnpm verify:catalogo  # Auditoría pericial DOF de los valores fiscales vigentes (8/8 oficiales)
+pnpm verify:catalogo  # Auditoría pericial DOF de los valores fiscales vigentes (38/38 oficiales)
 ```
 
 ---

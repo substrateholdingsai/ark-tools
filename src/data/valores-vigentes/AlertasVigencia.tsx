@@ -16,14 +16,19 @@ export function AlertasVigencia({
   config?: Partial<ConfigVigencia>;
   onVerTodos?: () => void;
 } = {}) {
-  const { criticos, vencidos, proximosAVencer } = useEstadoCatalogo(config);
+  const { criticos, vencidos, proximosAVencer, provisionales } = useEstadoCatalogo(config);
 
   // Nada que reportar
-  if (criticos.length === 0 && vencidos.length === 0 && proximosAVencer.length === 0) {
+  if (
+    criticos.length === 0 &&
+    vencidos.length === 0 &&
+    proximosAVencer.length === 0 &&
+    provisionales.length === 0
+  ) {
     return null;
   }
 
-  const todas = [...criticos, ...vencidos, ...proximosAVencer];
+  const todas = [...criticos, ...vencidos, ...proximosAVencer, ...provisionales];
 
   // Deduplicar por ID (un valor puede estar en criticos y vencidos)
   const unicas = Array.from(new Map(todas.map((v) => [v.id, v])).values());
@@ -48,7 +53,7 @@ export function AlertasVigencia({
             }`}
           >
             <span className="min-w-0 flex-1 break-words font-inter text-sm text-ink">
-              {v.nombre} — {vigencia.mensaje}
+              {v.nombre} — {v.provisional ? `PROVISIONAL: ${v.provisional}` : vigencia.mensaje}
             </span>
             <a
               href={v.fuente.urlDOF}

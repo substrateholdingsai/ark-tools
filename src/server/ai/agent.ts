@@ -175,7 +175,7 @@ CATÁLOGO OFICIAL DE LAS ${TOTAL_HERRAMIENTAS} HERRAMIENTAS DE ARK LEDGER:
       (preview_only) hasta que los precios de distribuidor ATEB/Facturapi se firmen por escrito
       y Pavel lo apruebe en chat.
 10. Calculadora Leasing ('leasing'):
-    - Comparador financiero-fiscal entre arrendamiento puro, financiero y crédito tradicional con topes de deducción Art. 28 LISR.
+    - Comparador financiero-fiscal entre arrendamiento puro, crédito bancario y compra de contado, con topes de deducción LISR Art. 28 Fracc. XIII y 36 Fracc. II.
 11. Guía SAT/IMSS ('guia-sat-imss'):
     - Protocolo de 8 pasos para atención de requerimientos, auditorías y cartas invitación con control de plazos legales (CFF).
 12. Auditoría Legal de Cobranza ('auditor-cobranza'):

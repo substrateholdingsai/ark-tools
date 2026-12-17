@@ -1,24 +1,4 @@
 import type { ValorFiscal, ResultadoVigencia, ConfigVigencia } from './tipos';
-import { CATALOGO_2026 } from './catalogo';
-
-const IDS_CATALOGO: ReadonlySet<string> = new Set(CATALOGO_2026.map((v) => v.id));
-
-/**
- * Id del mismo valor para el ejercicio siguiente, si el id lleva año
- * (ISN_YUC_2025_GENERAL -> ISN_YUC_2026_GENERAL) y ese valor está en el catálogo.
- * Un valor vencido con sucesor es histórico a propósito (cálculos fechados), no un pendiente.
- */
-export function idSucesorEnCatalogo(
-  id: string,
-  ids: ReadonlySet<string> = IDS_CATALOGO
-): string | null {
-  const m = id.match(/(^|_)(\d{4})(_|$)/);
-  if (!m || m.index === undefined) return null;
-  const anio = Number(m[2]);
-  const inicio = m.index + (m[1] ?? '').length;
-  const sucesor = `${id.slice(0, inicio)}${anio + 1}${id.slice(inicio + 4)}`;
-  return ids.has(sucesor) ? sucesor : null;
-}
 
 const CONFIG_DEFAULT: ConfigVigencia = {
   diasAlerta: 60,
@@ -53,7 +33,7 @@ export function evaluarVigencia(
   valor: ValorFiscal,
   config: Partial<ConfigVigencia> = {}
 ): ResultadoVigencia {
-  const cfg = { ...CONFIG_DEFAULT, ...config };
+  const cfg = { ...CONFIG_DEFAULT, fechaReferencia: new Date(), ...config };
   const hoy = cfg.fechaReferencia;
   const desde = parseFechaISO(valor.vigencia.inicio);
 
@@ -91,15 +71,6 @@ export function evaluarVigencia(
 
   // Vencido
   if (dias < 0) {
-    const sucesor = idSucesorEnCatalogo(valor.id);
-    if (sucesor) {
-      return {
-        estado: 'historico',
-        diasRestantes: dias,
-        mensaje: `Valor histórico, vigente hasta ${valor.vigencia.fin}; se conserva para cálculos de ese periodo. El valor actual es ${sucesor}.`,
-        requiereAtencion: false,
-      };
-    }
     return {
       estado: 'vencido',
       diasRestantes: dias,
@@ -128,7 +99,30 @@ export function evaluarVigencia(
 }
 
 /**
+ * ¿Hay otra entrada del mismo concepto vigente en la fecha de referencia?
+ * Sirve para no tratar como "vencido" un valor que ya tiene reemplazo
+ * (por ejemplo, la entrada 2026 cuando la 2027 ya está cargada).
+ */
+export function tieneReemplazoVigente(
+  valor: ValorFiscal,
+  valores: readonly ValorFiscal[],
+  fechaReferencia: Date = new Date()
+): boolean {
+  const ref = fechaReferencia.getTime();
+  return valores.some((o) => {
+    if (o === valor || o.concepto !== valor.concepto) return false;
+    if (parseFechaISO(o.vigencia.inicio).getTime() > ref) return false;
+    return o.vigencia.fin === null || parseFechaISO(o.vigencia.fin).getTime() >= ref;
+  });
+}
+
+/**
  * Evalúa un lote completo y separa por estado.
+ *
+ * - Un valor vencido que ya tiene reemplazo vigente va a `historicos`, no a
+ *   `vencidos` ni a `criticos`.
+ * - Un valor que aún no entra en vigor va a `futuros` (no genera alerta).
+ * - Un valor vigente marcado `provisional` va también a `provisionales`.
  */
 export function evaluarLote(
   valores: readonly ValorFiscal[],
@@ -138,21 +132,48 @@ export function evaluarLote(
   proximosAVencer: ValorFiscal[];
   vencidos: ValorFiscal[];
   criticos: ValorFiscal[];
+  historicos: ValorFiscal[];
+  futuros: ValorFiscal[];
+  provisionales: ValorFiscal[];
 } {
+  const cfg = { ...CONFIG_DEFAULT, fechaReferencia: new Date(), ...config };
   const vigentes: ValorFiscal[] = [];
   const proximosAVencer: ValorFiscal[] = [];
   const vencidos: ValorFiscal[] = [];
   const criticos: ValorFiscal[] = [];
+  const historicos: ValorFiscal[] = [];
+  const futuros: ValorFiscal[] = [];
+  const provisionales: ValorFiscal[] = [];
 
   for (const v of valores) {
-    const r = evaluarVigencia(v, config);
+    if (cfg.fechaReferencia < parseFechaISO(v.vigencia.inicio)) {
+      futuros.push(v);
+      continue;
+    }
+    const r = evaluarVigencia(v, cfg);
     if (r.estado === 'vigente') vigentes.push(v);
-    else if (r.estado === 'proximo-vencer') proximosAVencer.push(v);
-    else if (r.estado === 'vencido') {
+    else if (r.estado === 'proximo-vencer') {
+      if (tieneReemplazoFuturo(v, valores)) vigentes.push(v);
+      else proximosAVencer.push(v);
+    } else if (r.estado === 'vencido') {
+      if (tieneReemplazoVigente(v, valores, cfg.fechaReferencia)) {
+        historicos.push(v);
+        continue;
+      }
       vencidos.push(v);
       if (v.criticidad === 'ALTA') criticos.push(v);
     }
+    if (v.provisional && r.estado !== 'vencido') provisionales.push(v);
   }
 
-  return { vigentes, proximosAVencer, vencidos, criticos };
+  return { vigentes, proximosAVencer, vencidos, criticos, historicos, futuros, provisionales };
+}
+
+/** ¿Ya hay cargada una entrada del mismo concepto que empieza al terminar ésta? */
+function tieneReemplazoFuturo(valor: ValorFiscal, valores: readonly ValorFiscal[]): boolean {
+  const fin = valor.vigencia.fin;
+  if (fin === null) return false;
+  return valores.some(
+    (o) => o !== valor && o.concepto === valor.concepto && o.vigencia.inicio > fin
+  );
 }

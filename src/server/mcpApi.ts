@@ -12,6 +12,7 @@ import { verifyApiKey } from './mcpKeyAuth';
 import { logAuditEvent } from './mcpAuditLog';
 import { MCP_TOOL_DEFINITIONS } from './mcpToolDefinitions';
 import { VALIDAR_CFDI_TOOL_NAME, ejecutarValidarCfdi } from './cfdiValidacion';
+import { MCP_HERRAMIENTAS_SEGURAS } from './mcpHerramientasSeguras';
 
 const MCP_FIRST_RELEASE_TOOL_NAME_SET = new Set<string>(MCP_FIRST_RELEASE_TOOL_NAMES);
 
@@ -324,10 +325,13 @@ async function handleOneImpl(
       }
 
       try {
+        const secureHandler = MCP_HERRAMIENTAS_SEGURAS[name];
         const result =
           name === VALIDAR_CFDI_TOOL_NAME
             ? await ejecutarValidarCfdi(env, args, { tenantId, keyId, agentId })
-            : await executeAiTool(name, args, env, tenantId);
+            : secureHandler
+              ? secureHandler(args)
+              : await executeAiTool(name, args, env, tenantId);
         if (!result.success) {
           const err =
             result.mcpError ||

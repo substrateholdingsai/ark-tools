@@ -43,7 +43,7 @@ pnpm run deploy:preview      # build + wrangler deploy (preview local)
    `docs/calendario-mantenimiento.md`.
 
 3. **El hook de pre-commit ejecuta `lint-staged`** (ESLint + Prettier sobre los archivos
-   Preparation). No lo saltes: si el hook falla, arregla el archivo y vuelve a commitear.
+   preparados, staged). No lo saltes: si el hook falla, arregla el archivo y vuelve a commitear.
 
 4. **Cualquier cambio pasa por la puerta completa** antes de commitear:
    `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`.
@@ -55,17 +55,18 @@ pnpm run deploy:preview      # build + wrangler deploy (preview local)
 
 ## Mapa rápido del repo
 
-| Ruta                       | Qué hay                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `src/index.ts`             | Worker: auth, admin, invitaciones, D1, CRM leads, AI, Facturapi, cron, fallback SPA |
-| `src/App.tsx`              | Router de la SPA; unión de tipos `ToolId`                                           |
-| `src/tools/<herramienta>/` | Una carpeta por herramienta (componentes + `lib/` + tests)                          |
-| `src/server/`              | APIs del Worker (auth, admin, D1, invitaciones, leads, Facturapi, `ai/`)            |
-| `src/data/`                | Catálogos fiscales, valores vigentes y el catálogo canónico de herramientas         |
-| `src/components/`          | Shell, landing, widgets y la consola de Super Admin                                 |
-| `migrations/`              | Migraciones D1 aplicadas en orden (`0001` → `0007`)                                 |
-| `scripts/`                 | Auditoría DOF en TS y tríada pericial en Python                                     |
-| `docs/map.md`              | Mapa del proyecto y checklist de estado                                             |
+| Ruta                       | Qué hay                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.ts`             | Worker: auth, admin, invitaciones, D1, CRM leads, AI, Facturapi, cron, fallback SPA                                                   |
+| `src/App.tsx`              | Router de la SPA; unión de tipos `ToolId`                                                                                             |
+| `src/tools/<herramienta>/` | Una carpeta por herramienta (componentes + `lib/` + tests)                                                                            |
+| `src/server/`              | APIs del Worker (auth, admin, D1, invitaciones, leads, Facturapi, `ai/`)                                                              |
+| `src/data/`                | Catálogos fiscales, valores vigentes y el catálogo canónico de herramientas                                                           |
+| `src/components/`          | Shell, landing, widgets y la consola de Super Admin                                                                                   |
+| `migrations/`              | Migraciones D1 en orden (`0001` → `0022`; `0022_firma_documentos` NO está aplicada en producción)                                     |
+| `scripts/`                 | Auditoría DOF en TS y tríada pericial en Python                                                                                       |
+| `scripts/mcp-keys-cli.ts`  | Única vía para emitir/revocar llaves MCP (`docs/mcp-keys-procedure.md`); la salida del emit va a un archivo, nunca a pantalla ni chat |
+| `docs/map.md`              | Mapa del proyecto y checklist de estado                                                                                               |
 
 ## Despliegue y verificación
 

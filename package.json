@@ -33,6 +33,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "verify:catalogo": "tsx scripts/verificar-catalogo.ts",
+    "diag:vigencias": "tsx scripts/diagnostico-vigencias.ts",
     "watch:dof": "python scripts/dof_sat_watcher.py",
     "generate:stress-cfdi": "python scripts/cfdi_stress_generator.py",
     "audit:d1": "python scripts/d1_audit_verifier.py",
@@ -50,7 +51,7 @@
     "react-dom": "^18.3.1",
     "saxes": "6.0.0",
     "tailwind-merge": "^2.3.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241011.0",

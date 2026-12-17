@@ -70,17 +70,17 @@ pnpm exec tsx scripts/mcp-keys-cli.ts emit \
 
 ### Parámetros
 
-| Parámetro      | Descripción                                   | Requisito                                         |
-| -------------- | --------------------------------------------- | ------------------------------------------------- |
-| `--tenant`     | ID del despacho/tenant                        | 3-32 chars, minúsculas, números y guiones         |
-| `--agent`      | ID del agente                                 | 3-32 chars, minúsculas, números y guiones         |
-| `--scopes`     | Lista de herramientas MCP separadas por comas | Deben estar en la lista cerrada de 9 herramientas |
-| `--env`        | Entorno de la llave                           | `local` o `production`                            |
-| `--created-by` | Operador que emite la llave                   | Cualquier texto que identifique al operador       |
+| Parámetro      | Descripción                                   | Requisito                                          |
+| -------------- | --------------------------------------------- | -------------------------------------------------- |
+| `--tenant`     | ID del despacho/tenant                        | 3-32 chars, minúsculas, números y guiones          |
+| `--agent`      | ID del agente                                 | 3-32 chars, minúsculas, números y guiones          |
+| `--scopes`     | Lista de herramientas MCP separadas por comas | Deben estar en la lista cerrada de 13 herramientas |
+| `--env`        | Entorno de la llave                           | `local` o `production`                             |
+| `--created-by` | Operador que emite la llave                   | Cualquier texto que identifique al operador        |
 
 ### Scopes válidos
 
-La lista cerrada de 9 herramientas MCP:
+La lista cerrada de 13 herramientas MCP:
 
 - `calc_isn`
 - `calc_sbc`
@@ -91,6 +91,10 @@ La lista cerrada de 9 herramientas MCP:
 - `calc_recargos`
 - `calc_retencion_clinicas`
 - `get_fiscal_values`
+- `validar_cfdi`
+- `calc_comision_clip`
+- `consultar_guia_sat_imss`
+- `consultar_mapa_activos_virtuales`
 
 ### Advertencia crítica
 
@@ -292,6 +296,32 @@ Buscar el `key_id` y verificar que su `status` sea `active`. Si es `revoked`, la
 ## 11. Limitaciones del modo remoto (commit `300f5a5`)
 
 Con este commit, `rotate` y `deactivate` no funcionan en modo remoto (fallan con mensaje claro). `emit` y `revoke` sí funcionan. `deactivate` (baja de despachos) debe resolverse antes del piloto; propuesta pendiente.
+
+---
+
+## 12. Ampliar scopes de una llave existente (D3)
+
+Las llaves emitidas NO ven las 3 herramientas nuevas de D3 (`calc_comision_clip`, `consultar_guia_sat_imss`, `consultar_mapa_activos_virtuales`): sus scopes están fijos en `mcp_keys.scopes` (JSON) al momento de la emisión.
+
+Opción recomendada: emitir una llave nueva con los scopes ampliados y revocar la anterior cuando el despacho confirme el cambio:
+
+```powershell
+pnpm exec tsx scripts/mcp-keys-cli.ts emit --remote --tenant <t> --agent <a> --scopes calc_isn,calc_sbc,calc_nomina,calc_finiquito,calc_resico,calc_modalidad40,calc_recargos,calc_retencion_clinicas,get_fiscal_values,validar_cfdi,calc_comision_clip,consultar_guia_sat_imss,consultar_mapa_activos_virtuales --env production --created-by <op>
+```
+
+`rotate` copia los scopes viejos, así que no sirve para ampliar scopes.
+
+Alternativa (requiere aprobación escrita de Pavel por llave):
+
+```sql
+UPDATE mcp_keys SET scopes = '<JSON nuevo>' WHERE key_id = '<id>';
+```
+
+Ejecutar solo en D1 de producción. Escríbela como ejemplo: **no la corras**.
+
+Requisito previo antes de ampliar cualquier llave externa: revisión humana del contenido (ver "Pendiente legal").
+
+No se agregan comandos nuevos a `scripts/mcp-keys-cli.ts`.
 
 ---
 

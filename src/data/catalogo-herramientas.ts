@@ -95,7 +95,7 @@ export const CATALOGO_HERRAMIENTAS: HerramientaSuite[] = [
     id: 'validador',
     nombre: 'Validador y Auditor de XMLs',
     categoria: 'SAT y Auditoría CFDI 4.0 (validación local / Preview en Worker)',
-    descripcion: `Revisión de XML bien formado para CFDI 4.0/3.3 con ${CODIGOS_REGLA_VALIDADOR.length} códigos de regla de formato y consistencia. Revisa RFC por formato y presencia de UUID, sellos y certificado; no consulta listas del SAT, no valida el XSD oficial ni verifica firmas criptográficas. La carga local en la UI no sube el XML; el Preview lo envía al Worker de Ark para validarlo y no persiste el contenido.`,
+    descripcion: `Revisión de XML bien formado para CFDI 4.0/3.3 con ${CODIGOS_REGLA_VALIDADOR.length} códigos de regla de formato y consistencia. Revisa RFC por formato y presencia de UUID, sellos y certificado; no consulta listas del SAT, no valida el XSD oficial ni verifica firmas criptográficas. Advierte pagos en efectivo mayores a $2,000 e IVA no trasladado por separado. La carga local en la UI no sube el XML; el Preview lo envía al Worker de Ark para validarlo y no persiste el contenido.`,
   },
   {
     id: 'timbrado',

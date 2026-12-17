@@ -16,7 +16,7 @@ const auth = vi.hoisted(() => ({
   canManageDelegaciones: false,
 }));
 
-const expediente = vi.hoisted(() => ({ loadDemoData: () => {} }));
+const expediente = vi.hoisted(() => ({ loadDemoData: () => {}, activeClient: null as any }));
 
 vi.mock('@/config/brand', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/config/brand')>();
@@ -108,6 +108,7 @@ describe('App — Panel de herramientas', () => {
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     window.history.replaceState({}, '', '/');
     vi.spyOn(window, 'open').mockImplementation(() => null);
+    expediente.activeClient = null;
   });
 
   afterEach(() => {
@@ -183,5 +184,107 @@ describe('App — Panel de herramientas', () => {
     const titles = cardTitles(container);
     expect(titles).toEqual(COMPLIANCE);
     expect(titles).toHaveLength(5);
+  });
+
+  it('cliente sin metadata.sector: 5 secciones y 23 tarjetas', async () => {
+    expediente.activeClient = { metadata: {} };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const titles = cardTitles(container);
+    expect(titles).toHaveLength(23);
+    const sectionTitles = Array.from(container.querySelectorAll('h2')).map((h) =>
+      h.textContent?.trim()
+    );
+    expect(sectionTitles).toEqual([
+      'Nómina y laboral',
+      'Impuestos',
+      'CFDI y SAT',
+      'Finanzas y cobros',
+      'Compliance y defensa',
+    ]);
+    expediente.activeClient = null;
+  });
+
+  it('cliente medicina YUC: prioridad 6 y 23 sin repetidas', async () => {
+    expediente.activeClient = { metadata: { sector: 'medicina', entidad: 'YUC' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const sectionTitles = Array.from(container.querySelectorAll('h2')).map((h) =>
+      h.textContent?.trim()
+    );
+    expect(sectionTitles[0]).toBe('Ficha fiscal');
+    const allTitles = cardTitles(container);
+    expect(allTitles).toHaveLength(23);
+    expect(allTitles.slice(0, 6)).toEqual([
+      'Calculadora RESICO 2026',
+      'Actualización y Recargos CFF',
+      'Validador de XMLs',
+      'Conversor XML a CSV/Excel',
+      'Timbrado de Facturas CFDI 4.0',
+      'Retención 2% Clínicas (YUC)',
+    ]);
+    expect(new Set(allTitles).size).toBe(23);
+    expect(sectionTitles).not.toContain('Impuestos');
+    expediente.activeClient = null;
+  });
+
+  it('cliente medicina sin entidad: prioridad 5 y retencion en impuestos', async () => {
+    expediente.activeClient = { metadata: { sector: 'medicina' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const allTitles = cardTitles(container);
+    expect(allTitles.slice(0, 5)).toEqual([
+      'Calculadora RESICO 2026',
+      'Actualización y Recargos CFF',
+      'Validador de XMLs',
+      'Conversor XML a CSV/Excel',
+      'Timbrado de Facturas CFDI 4.0',
+    ]);
+    const impuestosIdx = allTitles.indexOf('Retención 2% Clínicas (YUC)');
+    expect(impuestosIdx).toBeGreaterThan(4);
+    expediente.activeClient = null;
+  });
+
+  it('medicina filtro impuestos: orden resico, recargos, retencion', async () => {
+    expediente.activeClient = { metadata: { sector: 'medicina' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    switchFilter('Impuestos');
+    const titles = cardTitles(container);
+    expect(titles).toEqual([
+      'Calculadora RESICO 2026',
+      'Actualización y Recargos CFF',
+      'Retención 2% Clínicas (YUC)',
+    ]);
+    expediente.activeClient = null;
+  });
+  it('cliente medicina: tarjeta Ficha fiscal antes de Prioridad para Medicina', async () => {
+    expediente.activeClient = { metadata: { sector: 'medicina', entidad: 'YUC' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+    const fichaIdx = headings.indexOf('Ficha fiscal');
+    const prioIdx = headings.indexOf('Prioridad para Medicina');
+    expect(fichaIdx).toBeGreaterThanOrEqual(0);
+    expect(prioIdx).toBeGreaterThanOrEqual(0);
+    expect(fichaIdx).toBeLessThan(prioIdx);
+    expediente.activeClient = null;
+  });
+
+  it('cliente general: no aparece tarjeta Ficha fiscal', async () => {
+    expediente.activeClient = { metadata: { sector: 'general' } };
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+    expect(headings).not.toContain('Ficha fiscal');
+    expediente.activeClient = null;
+  });
+
+  it('sin cliente: no aparece tarjeta Ficha fiscal', async () => {
+    expediente.activeClient = null;
+    const { container } = render(<App />);
+    await screen.findByText('Panel del despacho');
+    const headings = Array.from(container.querySelectorAll('h2')).map((h) => h.textContent?.trim());
+    expect(headings).not.toContain('Ficha fiscal');
   });
 });
