@@ -1,5 +1,7 @@
 # ARK LEDGER — Bitácora de Sprints (changelog.md)
 
+> Las entradas posteriores a Sprint 40 están en la bitácora de órdenes del proyecto (v40 a v104), no en este archivo.
+
 **Propósito:** Registro histórico y de cambios de **Sprints 1-34**. Este archivo conserva el detalle cronológico que se retiró de `docs/map.md` para mantener ese documento como mapa de estado actual únicamente.
 
 > Nota de orden: algunos sprints apareban duplicados o fuera de orden en la versión previa de `map.md`. Aquí se presentan **deduplicados y ordenados por número de sprint**.
