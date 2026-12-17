@@ -177,7 +177,13 @@ export async function procesarCierreNomina(
     const imssObrero = resIMSS.total;
 
     // 5b. Cuotas IMSS Patrón (empleador)
-    const resIMSSPatronal = calcularIMSSPatronal(sbcDiario, parametros.periodo);
+    // La tabla de Cesantía y Vejez patrón se elige por el año del fin del periodo.
+    const resIMSSPatronal = calcularIMSSPatronal(
+      sbcDiario,
+      parametros.periodo,
+      undefined,
+      parametros.fechaFin || undefined
+    );
     const imssPatronal = resIMSSPatronal.total;
 
     // 5c. INFONAVIT patrón (5% sobre SBC × días) — línea separada, fuera de totalIMSSPatronal

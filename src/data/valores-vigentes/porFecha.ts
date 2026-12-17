@@ -40,7 +40,7 @@ export class ErrorCatalogoMalFormado extends Error {
 /**
  * Fecha de hoy en America/Mexico_City, formato ISO YYYY-MM-DD.
  */
-function hoyMexico(): string {
+export function hoyMexico(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 }
 

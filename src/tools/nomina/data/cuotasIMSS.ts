@@ -15,7 +15,8 @@
  *  4. Invalidez y Vida (Art. 147): 1.75% sobre SBC × días
  *  5. Guarderías y Prestaciones Sociales (Art. 211): 1.00% sobre SBC × días
  *  6. Retiro (Art. 168): 2.00% sobre SBC × días
- *  7. Cesantía y Vejez (Art. 168, reforma 2020): tabla progresiva 2026 (tasa a confirmar)
+ *  7. Cesantía y Vejez (Art. 168, reforma 2020): tabla progresiva del año de la fecha del cálculo
+ *     (Transitorio Segundo, DOF 16-dic-2020): 2026 y 2027 cargadas.
  *
  * RAMAS SEPARADAS (fuera de totalIMSSPatronal o con variable propia):
  *  - Riesgos de Trabajo (Art. 73): prima variable, línea aparte, se calcula con primaRiesgo
@@ -29,6 +30,7 @@
 
 import type { CuotaIMSS, Periodo, ResultadoIMSS } from '../types';
 import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
+import { hoyMexico } from '@/data/valores-vigentes/porFecha';
 import { PERIODOS } from '../data/periodos';
 
 const getValor = (id: string): number => {
@@ -50,26 +52,52 @@ export const TRES_UMAS = UMA_DIARIA_2026 * 3;
 export const SALARIO_MINIMO_GENERAL_2026 = 315.04;
 
 /**
- * Tabla progresiva 2026 de la cuota PATRÓN de Cesantía en Edad Avanzada y Vejez
- * (LSS Art. 168 Fracc. II inciso a), + Segundo Transitorio del Decreto DOF 16-dic-2020).
- * La tasa depende del SBC expresado en UMA (truncado a 2 decimales).
- * Fuente: IMSS / LSS. Valores verificados contra publicaciones oficiales 2026.
+ * Tabla progresiva de la cuota PATRÓN de Cesantía en Edad Avanzada y Vejez por año
+ * (LSS Art. 168 Fracc. II inciso a), + Transitorio Segundo del Decreto DOF 16-dic-2020,
+ * código 5607729: https://dof.gob.mx/nota_detalle.php?codigo=5607729&fecha=16/12/2020).
+ *
+ * Columnas, en orden: 1.00 SM; 1.01 SM a 1.50 UMA; 1.51 a 2.00; 2.01 a 2.50; 2.51 a 3.00;
+ * 3.01 a 3.50; 3.51 a 4.00; 4.01 UMA en adelante. Cada año sube 1/4 de la distancia
+ * entre 2026 y la tasa final de 2030 del Art. 168 (4.202 … 11.875), truncado a 3 decimales.
+ * Solo se cargan años verificados; otro año lanza error en lugar de usar una tasa vencida.
  */
-export function tasaCesantiaVejez2026(sbcDiario: number, umaDiaria: number): number {
-  // Fila especial: SBC hasta 1 salario mínimo → 3.150%
-  if (sbcDiario <= SALARIO_MINIMO_GENERAL_2026) {
-    return 3.15;
-  }
-  // Truncar a 2 decimales (como lo hace el SUA), no redondear.
-  const ratio = Math.trunc((sbcDiario / umaDiaria) * 100) / 100;
+export const TABLA_CEAV_PATRONAL: Readonly<Record<number, readonly number[]>> = {
+  2026: [3.15, 3.676, 4.851, 5.556, 6.026, 6.361, 6.613, 7.513],
+  2027: [3.15, 3.807, 5.276, 6.157, 6.745, 7.164, 7.479, 8.603],
+};
 
-  if (ratio <= 1.5) return 3.676;
-  if (ratio <= 2.0) return 4.851;
-  if (ratio <= 2.5) return 5.556;
-  if (ratio <= 3.0) return 6.026;
-  if (ratio <= 3.5) return 6.361;
-  if (ratio <= 4.0) return 6.613;
-  return 7.513;
+/** Límites superiores (en UMA) de las columnas 2 a 7; la 8 es "en adelante". */
+const LIMITES_CEAV_UMA = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0] as const;
+
+/**
+ * Tasa patrón de Cesantía y Vejez vigente en `fecha` (YYYY-MM-DD; sin fecha, hoy en
+ * la Ciudad de México) para un SBC diario. La tasa depende del SBC expresado en UMA
+ * (truncado a 2 decimales, como el SUA).
+ */
+export function tasaCesantiaVejezPatronal(
+  sbcDiario: number,
+  umaDiaria: number,
+  fecha: string = hoyMexico()
+): number {
+  const anio = Number(fecha.slice(0, 4));
+  const fila = TABLA_CEAV_PATRONAL[anio];
+  if (!fila) {
+    throw new RangeError(
+      `Sin tabla de Cesantía y Vejez patrón para ${anio} (fecha ${fecha}); cárguela con su fuente DOF.`
+    );
+  }
+  // Fila especial: SBC hasta 1 salario mínimo.
+  if (sbcDiario <= SALARIO_MINIMO_GENERAL_2026) {
+    return fila[0]!;
+  }
+  const ratio = Math.trunc((sbcDiario / umaDiaria) * 100) / 100;
+  const i = LIMITES_CEAV_UMA.findIndex((limite) => ratio <= limite);
+  return fila[i === -1 ? 7 : i + 1]!;
+}
+
+/** Tasa de la tabla 2026. Para calcular use `tasaCesantiaVejezPatronal(sbc, uma, fecha)`. */
+export function tasaCesantiaVejez2026(sbcDiario: number, umaDiaria: number): number {
+  return tasaCesantiaVejezPatronal(sbcDiario, umaDiaria, '2026-06-30');
 }
 
 /**
@@ -224,11 +252,14 @@ export function calcularCuota(
  *
  * @param primaRiesgo — prima de Riesgos de Trabajo (Art. 73), variable por empresa.
  *   Si se pasa, se agrega como línea aparte incluida en el total.
+ * @param fecha — YYYY-MM-DD del periodo; elige la tabla de Cesantía y Vejez del año.
+ *   Sin fecha, hoy en la Ciudad de México.
  */
 export function calcularIMSSPatronal(
   sbcDiario: number,
   periodo: Periodo,
-  primaRiesgo?: number
+  primaRiesgo?: number,
+  fecha: string = hoyMexico()
 ): ResultadoIMSS {
   const dias = PERIODOS[periodo].dias;
   const umaDiaria = UMA_DIARIA_2026;
@@ -248,13 +279,14 @@ export function calcularIMSSPatronal(
     return { cuotas: cuotasCeros, total: 0, sbc: 0, dias };
   }
 
-  // Tasa progresiva Cesantía y Vejez 2026 según SBC en UMA.
-  const tasaCesantia = tasaCesantiaVejez2026(sbcDiario, umaDiaria);
+  // Tasa progresiva Cesantía y Vejez del año de `fecha`, según SBC en UMA.
+  const tasaCesantia = tasaCesantiaVejezPatronal(sbcDiario, umaDiaria, fecha);
 
   const cuotasCalculadas: CuotaIMSS[] = CUOTAS_PATRONAL.map((cuota) => {
     if (cuota.ramo === 'Cesantía y Vejez (reforma 2020)') {
       const cuotaAjustada: CuotaIMSS = {
         ...cuota,
+        fundamento: `LSS Art. 168 — tabla progresiva ${fecha.slice(0, 4)}`,
         porcentaje: tasaCesantia,
         monto: redondear2((tasaCesantia / 100) * sbcDiario * dias),
       };

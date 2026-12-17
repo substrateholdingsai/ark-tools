@@ -17,7 +17,13 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { calcularIMSSPatronal, calcularInfONAVITPatronal, CUOTAS_PATRONAL } from './cuotasIMSS';
+import {
+  calcularIMSSPatronal,
+  calcularInfONAVITPatronal,
+  CUOTAS_PATRONAL,
+  TABLA_CEAV_PATRONAL,
+  tasaCesantiaVejezPatronal,
+} from './cuotasIMSS';
 import type { Periodo } from '../types';
 
 describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
@@ -28,7 +34,7 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
   const tresUmas = umaDiaria * 3; // 351.93
 
   it('calcula cada rama con tolerancia $0.01 y total patronal > $2,000 (sin INFONAVIT)', () => {
-    const res = calcularIMSSPatronal(sbcDiario, 'mensual' as Periodo);
+    const res = calcularIMSSPatronal(sbcDiario, 'mensual' as Periodo, undefined, '2026-10-31');
 
     // Índice por ramo para aserciones claras
     const porRamo = new Map(res.cuotas.map((c) => [c.ramo, c]));
@@ -79,7 +85,12 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
   });
 
   it('INFONAVIT 5% es línea separada y NO incluida en totalIMSSPatronal', () => {
-    const resPatronal = calcularIMSSPatronal(sbcDiario, 'mensual' as Periodo);
+    const resPatronal = calcularIMSSPatronal(
+      sbcDiario,
+      'mensual' as Periodo,
+      undefined,
+      '2026-10-31'
+    );
     const infONAVIT = calcularInfONAVITPatronal(sbcDiario, dias);
 
     expect(infONAVIT.porcentaje).toBe(5);
@@ -109,5 +120,52 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
     expect(ramos.some((r) => r.toLowerCase().includes('infonavit'))).toBe(false);
     // Riesgos NO está en CUOTAS_PATRONAL (prima variable, aparte)
     expect(ramos.some((r) => r.toLowerCase().includes('riesgos'))).toBe(false);
+  });
+});
+
+describe('Cesantía y Vejez patrón por fecha (Transitorio Segundo, DOF 16-dic-2020)', () => {
+  const uma = 117.31;
+  // Un SBC por columna: 1 SM, 1.01 SM a 1.50 UMA no aplica con SM > 1.5 UMA, y luego por UMA.
+  const casos: Array<[number, number, number]> = [
+    // [sbcDiario, tasa 2026, tasa 2027]
+    [315.04, 3.15, 3.15],
+    [uma * 2.9, 6.026, 6.745],
+    [uma * 3.2, 6.361, 7.164],
+    [uma * 3.8, 6.613, 7.479],
+    [1165.9, 7.513, 8.603],
+  ];
+
+  it.each(casos)('SBC %d: 2026 = %d%%, 2027 = %d%%', (sbc, t2026, t2027) => {
+    expect(tasaCesantiaVejezPatronal(sbc, uma, '2026-12-31')).toBe(t2026);
+    expect(tasaCesantiaVejezPatronal(sbc, uma, '2027-01-01')).toBe(t2027);
+  });
+
+  it('columnas de UMA por debajo del salario mínimo usan la tabla del año', () => {
+    // Con UMA de prueba alta, el ratio cae en 1.51 a 2.00 y 2.01 a 2.50.
+    expect(tasaCesantiaVejezPatronal(400, 250, '2027-03-01')).toBe(5.276);
+    expect(tasaCesantiaVejezPatronal(400, 180, '2027-03-01')).toBe(6.157);
+    expect(tasaCesantiaVejezPatronal(400, 300, '2027-03-01')).toBe(3.807);
+  });
+
+  it('la tabla 2027 es la de 2026 más 1/4 de la distancia a la tasa final de 2030 (Art. 168)', () => {
+    const final2030 = [3.15, 4.202, 6.552, 7.962, 8.902, 9.573, 10.077, 11.875];
+    TABLA_CEAV_PATRONAL[2026]!.forEach((t2026, i) => {
+      const esperado = Math.trunc((t2026 + (final2030[i]! - t2026) / 4) * 1000 + 1e-6) / 1000;
+      expect(TABLA_CEAV_PATRONAL[2027]![i]).toBe(esperado);
+    });
+  });
+
+  it('un año sin tabla cargada lanza error en lugar de usar una tasa vencida', () => {
+    expect(() => tasaCesantiaVejezPatronal(1165.9, uma, '2028-01-01')).toThrow(RangeError);
+  });
+
+  it('el total patronal 2027 sube solo por Cesantía y Vejez', () => {
+    const r2026 = calcularIMSSPatronal(1165.9, 'mensual' as Periodo, undefined, '2026-12-31');
+    const r2027 = calcularIMSSPatronal(1165.9, 'mensual' as Periodo, undefined, '2027-01-31');
+    const diferencia = Math.round((r2027.total - r2026.total) * 100) / 100;
+    expect(diferencia).toBeCloseTo(((8.603 - 7.513) / 100) * 1165.9 * 30, 1);
+    const ceav = r2027.cuotas.find((c) => c.ramo === 'Cesantía y Vejez (reforma 2020)')!;
+    expect(ceav.porcentaje).toBe(8.603);
+    expect(ceav.fundamento).toBe('LSS Art. 168 — tabla progresiva 2027');
   });
 });
