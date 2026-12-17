@@ -53,8 +53,17 @@ describe('valorVigenteEn — selector por fecha', () => {
     expect(valorVigenteEn('SMG_GENERAL', '2027-03-01')).toBe(315.04);
   });
 
-  it('TASA_RECARGOS_MORA en 2027-01-01 lanza SinValorVigenteError (fin 2026-12-31)', () => {
-    expect(() => valorVigenteEn('TASA_RECARGOS_MORA', '2027-01-01')).toThrow(SinValorVigenteError);
+  it('TASA_RECARGOS_MORA en 2027-01-01 devuelve 2.07 (LIF 2027)', () => {
+    expect(valorVigenteEn('TASA_RECARGOS_MORA', '2027-01-01')).toBe(2.07);
+  });
+
+  it('TASA_RECARGOS_MORA en 2028-01-01 lanza SinValorVigenteError (fin 2027-12-31)', () => {
+    expect(() => valorVigenteEn('TASA_RECARGOS_MORA', '2028-01-01')).toThrow(SinValorVigenteError);
+  });
+
+  it('CUOTA_MODALIDAD_40 cambia de 14.438 a 15.528 el 2027-01-01', () => {
+    expect(valorVigenteEn('CUOTA_MODALIDAD_40', '2026-12-31')).toBe(14.438);
+    expect(valorVigenteEn('CUOTA_MODALIDAD_40', '2027-01-01')).toBe(15.528);
   });
 
   it('concepto inexistente lanza error', () => {

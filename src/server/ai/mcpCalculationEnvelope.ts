@@ -622,6 +622,10 @@ export function getFiscalValuesEnvelope(
     })),
     legalBasis,
     catalogVersions: [CATALOG_VERSION_ENTRY, ...CATALOGO_2026.map(fiscalValueVersion)],
+    warnings: CATALOGO_2026.filter((item) => item.provisional).map(
+      (item) =>
+        `${item.id} es PROVISIONAL (${item.vigencia.inicio} a ${item.vigencia.fin ?? 'sin fin'}): ${item.provisional}`
+    ),
   });
 }
 

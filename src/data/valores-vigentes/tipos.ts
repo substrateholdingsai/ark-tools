@@ -50,6 +50,12 @@ export interface ValorFiscal {
   readonly esProyeccion: false; // Forzar verificación: no hay false por defecto
   readonly verificadoPor: string; // "Pavel M. — 2026-01-15"
   readonly criticidad: Criticidad;
+  /**
+   * Si existe, el valor se ARRASTRA del año anterior porque el valor nuevo aún
+   * no se publica. El texto dice qué falta publicar. Las herramientas deben
+   * avisarlo; nunca debe tratarse como valor oficial confirmado.
+   */
+  readonly provisional?: string;
 }
 
 /**

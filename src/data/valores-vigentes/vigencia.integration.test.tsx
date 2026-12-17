@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { AlertasVigencia } from './AlertasVigencia';
 import { CATALOGO_2026 } from './catalogo';
-import { evaluarVigencia } from './vigencia';
+import { evaluarLote, evaluarVigencia } from './vigencia';
 
 describe('AlertasVigencia — integración con fecha simulada', () => {
   beforeEach(() => {
@@ -21,33 +21,36 @@ describe('AlertasVigencia — integración con fecha simulada', () => {
   it('detecta UMA vencida al simular 2027-03-01', () => {
     const hoy = new Date('2027-03-01T12:00:00Z');
     renderWithTime(hoy);
-    // UMA.diaria2026 vence 2027-01-31, así que en marzo 2027 está vencida
-    // Debe aparecer en la lista con mensaje de vencido y link DOF
+    // UMA.diaria2026 vence 2027-01-31 y no hay UMA 2027 cargada: debe salir vencida.
     expect(screen.getByText(/UMA Diaria 2026/)).toBeInTheDocument();
-    const vencidos = CATALOGO_2026.filter(
-      (v) => evaluarVigencia(v, { fechaReferencia: hoy, diasAlerta: 60 }).estado === 'vencido'
-    ).length;
-    const noVigentes = CATALOGO_2026.filter(
-      (v) => evaluarVigencia(v, { fechaReferencia: hoy, diasAlerta: 60 }).estado !== 'vigente'
-    ).length;
-    expect(screen.getAllByText(/Venció hace/)).toHaveLength(vencidos);
-    expect(screen.getAllByRole('link', { name: /Ver DOF/i })).toHaveLength(noVigentes);
+    const lote = evaluarLote(CATALOGO_2026, { fechaReferencia: hoy, diasAlerta: 60 });
+    const alertadas = new Set(
+      [...lote.criticos, ...lote.vencidos, ...lote.proximosAVencer, ...lote.provisionales].map(
+        (v) => v.id
+      )
+    );
+    expect(screen.getAllByText(/Venció hace/)).toHaveLength(lote.vencidos.length);
+    expect(screen.getAllByRole('link', { name: /Ver DOF/i })).toHaveLength(alertadas.size);
   });
 
-  it('detecta próxima a vencer al simular 2026-11-15 (60 días antes de fin 2026)', () => {
-    renderWithTime(new Date('2026-11-15T12:00:00Z'));
-    // Tarifa ISR, Tasa Recargos y Modalidad 40 vencen 2026-12-31, así que en nov 2026 están próximas
-    expect(screen.getByText(/Tarifa ISR Mensual 2026/)).toBeInTheDocument();
-    expect(screen.getByText(/Tasa Mensual de Recargos por Mora/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Cuota de Continuación Voluntaria \/ Modalidad 40/)
-    ).toBeInTheDocument();
+  it('en 2026-11-15 no alerta valores cuyo reemplazo 2027 ya está cargado', () => {
     const hoy = new Date('2026-11-15T12:00:00Z');
-    const expectedProximos = CATALOGO_2026.filter(
-      (v) =>
-        evaluarVigencia(v, { fechaReferencia: hoy, diasAlerta: 60 }).estado === 'proximo-vencer'
-    ).length;
-    expect(screen.getAllByText(/Vence en/)).toHaveLength(expectedProximos);
+    renderWithTime(hoy);
+    // Tarifa ISR, recargos y Modalidad 40 2026 vencen el 31-dic, pero ya tienen entrada 2027.
+    expect(screen.queryByText(/Tarifa ISR Mensual 2026/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tasa Mensual de Recargos por Mora/)).not.toBeInTheDocument();
+    const lote = evaluarLote(CATALOGO_2026, { fechaReferencia: hoy, diasAlerta: 60 });
+    expect(screen.queryAllByText(/Vence en/)).toHaveLength(lote.proximosAVencer.length);
+  });
+
+  it('en 2027-02-01 muestra UMA y tope SBC vencidos y la tarifa ISR 2027 como provisional', () => {
+    renderWithTime(new Date('2027-02-01T12:00:00Z'));
+    expect(screen.getByText(/UMA Diaria 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Tope Máximo SBC/)).toBeInTheDocument();
+    expect(screen.getByText(/Tarifa ISR Mensual 2027 — PROVISIONAL/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tarifa ISR Mensual 2026/)).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: /Ver DOF/i });
+    expect(links.length).toBeGreaterThanOrEqual(3);
   });
 
   it('no muestra alerta para tasas vigentes en 2026-06-15 (tasas históricas ignoradas)', () => {
@@ -71,16 +74,5 @@ describe('AlertasVigencia — integración con fecha simulada', () => {
     for (const valor of tasasVigentes) {
       expect(screen.queryByText(valor.nombre, { exact: false })).not.toBeInTheDocument();
     }
-  });
-
-  it('muestra múltiples vencidos ordenados por criticidad (2027-02-01)', () => {
-    renderWithTime(new Date('2027-02-01T12:00:00Z'));
-    // UMA y Tope SBC vencidos (críticos), ISR también vencido
-    expect(screen.getByText(/UMA Diaria 2026/)).toBeInTheDocument();
-    expect(screen.getByText(/Tope Máximo SBC/)).toBeInTheDocument();
-    expect(screen.getByText(/Tarifa ISR Mensual 2026/)).toBeInTheDocument();
-    // Todos con link DOF
-    const links = screen.getAllByRole('link', { name: /Ver DOF/i });
-    expect(links.length).toBeGreaterThanOrEqual(3);
   });
 });

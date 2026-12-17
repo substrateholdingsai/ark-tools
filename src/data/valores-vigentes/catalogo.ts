@@ -14,7 +14,7 @@ export const CUOTA_MODALIDAD_40_PCT_2026 = 14.438;
  * 4. Ejecutar `pnpm test catalogo` tras cada actualización.
  */
 
-export const CATALOGO_2026: ValorFiscal[] = [
+const VALORES_2026: ValorFiscal[] = [
   {
     id: 'UMA_DIARIA_2026',
     nombre: 'UMA Diaria 2026',
@@ -422,6 +422,89 @@ export const CATALOGO_2026: ValorFiscal[] = [
     criticidad: 'ALTA',
   },
 ];
+
+// ─── Valores 2027 (Fase 0, preparados 2026-12-17) ───────────────────
+// Reglas:
+// - Solo se carga un valor nuevo cuando hay fuente oficial publicada.
+// - Si el valor 2027 aún no se publica, se arrastra el 2026 con `provisional`
+//   (texto de lo que falta). Nunca se inventa un número 2027.
+// - SMG y UMA no se tocan aquí: SMG 2026 tiene fin null y UMA/tope SBC 2026
+//   valen hasta 2027-01-31.
+const REVISION_2027 = 'Claude (fuente revisada 2026-12-17); revisión humana pendiente';
+const VIGENCIA_2027 = { inicio: '2027-01-01', fin: '2027-12-31' } as const;
+
+function base2026(id: string): ValorFiscal {
+  const v = VALORES_2026.find((x) => x.id === id);
+  if (!v) throw new Error(`catalogo: falta ${id} para derivar el valor 2027`);
+  return v;
+}
+
+/** Entrada 2027 a partir de la 2026: mismo concepto, unidad y criticidad. */
+function entrada2027(
+  id2026: string,
+  cambios: Partial<Pick<ValorFiscal, 'valor' | 'fuente' | 'provisional'>> = {}
+): ValorFiscal {
+  const b = base2026(id2026);
+  return {
+    ...b,
+    id: id2026.replace('_2026', '_2027'),
+    nombre: b.nombre.replace('2026', '2027'),
+    vigencia: VIGENCIA_2027,
+    verificadoPor: REVISION_2027,
+    ...cambios,
+  };
+}
+
+const ISR_PENDIENTE =
+  'Anexo 8 de la RMF 2027 aún no publicado en el DOF: se arrastra la tarifa 2026.';
+const ISN_YUC_PENDIENTE =
+  'No hay reforma 2027 a la LGHY publicada en el Diario Oficial del Estado: se arrastra la tasa 2026 (Art. 24 LGHY).';
+const ISN_YUC_ESTIMULO_PENDIENTE =
+  'El Decreto 147/2025 cubrió solo 2026 y no hay decreto de estímulo 2027 publicado: se arrastra el valor 2026; puede no aplicar en 2027.';
+
+const VALORES_2027: ValorFiscal[] = [
+  entrada2027('TARIFA_ISR_MENSUAL_2026', { provisional: ISR_PENDIENTE }),
+  entrada2027('CUOTA_MODALIDAD_40_2026', {
+    valor: 15.528,
+    fuente: {
+      organismo: 'IMSS',
+      publicacion: 'DOF 16/12/2020 (Reforma a la Ley del Seguro Social)',
+      urlDOF: 'https://dof.gob.mx/nota_detalle.php?codigo=5607729&fecha=16/12/2020',
+      referencia:
+        'Arts. 168 y 218 LSS; Transitorio Segundo: tope CEAV patrón 7.513% (2026) a 8.603% (2027), 14.438% + 1.090 = 15.528%',
+    },
+  }),
+  entrada2027('TASA_RECARGOS_MORA_2026', {
+    fuente: {
+      organismo: 'SAT',
+      publicacion: 'DOF 13/11/2026 (LIF 2027, codigo 5803757)',
+      urlDOF: 'https://dof.gob.mx/nota_detalle_popup.php?codigo=5803757',
+      referencia:
+        'Artículo 11, fracción I, LIF 2027 (tasa de prórroga 1.38%) + Art. 21 CFF (+50% = 2.07% mora)',
+    },
+  }),
+  // Cuotas IMSS e INFONAVIT: tasas fijadas en ley, no cambian por año.
+  // CEAV: el tramo mínimo (hasta 1 SM) es 3.150% en todos los años de la tabla transitoria.
+  entrada2027('CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_GUARDERIAS_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_RETIRO_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ_2026'),
+  entrada2027('CUOTA_IMSS_PATRONAL_INFONAVIT_2026'),
+  entrada2027('ISN_YUC_2026_GENERAL', { provisional: ISN_YUC_PENDIENTE }),
+  entrada2027('ISN_YUC_2026_MICROPEQUENA_BRUTA', { provisional: ISN_YUC_PENDIENTE }),
+  entrada2027('ISN_YUC_2026_MICROPEQUENA_ESTIMULO', { provisional: ISN_YUC_ESTIMULO_PENDIENTE }),
+  entrada2027('ISN_YUC_2026_MICROPEQUENA_NETA', { provisional: ISN_YUC_ESTIMULO_PENDIENTE }),
+  entrada2027('ISN_YUC_2026_GOBIERNO_ESTATAL', { provisional: ISN_YUC_PENDIENTE }),
+];
+
+/**
+ * Catálogo completo (2026 + 2027). Se conserva el nombre `CATALOGO_2026` por
+ * compatibilidad: los motores buscan por id (`*_2026`) y no cambian.
+ */
+export const CATALOGO_2026: ValorFiscal[] = [...VALORES_2026, ...VALORES_2027];
 
 // ─── TASA DE RECARGOS VIGENTE (LIF Art. 8 / CFF Art. 21) ───────────
 export const TASA_RECARGOS_MORA_MENSUAL = 2.07;
