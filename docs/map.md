@@ -16,7 +16,7 @@
 | Métrica                        | Estado                                                                                                                                                                                                                                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Herramientas integradas**    | **23 de 23** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas` y `repse`)                                                                                                                                                               |
-| **Catálogo fiscal (DOF 2026)** | **22 entradas registradas** (16 valores base + 6 tasas ISN Yucatán); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **22/22**, 0 proyecciones                                                          |
+| **Catálogo fiscal (DOF 2026)** | **38 entradas registradas**: 22 de 2026 (16 valores base + 6 tasas ISN Yucatán) y 16 de 2027 (6 provisionales); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **38/38**, 0 proyecciones               |
 | **ISN Yucatán**                | **Versionado 2025/2026** (Art. 21–27 LGHY, Decreto 138/2025 y Decreto 147/2025): 2025 = **3.0%**, 2026 general = **3.75%**, 2026 micro/pequeña (1–50 emp.) = **3.0% neto** (−0.75% estímulo), gobierno estatal = **4.75% bruto** (estímulo no confirmado). Cédula Oficial AAFY exportable en CSV UTF-8 BOM |
 | **Ventanilla Tripartita**      | **CANACO — AAFY — SAT — IMSS**: Registro simultáneo (NRP IMSS 11 chars + REC Estatal AAFY), sincronización en D1 y distintivo `Tripartito AAFY-IMSS` en Padrón de Socios                                                                                                                                   |
 | **Migraciones D1**             | **0001 → 0022** en `migrations/`. `0022_firma_documentos` NO está aplicada en producción; el estado remoto de las demás se confirma con `wrangler d1 migrations list ark_tools_db --env production --remote` (ver §6)                                                                                      |
@@ -466,13 +466,13 @@ durante esta construcción.
 
 Corrida de Claude el 2026-12-17 sobre `d37cc05` más los cambios de documentos de la orden v104 (Linux, Node 22):
 
-| Comando                                  | Resultado                                       |
-| ---------------------------------------- | ----------------------------------------------- |
-| `pnpm typecheck` (`tsc --noEmit`)        | ✅ sin errores                                  |
-| `pnpm lint` (`eslint --max-warnings 0`)  | ✅ sin errores ni advertencias                  |
-| `pnpm format:check` (`prettier --check`) | ✅ "All matched files use Prettier code style!" |
-| `pnpm verify:catalogo`                   | ✅ 22/22 entradas oficiales, 0 proyecciones     |
-| `pnpm test` (`vitest run`)               | ✅ 183 archivos / 1,637 pruebas, ~100 s         |
+| Comando                                  | Resultado                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm typecheck` (`tsc --noEmit`)        | ✅ sin errores                                                                                 |
+| `pnpm lint` (`eslint --max-warnings 0`)  | ✅ sin errores ni advertencias                                                                 |
+| `pnpm format:check` (`prettier --check`) | ✅ "All matched files use Prettier code style!"                                                |
+| `pnpm verify:catalogo`                   | ✅ 38 entradas (22 de 2026 + 16 de 2027, 6 provisionales), 0 proyecciones, 0 críticos vencidos |
+| `pnpm test` (`vitest run`)               | ✅ 183 archivos / 1,637 pruebas, ~100 s                                                        |
 
 > En Windows (clon de Pavel, 2026-12-16) `vitest run` no llegó al resumen final en 13 minutos. Pendiente de diagnóstico; ver el reporte de la orden v104.
 

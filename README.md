@@ -2,7 +2,7 @@
 
 [![Producción](https://img.shields.io/badge/Producci%C3%B3n-ledger.arksystems.site-0A192F?style=for-the-badge&logo=cloudflare&logoColor=D4AF37)](https://ledger.arksystems.site)
 [![Herramientas](https://img.shields.io/badge/Herramientas_Fiscales-23_de_23_Vigentes-emerald?style=for-the-badge)](src/data/catalogo-herramientas.ts)
-[![Valores DOF](https://img.shields.io/badge/Auditor%C3%ADa_DOF_2026-22%2F22_Oficiales-gold?style=for-the-badge)](src/data/valores-vigentes/catalogo.ts)
+[![Valores DOF](https://img.shields.io/badge/Auditor%C3%ADa_DOF-38%2F38_Oficiales-gold?style=for-the-badge)](src/data/valores-vigentes/catalogo.ts)
 [![GEO Engine](https://img.shields.io/badge/GEO_Engine-%2Fllms.txt-blue?style=for-the-badge)](https://ledger.arksystems.site/llms.txt)
 
 Suite integral de **23 herramientas fiscales, laborales, forenses y de compliance** diseñada para contadores públicos, firmas legales y directores de finanzas en México. Construida sobre arquitectura de borde global con **Cloudflare Workers, D1 Database, Workers AI (Llama 3.3 70B), WebCrypto y Bóveda Offline Criptográfica (Art. 30 CFF)**.
@@ -166,7 +166,7 @@ pnpm typecheck        # tsc --noEmit (0 errores de tipos en TypeScript estricto)
 pnpm lint             # ESLint (falla con cualquier warning)
 pnpm format:check     # Prettier --check en todo el repositorio
 pnpm test             # Suite completa de pruebas en Vitest
-pnpm verify:catalogo  # Auditoría pericial DOF de los valores fiscales vigentes (22/22 oficiales)
+pnpm verify:catalogo  # Auditoría pericial DOF de los valores fiscales vigentes (38/38 oficiales)
 ```
 
 ---
