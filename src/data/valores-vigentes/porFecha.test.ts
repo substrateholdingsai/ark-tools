@@ -145,7 +145,6 @@ describe('Guardia de literales — los 4 valores hardcodeados solo están en arc
     'src/tools/modalidad40/components/ComparativaLimitesCard.tsx',
     'src/tools/modalidad40/components/ParametrosModalidad40Card.tsx',
     'src/tools/modalidad40/lib/calcularModalidad40.ts',
-    'src/tools/monitor-lfpiorpi/lib/evaluadorActividadesVulnerables.ts',
   ]);
 
   function walk(dir: string): string[] {

@@ -8,7 +8,7 @@
  * - Valores centralizados de UMA vigentes (INEGI / DOF 2026).
  */
 
-import { VALORES_POR_ID } from '@/data/valores-vigentes/catalogo';
+import { valorVigenteEn } from '@/data/valores-vigentes/porFecha';
 import type {
   ActividadVulnerable,
   FraccionLFPIORPI,
@@ -72,11 +72,16 @@ export const CATALOGO_ACTIVIDADES_VULNERABLES: ActividadVulnerable[] = [
 ];
 
 /**
- * Obtiene el valor oficial vigente de la UMA diaria.
+ * UMA diaria vigente en `fecha` (YYYY-MM-DD). Sin fecha, hoy en la Ciudad de
+ * México, calculado en cada llamada. Lanza SinValorVigenteError si el catálogo
+ * no tiene UMA para esa fecha: es preferible a medir umbrales con una UMA vencida.
  */
-export function obtenerUmaDiariaVigente(): number {
-  const item = VALORES_POR_ID.get('UMA_DIARIA_2026');
-  return typeof item?.valor === 'number' ? item.valor : 117.31;
+export function obtenerUmaDiariaVigente(fecha?: string): number {
+  const valor = valorVigenteEn('UMA_DIARIA', fecha);
+  if (typeof valor !== 'number') {
+    throw new TypeError('UMA_DIARIA debe ser numérica en el catálogo');
+  }
+  return valor;
 }
 
 /**
