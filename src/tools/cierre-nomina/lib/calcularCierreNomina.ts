@@ -167,7 +167,11 @@ export async function procesarCierreNomina(
 
     // 4. Base gravable y Retención ISR
     const baseGravableISR = totalPercepciones;
-    const resISR = calcularISR(baseGravableISR, parametros.periodo);
+    const resISR = calcularISR(
+      baseGravableISR,
+      parametros.periodo,
+      parametros.fechaFin || undefined
+    );
     const isrAntesSubsidio = resISR.isrTarifa;
     const subsidioEmpleo = resISR.subsidio;
     const isrRetenido = resISR.isrFinal;

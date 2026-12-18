@@ -13,6 +13,7 @@ import {
   formatearMXN,
 } from './calcularISR';
 import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
+import { tablaISRMensual } from '../data/tablasISR';
 
 interface TarifaISRRango {
   limiteInferior: number;
@@ -179,5 +180,37 @@ describe('formatearMXN', () => {
   it('formatea valores como moneda', () => {
     expect(formatearMXN(1234.5)).toContain('1,234.50');
     expect(formatearMXN(0)).toContain('0.00');
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────
+// TESTS: tarifa por fecha (v109 punto 1)
+// ─────────────────────────────────────────────────────────────────────
+
+describe('tablaISRMensual(fecha)', () => {
+  const tarifaDe = (id: string) => {
+    const e = CATALOGO_2026.find((v) => v.id === id);
+    if (!e) throw new Error(`${id} no encontrado en catálogo`);
+    return (e.valor as TarifaISRRango[]).map((r) => ({
+      limiteInferior: r.limiteInferior,
+      limiteSuperior: r.limiteSuperior,
+      cuotaFija: r.cuotaFija,
+      tasaExcedente: r.tasa * 100,
+    }));
+  };
+
+  it('2026-12-31 usa la tarifa 2026 del catálogo', () => {
+    expect(tablaISRMensual('2026-12-31')).toEqual(tarifaDe('TARIFA_ISR_MENSUAL_2026'));
+  });
+
+  it('2027-01-01 usa la tarifa 2027 del catálogo', () => {
+    expect(tablaISRMensual('2027-01-01')).toEqual(tarifaDe('TARIFA_ISR_MENSUAL_2027'));
+  });
+
+  it('calcularISR con fecha usa la tarifa de esa fecha', () => {
+    const r2026 = calcularISR(20000, 'mensual', '2026-12-31');
+    const r2027 = calcularISR(20000, 'mensual', '2027-01-01');
+    // La tarifa 2027 es la 2026 arrastrada (provisional): mismo resultado.
+    expect(r2027).toEqual(r2026);
   });
 });
