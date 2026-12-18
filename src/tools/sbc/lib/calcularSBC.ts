@@ -26,7 +26,7 @@ import type {
   TipoTope,
   ZonaSalarial,
 } from '../types';
-import { CONSTANTES_IMSS, obtenerSalarioMinimo } from '../data/uma';
+import { constantesIMSSEn, obtenerSalarioMinimo } from '../data/uma';
 
 export function calcularFactorIntegracion(
   parametros: Pick<ParametrosSBC, 'diasVacaciones' | 'primaVacacional' | 'diasAguinaldo'>
@@ -45,12 +45,17 @@ export function calcularFactorIntegracion(
   };
 }
 
+/**
+ * @param fecha — YYYY-MM-DD; elige salario mínimo y tope del catálogo. Sin fecha, hoy.
+ */
 export function calcularSBCFinal(
   sbcBruto: number,
   zona: ZonaSalarial = 'general',
-  topePesos: number = CONSTANTES_IMSS.topePesos
+  topePesos?: number,
+  fecha?: string
 ): { sbcFinal: number; tipoTope: TipoTope; salarioMinimoAplicado: number } {
-  const salarioMinimoAplicado = obtenerSalarioMinimo(zona);
+  const salarioMinimoAplicado = obtenerSalarioMinimo(zona, fecha);
+  topePesos ??= constantesIMSSEn(fecha).topePesos;
   if (sbcBruto <= 0) {
     return { sbcFinal: 0, tipoTope: null, salarioMinimoAplicado };
   }
@@ -63,16 +68,21 @@ export function calcularSBCFinal(
   return { sbcFinal: sbcBruto, tipoTope: null, salarioMinimoAplicado };
 }
 
-export function calcularResultadoSBC(parametros: ParametrosSBC): ResultadoSBC {
+/**
+ * @param fecha — YYYY-MM-DD; elige UMA, tope y salario mínimo vigentes. Sin fecha, hoy.
+ */
+export function calcularResultadoSBC(parametros: ParametrosSBC, fecha?: string): ResultadoSBC {
   const zona: ZonaSalarial = parametros.zona ?? 'general';
+  const constantes = constantesIMSSEn(fecha);
   const desglose = calcularFactorIntegracion(parametros);
   const sbcBruto = parametros.salarioDiario * desglose.factor;
   const { sbcFinal, tipoTope, salarioMinimoAplicado } = calcularSBCFinal(
     sbcBruto,
     zona,
-    CONSTANTES_IMSS.topePesos
+    constantes.topePesos,
+    fecha
   );
-  const porcentajeDelTope = Math.min(100, (sbcFinal / CONSTANTES_IMSS.topePesos) * 100);
+  const porcentajeDelTope = Math.min(100, (sbcFinal / constantes.topePesos) * 100);
   return {
     factor: desglose.factor,
     sbcBruto,

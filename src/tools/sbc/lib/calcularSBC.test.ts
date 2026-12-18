@@ -3,7 +3,7 @@
  * Vitest
  */
 
-import { describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import {
@@ -14,9 +14,25 @@ import {
   formatearMXN,
   generarResumenTexto,
 } from './calcularSBC';
-import { CONSTANTES_IMSS, diasVacacionesPorAntiguedad, PARAMETROS_DEFAULT } from '../data/uma';
+import {
+  CONSTANTES_IMSS,
+  constantesIMSSEn,
+  diasVacacionesPorAntiguedad,
+  PARAMETROS_DEFAULT,
+} from '../data/uma';
+import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
 import { DesgloseTable } from '../components/DesgloseTable';
 import type { ParametrosSBC } from '../types';
+
+// Las funciones sin fecha usan hoy: se fija una fecha de 2026 para que las cifras
+// de estas pruebas no dependan del día en que se corran.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-15T18:00:00Z'));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 const base: ParametrosSBC = {
   salarioDiario: 200,
@@ -201,5 +217,30 @@ describe('formateo y resumen', () => {
     expect(txt).toContain('SBC 2026');
     expect(txt).toContain('General');
     expect(txt).toContain('Factor: 1.0493');
+  });
+});
+
+describe('constantes IMSS por fecha (v109 punto 1)', () => {
+  const valorDe = (id: string) => CATALOGO_2026.find((v) => v.id === id)!.valor as number;
+
+  it('2026-12-31 usa UMA, tope y salarios mínimos 2026 del catálogo', () => {
+    expect(constantesIMSSEn('2026-12-31')).toEqual({
+      umaDiaria: valorDe('UMA_DIARIA_2026'),
+      topeUmas: 25,
+      topePesos: valorDe('TOPE_SBC_25_UMA_2026'),
+      salarioMinimoGeneral: valorDe('SALARIO_MINIMO_GENERAL_2026'),
+      salarioMinimoFrontera: valorDe('SALARIO_MINIMO_FRONTERA_2026'),
+    });
+  });
+
+  it('2027-01-01 sigue con los de 2026: el catálogo no trae UMA ni SMG 2027', () => {
+    // UMA y tope 2026 valen hasta 2027-01-31; SMG 2026 tiene fin abierto.
+    expect(constantesIMSSEn('2027-01-01')).toEqual(constantesIMSSEn('2026-12-31'));
+    expect(constantesIMSSEn('2027-01-01')).toEqual(CONSTANTES_IMSS);
+  });
+
+  it('calcularResultadoSBC con fecha da lo mismo que sin fecha en 2026', () => {
+    const p = { ...base, salarioDiario: 5000 };
+    expect(calcularResultadoSBC(p, '2026-12-31')).toEqual(calcularResultadoSBC(p));
   });
 });

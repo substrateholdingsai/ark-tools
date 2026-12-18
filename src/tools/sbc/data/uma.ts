@@ -5,6 +5,7 @@
 
 import type { ConstantesIMSS, ParametrosSBC, ZonaSalarial } from '../types';
 import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
+import { valorVigenteEn } from '@/data/valores-vigentes/porFecha';
 
 const getValor = (id: string): number => {
   const item = CATALOGO_2026.find((v) => v.id === id);
@@ -12,6 +13,8 @@ const getValor = (id: string): number => {
   return item.valor as number;
 };
 
+// Constantes de 2026 (fijas), se conservan para no romper importaciones.
+// Para calcular use `constantesIMSSEn(fecha)`.
 export const UMA_DIARIA = getValor('UMA_DIARIA_2026');
 export const SALARIO_MINIMO_GENERAL = getValor('SALARIO_MINIMO_GENERAL_2026');
 export const SALARIO_MINIMO_FRONTERA = getValor('SALARIO_MINIMO_FRONTERA_2026');
@@ -26,8 +29,32 @@ export const CONSTANTES_IMSS: ConstantesIMSS = {
   salarioMinimoFrontera: SALARIO_MINIMO_FRONTERA,
 };
 
-export function obtenerSalarioMinimo(zona: ZonaSalarial): number {
-  return zona === 'frontera' ? SALARIO_MINIMO_FRONTERA : SALARIO_MINIMO_GENERAL;
+const numeroVigente = (concepto: string, fecha?: string): number => {
+  const valor = valorVigenteEn(concepto, fecha);
+  if (typeof valor !== 'number') {
+    throw new TypeError(`${concepto} debe ser numérico en el catálogo`);
+  }
+  return valor;
+};
+
+/**
+ * UMA, tope de 25 UMA y salarios mínimos vigentes en `fecha` (YYYY-MM-DD).
+ * Sin fecha, hoy en la Ciudad de México, calculado en cada llamada. Lanza
+ * SinValorVigenteError si el catálogo no tiene valor para esa fecha.
+ */
+export function constantesIMSSEn(fecha?: string): ConstantesIMSS {
+  return {
+    umaDiaria: numeroVigente('UMA_DIARIA', fecha),
+    topeUmas: TOPE_UMAS,
+    topePesos: numeroVigente('TOPE_SBC_25_UMA', fecha),
+    salarioMinimoGeneral: numeroVigente('SMG_GENERAL', fecha),
+    salarioMinimoFrontera: numeroVigente('SMG_FRONTERA', fecha),
+  };
+}
+
+/** Salario mínimo de la zona vigente en `fecha` (sin fecha, hoy). */
+export function obtenerSalarioMinimo(zona: ZonaSalarial, fecha?: string): number {
+  return numeroVigente(zona === 'frontera' ? 'SMG_FRONTERA' : 'SMG_GENERAL', fecha);
 }
 
 export const PARAMETROS_DEFAULT: ParametrosSBC = {

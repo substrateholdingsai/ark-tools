@@ -146,12 +146,15 @@ export async function procesarCierreNomina(
     const diasVacaciones = calcularDiasVacacionesPorLey(antiguedad);
 
     // 2. Factor de Integración y SBC
-    const resultadoSBC = calcularResultadoSBC({
-      salarioDiario: t.salarioDiario,
-      diasVacaciones,
-      primaVacacional: parametros.primaVacacionalPct ?? 25,
-      diasAguinaldo: parametros.diasAguinaldo ?? 15,
-    });
+    const resultadoSBC = calcularResultadoSBC(
+      {
+        salarioDiario: t.salarioDiario,
+        diasVacaciones,
+        primaVacacional: parametros.primaVacacionalPct ?? 25,
+        diasAguinaldo: parametros.diasAguinaldo ?? 15,
+      },
+      parametros.fechaFin || undefined
+    );
 
     const sbcDiario = resultadoSBC.sbcFinal;
     const factorIntegracion = resultadoSBC.factor;
