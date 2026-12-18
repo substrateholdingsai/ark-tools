@@ -315,6 +315,25 @@ const VALORES_2026: ValorFiscal[] = [
     criticidad: 'MEDIA',
   },
   {
+    // Cuota fija de ley (sin tabla anual): vigencia con fin abierto.
+    id: 'CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO_2026',
+    nombre: 'Cuota IMSS Patrón — Enfermedades y Maternidad Prestaciones en Dinero (Art. 107 I)',
+    concepto: 'CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO',
+    valor: 0.7,
+    unidad: 'PORCENTAJE',
+    vigencia: { inicio: '2026-01-01', fin: null },
+    fuente: {
+      organismo: 'IMSS',
+      publicacion: 'LSS (DOF 21-12-1995), texto vigente con última reforma DOF 15-01-2026',
+      urlDOF: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LSS.pdf',
+      referencia:
+        'LSS Art. 107 Fr. I — cuota del 1% sobre SBC para prestaciones en dinero; al patrón le corresponde el 70% (0.70% del SBC)',
+    },
+    esProyeccion: false,
+    verificadoPor: 'Pendiente de revisión de Pavel (v109)',
+    criticidad: 'MEDIA',
+  },
+  {
     id: 'ISN_YUC_2025_GENERAL',
     nombre: 'ISN Yucatán 2025 Tasa General',
     concepto: 'ISN_YUC_GENERAL',
