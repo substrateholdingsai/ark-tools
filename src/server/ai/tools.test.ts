@@ -133,6 +133,67 @@ describe('Workers AI — Tools Catalog & Executor', () => {
     expect(data.totalImpuestosPagar).toBe(5050);
   });
 
+  // v109 punto 3: tasaIVA y retención de IVA por MCP.
+  it('calc_resico acepta tasaIVA "exento": no acredita IVA (Art. 5 Fr. I LIVA)', async () => {
+    const res = await executeAiTool(
+      'calc_resico',
+      {
+        tipoPersona: 'fisica',
+        ingresosCobrados: 20000,
+        ivaAcreditable: 1600,
+        tasaIVA: 'exento',
+        mes: 1,
+      },
+      {} as Env,
+      'tenant_test'
+    );
+    expect(res.success).toBe(true);
+    const data = (res.data as any).result.details;
+    expect(data.ivaAcreditable).toBe(0);
+    expect(data.ivaNetoPagar).toBe(0);
+    expect(data.tasaIVAPct).toBe(0);
+  });
+
+  it('calc_resico con tasaIVA 16 usa la tasa general y resta la retención de IVA de la PF', async () => {
+    const res = await executeAiTool(
+      'calc_resico',
+      {
+        tipoPersona: 'fisica',
+        ingresosCobrados: 20000,
+        ivaCobrado: 3200,
+        ivaAcreditable: 1000,
+        retencionIVA: 2133.33,
+        tasaIVA: 16,
+        mes: 1,
+      },
+      {} as Env,
+      'tenant_test'
+    );
+    expect(res.success).toBe(true);
+    const data = (res.data as any).result.details;
+    expect(data.tasaIVAPct).toBe(16);
+    expect(data.retencionIVAAcreditada).toBe(2133.33);
+    expect(data.ivaNetoPagar).toBe(66.67); // 3200 - 1000 - 2133.33
+  });
+
+  it('calc_resico rechaza una tasaIVA fuera de 16, 0 o "exento"', async () => {
+    const res = await executeAiTool(
+      'calc_resico',
+      { tipoPersona: 'fisica', ingresosCobrados: 20000, tasaIVA: 8, mes: 1 },
+      {} as Env,
+      'tenant_test'
+    );
+    expect(res.success).toBe(false);
+    expect(res.error).toContain('tasaIVA');
+  });
+
+  it('el esquema de calc_resico expone tasaIVA y retencionIVA', () => {
+    const tool = AI_TOOLS_CATALOG.find((t) => t.name === 'calc_resico')!;
+    const props = tool.parameters.properties as Record<string, { enum?: unknown[] }>;
+    expect(props.tasaIVA?.enum).toEqual([16, 0, 'exento']);
+    expect(props.retencionIVA).toBeDefined();
+  });
+
   it('ejecuta consultar_leads_crm retornando métricas y prospectos filtrados', async () => {
     const mockDb = {
       prepare: vi.fn((query: string) => ({

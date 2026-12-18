@@ -66,7 +66,11 @@ export function calcularResicoPF(entrada: EntradaResicoPF): ResultadoResicoPF {
     return Number.isNaN(n) ? 0 : n * 100;
   })();
   const ivaCobrado = Math.max(0, entrada.ivaCobrado || 0);
-  const ivaAcreditable = Math.max(0, entrada.ivaAcreditablePagado || 0);
+  const ivaAcreditablePagado = Math.max(0, entrada.ivaAcreditablePagado || 0);
+  // LIVA Art. 5 Fr. I: solo es acreditable el IVA de erogaciones para actividades por las
+  // que se deba pagar el impuesto. Con actos exentos no hay IVA acreditable.
+  const esExento = tasaIVA === 'exento';
+  const ivaAcreditable = esExento ? 0 : ivaAcreditablePagado;
   const retencionIVA = Math.max(0, entrada.retencionIVAEfectuadaPM || 0);
   const ivaBaseCobrado =
     typeof tasaIVA === 'number' && tasaIVA > 0 ? round2(ivaCobrado / tasaIVA) : 0;
@@ -102,6 +106,12 @@ export function calcularResicoPF(entrada: EntradaResicoPF): ResultadoResicoPF {
   } else if (alertaTope === 'critico') {
     advertencias.push(
       `⚡ AVISO PREVENTIVO: Se ha ejercido el ${porcentajeConsumoTope}% del límite anual ($3.5M). Monitoree los cobros proyectados para evitar salida involuntaria del régimen.`
+    );
+  }
+
+  if (esExento && ivaAcreditablePagado > 0) {
+    advertencias.push(
+      `ℹ️ IVA NO ACREDITABLE (ACTOS EXENTOS): Se capturaron $${ivaAcreditablePagado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN de IVA pagado, pero no se restan: conforme al Art. 5 Fr. I de la LIVA solo es acreditable el IVA de gastos para actividades por las que se deba pagar el impuesto, y los actos exentos no lo causan. Ese IVA forma parte del costo o gasto.`
     );
   }
 
