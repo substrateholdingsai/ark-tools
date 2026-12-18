@@ -73,6 +73,12 @@ const cases: Array<{
     expected: (envelope) => {
       expect(envelope.result.details.sbcDiarioEfectivo).toBe(629.58);
       expect(envelope.result.total).toBe(15561.65);
+      // Cuotas obreras: 106 (excedente 3 UMA) y 107 (prestaciones en dinero) — v109 punto 5.
+      expect(envelope.legal_basis).toContainEqual({
+        ordenamiento: 'Ley del Seguro Social',
+        articulo: 'Artículos 25, 106, 107, 147, 168 y 211',
+        vigencia: '2026',
+      });
     },
   },
   {

@@ -323,7 +323,7 @@ export function wrapCalcNomina(
       },
       {
         ordenamiento: 'Ley del Seguro Social',
-        articulo: 'Artículos 25, 147, 168 y 211',
+        articulo: 'Artículos 25, 106, 107, 147, 168 y 211',
         vigencia: '2026',
       },
     ],
