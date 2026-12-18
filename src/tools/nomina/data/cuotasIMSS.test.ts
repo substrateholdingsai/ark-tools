@@ -7,11 +7,14 @@
  * Ramas esperadas (tolerancia $0.01):
  *  - Enfermedades Cuota Fija (Art. 106 I): 20.40% × UMA $117.31 × 30 = $717.94
  *  - Enfermedades Cuota Adicional (Art. 106 II): 1.10% × (SBC − 3 UMA) × 30 = $268.61
+ *  - Enfermedades Prestaciones en Dinero (Art. 107 I): 0.70% × $34,977 = $244.84
  *  - Gastos Médicos Pensionados (Art. 25): 1.05% × $34,977 = $367.26
  *  - Invalidez y Vida (Art. 147): 1.75% × $34,977 = $612.10
  *  - Guarderías (Art. 211): 1.00% × $34,977 = $349.77
  *  - Retiro (Art. 168): 2.00% × $34,977 = $699.54
  *  - Cesantía y Vejez (Art. 168, reforma 2020): tasa tabla progresiva 2026 (catálogo)
+ * Total patronal SIN INFONAVIT (con Riesgos de Trabajo 0.5%) = $6,062.77
+ * (antes de v109, sin prestaciones en dinero: $5,817.93).
  * Total patronal SIN INFONAVIT debe ser > $2,000.
  * INFONAVIT 5% es línea separada, NO incluida en totalIMSSPatronal.
  */
@@ -49,6 +52,12 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
     expect(adicional.base).toBe('sbc_excedente');
     expect(adicional.monto).toBeCloseTo(0.011 * Math.max(0, sbcDiario - tresUmas) * dias, 2); // 268.61
 
+    // 2b. Enfermedades y Maternidad — Prestaciones en Dinero (sbc): 0.70% × 34,977 (LSS Art. 107 I)
+    const prestacionesDinero = porRamo.get('Enfermedades y Maternidad — Prestaciones en Dinero')!;
+    expect(prestacionesDinero.base).toBe('sbc');
+    expect(prestacionesDinero.fundamento).toBe('LSS Art. 107 Fracc. I');
+    expect(prestacionesDinero.monto).toBe(244.84);
+
     // 3. Gastos Médicos para Pensionados (sbc): 1.05% × 34,977
     const gastosMedicos = porRamo.get('Gastos Médicos para Pensionados')!;
     expect(gastosMedicos.monto).toBeCloseTo(0.0105 * sbcTotal, 2); // 367.26
@@ -77,6 +86,9 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
     // Total patronal SIN INFONAVIT debe superar $2,000
     const totalSinInfONAVIT = res.total;
     expect(totalSinInfONAVIT).toBeGreaterThan(2000);
+    // 8 ramas + Riesgos de Trabajo (v109: antes 5,817.93 sin prestaciones en dinero)
+    expect(res.cuotas).toHaveLength(9);
+    expect(totalSinInfONAVIT).toBe(6062.77);
 
     // Todas las cuotas tienen monto >= 0
     for (const c of res.cuotas) {
@@ -106,11 +118,12 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
     expect(resPatronal.total + infONAVIT.monto).toBeGreaterThan(resPatronal.total);
   });
 
-  it('CUOTAS_PATRONAL exporta exactamente las 7 ramas incluidas en el total', () => {
-    expect(CUOTAS_PATRONAL).toHaveLength(7);
+  it('CUOTAS_PATRONAL exporta exactamente las 8 ramas incluidas en el total', () => {
+    expect(CUOTAS_PATRONAL).toHaveLength(8);
     const ramos = CUOTAS_PATRONAL.map((c) => c.ramo);
     expect(ramos).toContain('Enfermedades y Maternidad — Cuota Fija');
     expect(ramos).toContain('Enfermedades y Maternidad — Cuota Adicional');
+    expect(ramos).toContain('Enfermedades y Maternidad — Prestaciones en Dinero');
     expect(ramos).toContain('Gastos Médicos para Pensionados');
     expect(ramos).toContain('Invalidez y Vida');
     expect(ramos).toContain('Guarderías y Prestaciones Sociales');

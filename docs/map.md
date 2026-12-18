@@ -16,7 +16,7 @@
 | Métrica                        | Estado                                                                                                                                                                                                                                                                                                     |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Herramientas integradas**    | **23 de 23** (100% operativas en código; ver §3 y `src/data/catalogo-herramientas.ts`, incluye `caja-codi` y `retencion-clinicas` y `repse`)                                                                                                                                                               |
-| **Catálogo fiscal (DOF 2026)** | **38 entradas registradas**: 22 de 2026 (16 valores base + 6 tasas ISN Yucatán) y 16 de 2027 (6 provisionales); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **38/38**, 0 proyecciones               |
+| **Catálogo fiscal (DOF 2026)** | **39 entradas registradas**: 23 de 2026 (17 valores base + 6 tasas ISN Yucatán) y 16 de 2027 (6 provisionales); adicionalmente, recargos estatales Yucatán se resuelven en `src/tools/recargos/data/constantes.ts` al **2.07%**. Auditoría `pnpm verify:catalogo`: **39/39**, 0 proyecciones               |
 | **ISN Yucatán**                | **Versionado 2025/2026** (Art. 21–27 LGHY, Decreto 138/2025 y Decreto 147/2025): 2025 = **3.0%**, 2026 general = **3.75%**, 2026 micro/pequeña (1–50 emp.) = **3.0% neto** (−0.75% estímulo), gobierno estatal = **4.75% bruto** (estímulo no confirmado). Cédula Oficial AAFY exportable en CSV UTF-8 BOM |
 | **Ventanilla Tripartita**      | **CANACO — AAFY — SAT — IMSS**: Registro simultáneo (NRP IMSS 11 chars + REC Estatal AAFY), sincronización en D1 y distintivo `Tripartito AAFY-IMSS` en Padrón de Socios                                                                                                                                   |
 | **Migraciones D1**             | **0001 → 0022** en `migrations/`. `0022_firma_documentos` NO está aplicada en producción; el estado remoto de las demás se confirma con `wrangler d1 migrations list ark_tools_db --env production --remote` (ver §6)                                                                                      |
@@ -365,7 +365,7 @@ Fuente única: `src/data/catalogo-herramientas.ts`. `TOTAL_HERRAMIENTAS = CATALO
 
 ## 5. Valores Fiscales Vigentes (DOF 2026)
 
-Catálogo en `src/data/valores-vigentes/catalogo.ts` — **22 entradas oficiales o verificadas**, auditoría `pnpm verify:catalogo`: **22/22**, 0 proyecciones:
+Catálogo en `src/data/valores-vigentes/catalogo.ts` — **23 entradas de 2026** (más 16 de 2027: 39 en total), auditoría `pnpm verify:catalogo`: **39/39**, 0 proyecciones:
 
 1. `UMA_DIARIA_2026` — UMA diaria 2026
 2. `UMA_MENSUAL_2026` — UMA mensual 2026
@@ -383,14 +383,15 @@ Catálogo en `src/data/valores-vigentes/catalogo.ts` — **22 entradas oficiales
 14. `CUOTA_IMSS_PATRONAL_RETIRO_2026`
 15. `CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ_2026`
 16. `CUOTA_IMSS_PATRONAL_INFONAVIT_2026`
-17. `ISN_YUC_2025_GENERAL` — ISN Yucatán 2025 general (3.0%)
-18. `ISN_YUC_2026_GENERAL` — ISN Yucatán 2026 general (3.75%)
-19. `ISN_YUC_2026_MICROPEQUENA_BRUTA` — tasa bruta 2026 (3.75%)
-20. `ISN_YUC_2026_MICROPEQUENA_ESTIMULO` — estímulo micro/pequeña (0.75%)
-21. `ISN_YUC_2026_MICROPEQUENA_NETA` — tasa neta micro/pequeña (3.0%)
-22. `ISN_YUC_2026_GOBIERNO_ESTATAL` — gobierno estatal (4.75%)
+17. `CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO_2026` — prestaciones en dinero E y M, patrón 0.70% (LSS Art. 107 Fr. I; fin abierto; v109, pendiente de revisión de Pavel)
+18. `ISN_YUC_2025_GENERAL` — ISN Yucatán 2025 general (3.0%)
+19. `ISN_YUC_2026_GENERAL` — ISN Yucatán 2026 general (3.75%)
+20. `ISN_YUC_2026_MICROPEQUENA_BRUTA` — tasa bruta 2026 (3.75%)
+21. `ISN_YUC_2026_MICROPEQUENA_ESTIMULO` — estímulo micro/pequeña (0.75%)
+22. `ISN_YUC_2026_MICROPEQUENA_NETA` — tasa neta micro/pequeña (3.0%)
+23. `ISN_YUC_2026_GOBIERNO_ESTATAL` — gobierno estatal (4.75%)
 
-**ISN Yucatán (versionado 2025/2026):** las seis entradas anteriores provienen de los Decretos 138/2025 y 147/2025 y se consumen desde `catalogo.ts`; `src/tools/isn/data/estados.ts` ya no duplica tasas. **Recargos Yucatán 2026:** `TASA_RECARGOS_MORA_YUCATAN_2026 = 2.07%`, Art. 56 de la Ley de Ingresos del Estado de Yucatán 2026, Decreto 140/2025. Por su naturaleza operativa local se mantiene en `src/tools/recargos/data/constantes.ts`, fuera del arreglo de 22 valores, y queda validada por `verify:catalogo`. Tool 22 (`src/tools/retencion-clinicas/`) implementa Retención 2% Clínicas y Hospitales (Art. 20-Bis a 20-Quinquies LGHY, formatos AAFY-30 y AAFY-31, exclusivo Yucatán). Nunca hardcodear valores fiscales; importar desde el catálogo central o desde la constante local documentada.
+**ISN Yucatán (versionado 2025/2026):** las seis entradas anteriores provienen de los Decretos 138/2025 y 147/2025 y se consumen desde `catalogo.ts`; `src/tools/isn/data/estados.ts` ya no duplica tasas. **Recargos Yucatán 2026:** `TASA_RECARGOS_MORA_YUCATAN_2026 = 2.07%`, Art. 56 de la Ley de Ingresos del Estado de Yucatán 2026, Decreto 140/2025. Por su naturaleza operativa local se mantiene en `src/tools/recargos/data/constantes.ts`, fuera del arreglo de 23 valores de 2026, y queda validada por `verify:catalogo`. Tool 22 (`src/tools/retencion-clinicas/`) implementa Retención 2% Clínicas y Hospitales (Art. 20-Bis a 20-Quinquies LGHY, formatos AAFY-30 y AAFY-31, exclusivo Yucatán). Nunca hardcodear valores fiscales; importar desde el catálogo central o desde la constante local documentada.
 
 ---
 
@@ -471,7 +472,7 @@ Corrida de Claude el 2026-12-17 sobre `d37cc05` más los cambios de documentos d
 | `pnpm typecheck` (`tsc --noEmit`)        | ✅ sin errores                                                                                 |
 | `pnpm lint` (`eslint --max-warnings 0`)  | ✅ sin errores ni advertencias                                                                 |
 | `pnpm format:check` (`prettier --check`) | ✅ "All matched files use Prettier code style!"                                                |
-| `pnpm verify:catalogo`                   | ✅ 38 entradas (22 de 2026 + 16 de 2027, 6 provisionales), 0 proyecciones, 0 críticos vencidos |
+| `pnpm verify:catalogo`                   | ✅ 39 entradas (23 de 2026 + 16 de 2027, 6 provisionales), 0 proyecciones, 0 críticos vencidos |
 | `pnpm test` (`vitest run`)               | ✅ 183 archivos / 1,637 pruebas, ~100 s                                                        |
 
 > En Windows (clon de Pavel, 2026-12-16) `vitest run` no llegó al resumen final en 13 minutos. Pendiente de diagnóstico; ver el reporte de la orden v104.

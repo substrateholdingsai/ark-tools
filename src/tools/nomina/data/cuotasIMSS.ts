@@ -2,7 +2,7 @@
  * ARK LEDGER — Calculadora Nómina Rápida 2026
  * Cuotas IMSS patrón (empleador) 2026 — TODAS las ramas, sumadas por rama.
  *
- * Fuente: LSS Art. 25, 106, 147, 168, 211, 73
+ * Fuente: LSS Art. 25, 106, 107, 147, 168, 211, 73
  * Última actualización: Octubre 2026
  *
  * IMPORTANTE: Todas las tasas están en verificación contra DOF/IMSS oficial.
@@ -11,11 +11,12 @@
  * RAMAS INCLUIDAS en totalIMSSPatronal (sin INFONAVIT):
  *  1. Enfermedades y Maternidad — Cuota Fija (Art. 106 I): 20.40% sobre UMA × días
  *  2. Enfermedades y Maternidad — Cuota Adicional (Art. 106 II): 1.10% sobre (SBC − 3 UMA) × días
- *  3. Gastos Médicos para Pensionados (Art. 25): 1.05% sobre SBC × días
- *  4. Invalidez y Vida (Art. 147): 1.75% sobre SBC × días
- *  5. Guarderías y Prestaciones Sociales (Art. 211): 1.00% sobre SBC × días
- *  6. Retiro (Art. 168): 2.00% sobre SBC × días
- *  7. Cesantía y Vejez (Art. 168, reforma 2020): tabla progresiva del año de la fecha del cálculo
+ *  3. Enfermedades y Maternidad — Prestaciones en Dinero (Art. 107 I): 0.70% sobre SBC × días
+ *  4. Gastos Médicos para Pensionados (Art. 25): 1.05% sobre SBC × días
+ *  5. Invalidez y Vida (Art. 147): 1.75% sobre SBC × días
+ *  6. Guarderías y Prestaciones Sociales (Art. 211): 1.00% sobre SBC × días
+ *  7. Retiro (Art. 168): 2.00% sobre SBC × días
+ *  8. Cesantía y Vejez (Art. 168, reforma 2020): tabla progresiva del año de la fecha del cálculo
  *     (Transitorio Segundo, DOF 16-dic-2020): 2026 y 2027 cargadas.
  *
  * RAMAS SEPARADAS (fuera de totalIMSSPatronal o con variable propia):
@@ -171,6 +172,13 @@ export const CUOTAS_PATRONAL: CuotaIMSS[] = [
     fundamento: 'LSS Art. 106 Fracc. II',
     porcentaje: getValor('CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL_2026'),
     base: 'sbc_excedente',
+    monto: 0,
+  },
+  {
+    ramo: 'Enfermedades y Maternidad — Prestaciones en Dinero',
+    fundamento: 'LSS Art. 107 Fracc. I',
+    porcentaje: getValor('CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO_2026'),
+    base: 'sbc',
     monto: 0,
   },
   {
