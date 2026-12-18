@@ -112,3 +112,7 @@ Comando: `grep -rlE "_2026\b" src --include=*.ts --include=*.tsx | grep -v "\.te
 ## Detalle visto de paso
 
 - `src/server/ai/mcpCatalogGuard.ts:9` tiene la palabra "catálogo" con la codificación rota (`cat�logo`) en el mensaje de error `CATALOG_MISSING`.
+
+## Pendientes
+
+- **INPC (v109, punto 4, detenido):** `TABLA_INPC` en `catalogo.ts` trae septiembre 2026 = 148.529, pero la nota del INPC de octubre (DOF 10/11/2026, https://dof.gob.mx/nota_detalle.php?codigo=5803352&fecha=10%2F11%2F2026) dice que septiembre 2026 fue 146.075 y octubre 147.026. De feb-2025 a sep-2026 la tabla crece exactamente 0.300% y 0.400% mensual: esos valores parecen proyectados. Falta revisar cada mes contra su nota del DOF y corregir la serie; después, cargar octubre (147.026, DOF 10/11/2026) y noviembre 2026 (nota del DOF del ~10/12/2026, no localizada en dof.gob.mx). No se cargó nada.
