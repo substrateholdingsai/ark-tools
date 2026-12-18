@@ -191,7 +191,11 @@ export async function procesarCierreNomina(
     const imssPatronal = resIMSSPatronal.total;
 
     // 5c. INFONAVIT patrón (5% sobre SBC × días) — línea separada, fuera de totalIMSSPatronal
-    const infONAVIT = calcularInfONAVITPatronal(sbcDiario, diasTrabajados).monto;
+    const infONAVIT = calcularInfONAVITPatronal(
+      sbcDiario,
+      diasTrabajados,
+      parametros.fechaFin || undefined
+    ).monto;
 
     // 6. Deducciones y Neto
     const otrasDeducciones = r2(t.otrasDeducciones || 0);

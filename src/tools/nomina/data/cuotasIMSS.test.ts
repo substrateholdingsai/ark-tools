@@ -21,10 +21,12 @@ import {
   calcularIMSSPatronal,
   calcularInfONAVITPatronal,
   CUOTAS_PATRONAL,
+  cuotasPatronalesVigentes,
   TABLA_CEAV_PATRONAL,
   tasaCesantiaVejezPatronal,
 } from './cuotasIMSS';
 import type { Periodo } from '../types';
+import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
 
 describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
   const sbcDiario = 1165.9;
@@ -91,7 +93,7 @@ describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
       undefined,
       '2026-10-31'
     );
-    const infONAVIT = calcularInfONAVITPatronal(sbcDiario, dias);
+    const infONAVIT = calcularInfONAVITPatronal(sbcDiario, dias, '2026-10-31');
 
     expect(infONAVIT.porcentaje).toBe(5);
     expect(infONAVIT.monto).toBeCloseTo(0.05 * sbcTotal, 2); // 1,748.85
@@ -167,5 +169,33 @@ describe('Cesantía y Vejez patrón por fecha (Transitorio Segundo, DOF 16-dic-2
     const ceav = r2027.cuotas.find((c) => c.ramo === 'Cesantía y Vejez (reforma 2020)')!;
     expect(ceav.porcentaje).toBe(8.603);
     expect(ceav.fundamento).toBe('LSS Art. 168 — tabla progresiva 2027');
+  });
+});
+
+describe('cuotas fijas patronales por fecha (v109 punto 1)', () => {
+  const valorDe = (id: string) => CATALOGO_2026.find((v) => v.id === id)!.valor as number;
+  const conceptos = [
+    'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA',
+    'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL',
+    'CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS',
+    'CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA',
+    'CUOTA_IMSS_PATRONAL_GUARDERIAS',
+    'CUOTA_IMSS_PATRONAL_RETIRO',
+    'CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ',
+  ];
+
+  it.each([
+    ['2026-12-31', '2026'],
+    ['2027-01-01', '2027'],
+  ])('%s usa las tasas %s del catálogo', (fecha, anio) => {
+    const tasas = cuotasPatronalesVigentes(fecha).map((c) => c.porcentaje);
+    expect(tasas).toEqual(conceptos.map((c) => valorDe(`${c}_${anio}`)));
+    expect(calcularInfONAVITPatronal(1000, 30, fecha).porcentaje).toBe(
+      valorDe(`CUOTA_IMSS_PATRONAL_INFONAVIT_${anio}`)
+    );
+  });
+
+  it('sin cambio de cifras en 2026: las tasas por fecha son las de CUOTAS_PATRONAL', () => {
+    expect(cuotasPatronalesVigentes('2026-10-31')).toEqual(CUOTAS_PATRONAL);
   });
 });

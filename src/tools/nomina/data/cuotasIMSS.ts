@@ -30,7 +30,7 @@
 
 import type { CuotaIMSS, Periodo, ResultadoIMSS } from '../types';
 import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
-import { hoyMexico } from '@/data/valores-vigentes/porFecha';
+import { hoyMexico, valorVigenteEn } from '@/data/valores-vigentes/porFecha';
 import { PERIODOS } from '../data/periodos';
 
 const getValor = (id: string): number => {
@@ -157,6 +157,7 @@ export const CUOTAS_OBRERO: CuotaIMSS[] = [
 /**
  * Cuotas IMSS patrón 2026 — todas incluidas en el total patronal (sin INFONAVIT).
  * Las tasas se importan del catálogo canónico de valores vigentes.
+ * Son las tasas de 2026 (fijas); para calcular use `cuotasPatronalesVigentes(fecha)`.
  */
 export const CUOTAS_PATRONAL: CuotaIMSS[] = [
   {
@@ -209,6 +210,44 @@ export const CUOTAS_PATRONAL: CuotaIMSS[] = [
     monto: 0,
   },
 ];
+
+/** Concepto del catálogo de cada rama de CUOTAS_PATRONAL. */
+const CONCEPTO_POR_RAMO: Readonly<Record<string, string>> = {
+  'Enfermedades y Maternidad — Cuota Fija': 'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA',
+  'Enfermedades y Maternidad — Cuota Adicional':
+    'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL',
+  'Gastos Médicos para Pensionados': 'CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS',
+  'Invalidez y Vida': 'CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA',
+  'Guarderías y Prestaciones Sociales': 'CUOTA_IMSS_PATRONAL_GUARDERIAS',
+  Retiro: 'CUOTA_IMSS_PATRONAL_RETIRO',
+  'Cesantía y Vejez (reforma 2020)': 'CUOTA_IMSS_PATRONAL_CESANTIA_VEJEZ',
+};
+
+/**
+ * Tasa patronal (porcentaje) de un concepto del catálogo vigente en `fecha`
+ * (YYYY-MM-DD; sin fecha, hoy en cada llamada). Lanza SinValorVigenteError si
+ * el catálogo no tiene valor para esa fecha.
+ */
+export function tasaPatronalVigente(concepto: string, fecha?: string): number {
+  const valor = valorVigenteEn(concepto, fecha);
+  if (typeof valor !== 'number') {
+    throw new TypeError(`${concepto} debe ser numérica en el catálogo`);
+  }
+  return valor;
+}
+
+/**
+ * Ramas de CUOTAS_PATRONAL con la tasa del catálogo vigente en `fecha`
+ * (sin fecha, hoy en cada llamada). La tasa de Cesantía y Vejez que se usa
+ * en el cálculo es la de la tabla progresiva (`tasaCesantiaVejezPatronal`).
+ */
+export function cuotasPatronalesVigentes(fecha?: string): CuotaIMSS[] {
+  return CUOTAS_PATRONAL.map((cuota) => {
+    const concepto = CONCEPTO_POR_RAMO[cuota.ramo];
+    if (!concepto) throw new Error(`Rama IMSS sin concepto de catálogo: ${cuota.ramo}`);
+    return { ...cuota, porcentaje: tasaPatronalVigente(concepto, fecha) };
+  });
+}
 
 /**
  * Calcula el monto de una cuota individual según su base.
@@ -263,12 +302,13 @@ export function calcularIMSSPatronal(
 ): ResultadoIMSS {
   const dias = PERIODOS[periodo].dias;
   const umaDiaria = UMA_DIARIA_2026;
+  const cuotasVigentes = cuotasPatronalesVigentes(fecha);
 
   // Prima de Riesgos de Trabajo: si no se conoce, se usa la prima mínima 0.5% (Clase I).
   const primaRiesgoEfectiva = primaRiesgo != null ? primaRiesgo : 0.5;
 
   if (sbcDiario <= 0) {
-    const cuotasCeros = CUOTAS_PATRONAL.map((c) => ({ ...c, monto: 0 }));
+    const cuotasCeros = cuotasVigentes.map((c) => ({ ...c, monto: 0 }));
     cuotasCeros.push({
       ramo: `Riesgos de Trabajo (prima ${primaRiesgoEfectiva}%)`,
       fundamento: 'LSS Art. 73',
@@ -282,7 +322,7 @@ export function calcularIMSSPatronal(
   // Tasa progresiva Cesantía y Vejez del año de `fecha`, según SBC en UMA.
   const tasaCesantia = tasaCesantiaVejezPatronal(sbcDiario, umaDiaria, fecha);
 
-  const cuotasCalculadas: CuotaIMSS[] = CUOTAS_PATRONAL.map((cuota) => {
+  const cuotasCalculadas: CuotaIMSS[] = cuotasVigentes.map((cuota) => {
     if (cuota.ramo === 'Cesantía y Vejez (reforma 2020)') {
       const cuotaAjustada: CuotaIMSS = {
         ...cuota,
@@ -320,15 +360,18 @@ export function calcularIMSSPatronal(
 /**
  * Calcula la cuota INFONAVIT patrón (5% sobre SBC × días).
  * Línea separada: NO incluida en totalIMSSPatronal.
+ *
+ * @param fecha — YYYY-MM-DD del periodo; elige la tasa del catálogo. Sin fecha, hoy.
  */
 export function calcularInfONAVITPatronal(
   sbcDiario: number,
-  dias: number
+  dias: number,
+  fecha?: string
 ): {
   monto: number;
   porcentaje: number;
 } {
-  const porcentaje = 5;
+  const porcentaje = tasaPatronalVigente('CUOTA_IMSS_PATRONAL_INFONAVIT', fecha);
   const monto = redondear2((porcentaje / 100) * sbcDiario * dias);
   return { monto, porcentaje };
 }
