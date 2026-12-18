@@ -9,6 +9,7 @@ import {
   runCli,
   RemoteDb,
   d1Executor,
+  wranglerInvocation,
   parseArgs,
   validateTenantId,
   validateAgentId,
@@ -1027,5 +1028,27 @@ describe('rotate y deactivate con RemoteDb (fallan sin ejecutar)', () => {
     await expect(deactivateTenant(db, { tenant: 'mcp-test', operator: 'op' })).rejects.toThrow(
       'no soportadas en modo remoto'
     );
+  });
+});
+
+describe('wranglerInvocation (Windows: sin depender de wrangler.cmd en PATH)', () => {
+  it('invoca el bin JS de wrangler con el mismo node, sin shell', () => {
+    const [cmd, args] = wranglerInvocation(['d1', 'execute', 'ark_tools_db', '--remote']);
+    expect(cmd).toBe(process.execPath);
+    expect(args[0]).toMatch(/wrangler[\\/]bin[\\/]wrangler\.js$/);
+    expect(args.slice(1)).toEqual(['d1', 'execute', 'ark_tools_db', '--remote']);
+  });
+
+  it('el SQL con comillas sigue viajando como un solo argumento', () => {
+    const sql = "SELECT * FROM tenants WHERE name = 'O''Brien';";
+    const [, args] = wranglerInvocation([
+      'd1',
+      'execute',
+      'ark_tools_db',
+      '--remote',
+      '--command',
+      sql,
+    ]);
+    expect(args.filter((a) => a === sql)).toHaveLength(1);
   });
 });
