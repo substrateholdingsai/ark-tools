@@ -399,6 +399,17 @@ export const AI_TOOLS_CATALOG: AiToolFunction[] = [
           description: 'IVA acreditable efectivamente pagado en gastos e inversiones.',
           minimum: 0,
         },
+        tasaIVA: {
+          enum: [16, 0, 'exento'],
+          description:
+            'Tasa de IVA de los actos del contribuyente: 16 (general), 0 (tasa 0%) o "exento". Si se omite, 16. Con "exento" no se acredita IVA (Art. 5 Fr. I LIVA).',
+        },
+        retencionIVA: {
+          type: 'number',
+          description:
+            'Monto de IVA retenido en el mes: para Persona Física, el que le retuvieron personas morales; para Persona Moral, el retenido del mes. Se resta del IVA a cargo; no se calcula, se captura el monto.',
+          minimum: 0,
+        },
         ingresosAcumuladosPrevios: {
           type: 'number',
           description:
@@ -839,10 +850,18 @@ export async function executeAiTool(
       }
       const mes = mesRaw as MesFiscal;
 
-      let tasaIVA: number | 'exento' = (args.tasaIVA as number | 'exento') ?? TASA_IVA_GENERAL;
-      if (typeof tasaIVA === 'string') {
-        const n = Number(tasaIVA);
-        tasaIVA = Number.isNaN(n) ? tasaIVA : n;
+      // tasaIVA por MCP: 16, 0 o "exento"; el motor recibe la tasa decimal (0.16) o 'exento'.
+      let tasaIVA: number | 'exento' = TASA_IVA_GENERAL;
+      if (args.tasaIVA != null) {
+        const t = String(args.tasaIVA).trim().toLowerCase();
+        if (t === 'exento') tasaIVA = 'exento';
+        else if (t === '16') tasaIVA = TASA_IVA_GENERAL;
+        else if (t === '0') tasaIVA = 0;
+        else return invalido('tasaIVA', 'tasaIVA debe ser 16, 0 o "exento".');
+      }
+      const retencionIVA = Number(args.retencionIVA ?? 0);
+      if (Number.isNaN(retencionIVA) || retencionIVA < 0) {
+        return invalido('retencionIVA', 'retencionIVA debe ser un monto mayor o igual a 0.');
       }
 
       if (tipo === 'moral') {
@@ -858,7 +877,7 @@ export async function executeAiTool(
           retencionesISRAcumuladas: Number(args.retencionISR || 0),
           ivaCobrado: Number(args.ivaCobrado || 0),
           ivaAcreditablePagado: Number(args.ivaAcreditable || 0),
-          retencionIVAMes: Number(args.retencionIVAMes ?? 0),
+          retencionIVAMes: retencionIVA,
           tasaIVA,
           mes,
           ejercicio: 2026,
@@ -881,7 +900,7 @@ export async function executeAiTool(
           retencionISREfectuadaPM: Number(args.retencionISR || 0),
           ivaCobrado: Number(args.ivaCobrado || 0),
           ivaAcreditablePagado: Number(args.ivaAcreditable || 0),
-          retencionIVAEfectuadaPM: 0,
+          retencionIVAEfectuadaPM: retencionIVA,
           tasaIVA,
           mes,
           ejercicio: 2026,
