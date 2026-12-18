@@ -146,12 +146,15 @@ export async function procesarCierreNomina(
     const diasVacaciones = calcularDiasVacacionesPorLey(antiguedad);
 
     // 2. Factor de Integración y SBC
-    const resultadoSBC = calcularResultadoSBC({
-      salarioDiario: t.salarioDiario,
-      diasVacaciones,
-      primaVacacional: parametros.primaVacacionalPct ?? 25,
-      diasAguinaldo: parametros.diasAguinaldo ?? 15,
-    });
+    const resultadoSBC = calcularResultadoSBC(
+      {
+        salarioDiario: t.salarioDiario,
+        diasVacaciones,
+        primaVacacional: parametros.primaVacacionalPct ?? 25,
+        diasAguinaldo: parametros.diasAguinaldo ?? 15,
+      },
+      parametros.fechaFin || undefined
+    );
 
     const sbcDiario = resultadoSBC.sbcFinal;
     const factorIntegracion = resultadoSBC.factor;
@@ -167,7 +170,11 @@ export async function procesarCierreNomina(
 
     // 4. Base gravable y Retención ISR
     const baseGravableISR = totalPercepciones;
-    const resISR = calcularISR(baseGravableISR, parametros.periodo);
+    const resISR = calcularISR(
+      baseGravableISR,
+      parametros.periodo,
+      parametros.fechaFin || undefined
+    );
     const isrAntesSubsidio = resISR.isrTarifa;
     const subsidioEmpleo = resISR.subsidio;
     const isrRetenido = resISR.isrFinal;
@@ -187,7 +194,11 @@ export async function procesarCierreNomina(
     const imssPatronal = resIMSSPatronal.total;
 
     // 5c. INFONAVIT patrón (5% sobre SBC × días) — línea separada, fuera de totalIMSSPatronal
-    const infONAVIT = calcularInfONAVITPatronal(sbcDiario, diasTrabajados).monto;
+    const infONAVIT = calcularInfONAVITPatronal(
+      sbcDiario,
+      diasTrabajados,
+      parametros.fechaFin || undefined
+    ).monto;
 
     // 6. Deducciones y Neto
     const otrasDeducciones = r2(t.otrasDeducciones || 0);

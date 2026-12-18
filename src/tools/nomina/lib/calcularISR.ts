@@ -12,7 +12,7 @@
  */
 
 import type { Periodo, RangoISR, RangoSubsidio, ResultadoISR } from '../types';
-import { TABLA_ISR_MENSUAL, TABLA_SUBSIDIO_MENSUAL } from '../data/tablasISR';
+import { TABLA_SUBSIDIO_MENSUAL, tablaISRMensual } from '../data/tablasISR';
 import { factorMensual } from '../data/periodos';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -23,8 +23,9 @@ import { factorMensual } from '../data/periodos';
  * Encuentra el rango de la tabla ISR que corresponde a una base mensual.
  * Si la base excede todos los rangos, retorna el último.
  */
-export function encontrarRangoISR(baseMensual: number): RangoISR {
-  for (const rango of TABLA_ISR_MENSUAL) {
+export function encontrarRangoISR(baseMensual: number, fecha?: string): RangoISR {
+  const tabla = tablaISRMensual(fecha);
+  for (const rango of tabla) {
     const dentroDeRango =
       baseMensual >= rango.limiteInferior &&
       (rango.limiteSuperior === null || baseMensual <= rango.limiteSuperior);
@@ -32,7 +33,7 @@ export function encontrarRangoISR(baseMensual: number): RangoISR {
     if (dentroDeRango) return rango;
   }
   // Fallback: retornar el último rango (para bases muy altas)
-  return TABLA_ISR_MENSUAL[TABLA_ISR_MENSUAL.length - 1]!;
+  return tabla[tabla.length - 1]!;
 }
 
 /**
@@ -63,11 +64,14 @@ export function encontrarRangoSubsidio(baseMensual: number): RangoSubsidio | nul
  * Fórmula:
  *   ISR tarifa = cuotaFija + (baseMensual - limiteInferior) × tasaExcedente/100
  */
-export function calcularISRTarifaMensual(baseMensual: number): {
+export function calcularISRTarifaMensual(
+  baseMensual: number,
+  fecha?: string
+): {
   isrTarifa: number;
   rango: RangoISR;
 } {
-  const rango = encontrarRangoISR(baseMensual);
+  const rango = encontrarRangoISR(baseMensual, fecha);
   const excedente = Math.max(0, baseMensual - rango.limiteInferior);
   const isrTarifa = rango.cuotaFija + excedente * (rango.tasaExcedente / 100);
 
@@ -103,8 +107,10 @@ export function calcularSubsidioMensual(baseMensual: number): {
  *   2. Calcular tarifa y subsidio mensuales
  *   3. Calcular ISR mensual = max(0, tarifa - subsidio)
  *   4. Reconvenir ISR mensual al período original
+ *
+ * @param fecha — YYYY-MM-DD del periodo; elige la tarifa vigente. Sin fecha, hoy.
  */
-export function calcularISR(basePeriodo: number, periodo: Periodo): ResultadoISR {
+export function calcularISR(basePeriodo: number, periodo: Periodo, fecha?: string): ResultadoISR {
   // Caso 0: sin base
   if (basePeriodo <= 0) {
     return {
@@ -112,7 +118,7 @@ export function calcularISR(basePeriodo: number, periodo: Periodo): ResultadoISR
       isrTarifa: 0,
       subsidio: 0,
       isrFinal: 0,
-      rangoTarifa: TABLA_ISR_MENSUAL[0]!,
+      rangoTarifa: tablaISRMensual(fecha)[0]!,
       rangoSubsidio: null,
     };
   }
@@ -123,7 +129,10 @@ export function calcularISR(basePeriodo: number, periodo: Periodo): ResultadoISR
   const baseMensual = basePeriodo * factor;
 
   // Paso 2: calcular tarifa y subsidio mensuales
-  const { isrTarifa: isrTarifaMensual, rango: rangoTarifa } = calcularISRTarifaMensual(baseMensual);
+  const { isrTarifa: isrTarifaMensual, rango: rangoTarifa } = calcularISRTarifaMensual(
+    baseMensual,
+    fecha
+  );
   const { subsidio: subsidioMensual, rango: rangoSubsidio } = calcularSubsidioMensual(baseMensual);
 
   // Paso 3: ISR mensual neto (nunca negativo)

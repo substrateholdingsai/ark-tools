@@ -11,6 +11,7 @@
 
 import type { RangoISR, RangoSubsidio } from '../types';
 import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
+import { entradaVigenteEn } from '@/data/valores-vigentes/porFecha';
 
 interface TarifaISRRango {
   limiteInferior: number;
@@ -30,12 +31,29 @@ interface TarifaISRRango {
 const tarifaIsr = CATALOGO_2026.find((v) => v.id === 'TARIFA_ISR_MENSUAL_2026');
 if (!tarifaIsr) throw new Error('TARIFA_ISR_MENSUAL_2026 no encontrado en catálogo');
 
-export const TABLA_ISR_MENSUAL: RangoISR[] = (tarifaIsr.valor as TarifaISRRango[]).map((r) => ({
-  limiteInferior: r.limiteInferior,
-  limiteSuperior: r.limiteSuperior,
-  cuotaFija: r.cuotaFija,
-  tasaExcedente: r.tasa * 100,
-}));
+function aRangosISR(valor: unknown): RangoISR[] {
+  return (valor as TarifaISRRango[]).map((r) => ({
+    limiteInferior: r.limiteInferior,
+    limiteSuperior: r.limiteSuperior,
+    cuotaFija: r.cuotaFija,
+    tasaExcedente: r.tasa * 100,
+  }));
+}
+
+/**
+ * Tarifa mensual de 2026 (fija). Se conserva para no romper importaciones;
+ * para calcular use `tablaISRMensual(fecha)`.
+ */
+export const TABLA_ISR_MENSUAL: RangoISR[] = aRangosISR(tarifaIsr.valor);
+
+/**
+ * Tarifa ISR mensual vigente en `fecha` (YYYY-MM-DD). Sin fecha, hoy en la
+ * Ciudad de México, calculado en cada llamada. Lanza SinValorVigenteError si
+ * el catálogo no tiene tarifa para esa fecha.
+ */
+export function tablaISRMensual(fecha?: string): RangoISR[] {
+  return aRangosISR(entradaVigenteEn('TARIFA_ISR_MENSUAL', fecha).valor);
+}
 
 /**
  * Tabla de subsidio al empleo mensual 2026.

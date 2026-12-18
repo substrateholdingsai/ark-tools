@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest';
 import {
   obtenerUmaDiariaVigente,
   obtenerActividadPorFraccion,
@@ -7,6 +7,29 @@ import {
   evaluarOperacionesLFPIORPI,
 } from './evaluadorActividadesVulnerables';
 import type { OperacionCobranza } from '../types';
+import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
+
+// La UMA sin fecha es la de hoy: se fija una fecha de 2026 para que las cifras
+// de estas pruebas no dependan del día en que se corran.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-10-15T18:00:00Z'));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
+
+describe('UMA por fecha (v109 punto 1)', () => {
+  const uma2026 = CATALOGO_2026.find((v) => v.id === 'UMA_DIARIA_2026')!.valor;
+
+  it('2026-12-31 usa la UMA 2026 del catálogo', () => {
+    expect(obtenerUmaDiariaVigente('2026-12-31')).toBe(uma2026);
+  });
+
+  it('2027-01-01 sigue con la UMA 2026: vale hasta 2027-01-31 y no hay UMA 2027', () => {
+    expect(obtenerUmaDiariaVigente('2027-01-01')).toBe(uma2026);
+  });
+});
 
 describe('Motor Determinista LFPIORPI (evaluadorActividadesVulnerables)', () => {
   it('obtiene el valor oficial de UMA 2026 desde el catálogo centralizado', () => {
