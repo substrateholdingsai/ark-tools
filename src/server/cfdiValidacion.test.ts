@@ -1,7 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createRequire } from 'node:module';
-import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
 import {
   AVISO_REGISTRO_CFDI,
@@ -15,68 +11,10 @@ import {
   sha256Hex,
 } from './cfdiValidacion';
 import { handleMcpApiRequest } from './mcpApi';
-
-// Vite 5 no reconoce `node:sqlite` como módulo nativo; se carga en tiempo de ejecución.
-const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as {
-  DatabaseSync: typeof DatabaseSyncType;
-};
-
-// Datos ficticios (RFC de prueba del SAT).
-const XML_VALIDO = `<?xml version="1.0" encoding="utf-8"?>
-<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  Version="4.0" Serie="A" Folio="100" Fecha="2026-04-01T10:00:00"
-  FormaPago="03" MetodoPago="PUE" LugarExpedicion="06600" Exportacion="01"
-  Moneda="MXN" TipoCambio="1" SubTotal="10000.00" Descuento="0.00" Total="11600.00"
-  TipoDeComprobante="I" NoCertificado="00001000000500000000" Sello="ABCDEF123456">
-  <cfdi:Emisor Rfc="EKU9003173C9" Nombre="ESCUELA KEMPER URGATE" RegimenFiscal="601"/>
-  <cfdi:Receptor Rfc="URE180429CE4" Nombre="UNIVERSIDAD ROBOTICA DE EXCELENCIA"
-    DomicilioFiscalReceptor="06600" RegimenFiscalReceptor="601" UsoCFDI="G03"/>
-  <cfdi:Conceptos>
-    <cfdi:Concepto ClaveProdServ="80141600" Cantidad="1" ClaveUnidad="E48" Descripcion="Cursos de capacitación" ValorUnitario="10000.00" Importe="10000.00"/>
-  </cfdi:Conceptos>
-  <cfdi:Impuestos TotalImpuestosTrasladados="1600.00">
-    <cfdi:Traslados>
-      <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00"/>
-    </cfdi:Traslados>
-  </cfdi:Impuestos>
-  <cfdi:Complemento>
-    <tfd:TimbreFiscalDigital xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital"
-      UUID="9b7c3e14-45d2-482f-8ce9-039a5d6b10e1"
-      SelloCFD="CFD_SELLO_PRUEBA" SelloSAT="SAT_SELLO_PRUEBA"
-      FechaTimbrado="2026-04-01T10:01:00"/>
-  </cfdi:Complemento>
-</cfdi:Comprobante>`;
-
-// Total declarado 15,000 en vez de 11,600.
-const XML_DESCUADRADO = XML_VALIDO.replace('Total="11600.00"', 'Total="15000.00"');
+import { XML_DESCUADRADO, XML_VALIDO, d1ConMigracion, filas } from './cfdiValidacion.testkit';
 
 const FECHA = new Date('2026-12-08T12:00:00.000Z');
 const CTX = { tenantId: 'despacho-demo', keyId: 'key1', agentId: 'agente-1' };
-
-/** D1 real sobre SQLite en memoria con la migración 0021 aplicada. */
-function d1ConMigracion() {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(join(__dirname, '../../migrations/0021_cfdi_validaciones.sql'), 'utf8'));
-  const db = {
-    prepare(sql: string) {
-      return {
-        bind(...params: unknown[]) {
-          return {
-            async run() {
-              const r = sqlite.prepare(sql).run(...(params as never[]));
-              return { success: true, meta: { changes: Number(r.changes) } };
-            },
-          };
-        },
-      };
-    },
-  };
-  return { sqlite, db: db as unknown as D1Database };
-}
-
-function filas(sqlite: DatabaseSyncType) {
-  return sqlite.prepare('SELECT * FROM cfdi_validaciones').all() as Array<Record<string, unknown>>;
-}
 
 describe('enmascararRfc', () => {
   it('deja 3 primeros y 3 últimos caracteres', () => {
@@ -135,6 +73,8 @@ describe('ejecutarValidarCfdi', () => {
       errores: 0,
       reglas_falladas: '[]',
       motor_version: MOTOR_VALIDADOR_CFDI_VERSION,
+      origen: 'mcp',
+      user_id: null,
     });
   });
 

@@ -63,6 +63,9 @@ const CTX = { tenantId: 'despacho-demo', keyId: 'key1', agentId: 'agente-1' };
 function d1ConMigracion() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(readFileSync(join(__dirname, '../../migrations/0021_cfdi_validaciones.sql'), 'utf8'));
+  sqlite.exec(
+    readFileSync(join(__dirname, '../../migrations/0023_cfdi_validaciones_origen.sql'), 'utf8')
+  );
   const db = {
     prepare(sql: string) {
       return {
