@@ -30,6 +30,7 @@ import {
 } from './cuotasIMSS';
 import type { Periodo } from '../types';
 import { CATALOGO_2026 } from '@/data/valores-vigentes/catalogo';
+import { valorVigenteEn } from '@/data/valores-vigentes/porFecha';
 
 describe('cuotas IMSS patrón 2026 — vector dorado (todas las ramas)', () => {
   const sbcDiario = 1165.9;
@@ -190,6 +191,8 @@ describe('cuotas fijas patronales por fecha (v109 punto 1)', () => {
   const conceptos = [
     'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA',
     'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL',
+    // Cuota fija de ley (LSS 107), vigencia abierta: una sola entrada para 2026 y 2027.
+    'CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO',
     'CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS',
     'CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA',
     'CUOTA_IMSS_PATRONAL_GUARDERIAS',
@@ -202,7 +205,12 @@ describe('cuotas fijas patronales por fecha (v109 punto 1)', () => {
     ['2027-01-01', '2027'],
   ])('%s usa las tasas %s del catálogo', (fecha, anio) => {
     const tasas = cuotasPatronalesVigentes(fecha).map((c) => c.porcentaje);
-    expect(tasas).toEqual(conceptos.map((c) => valorDe(`${c}_${anio}`)));
+    expect(tasas).toEqual(conceptos.map((c) => valorVigenteEn(c, fecha)));
+    expect(tasas).toEqual(
+      conceptos.map((c) =>
+        c === 'CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO' ? 0.7 : valorDe(`${c}_${anio}`)
+      )
+    );
     expect(calcularInfONAVITPatronal(1000, 30, fecha).porcentaje).toBe(
       valorDe(`CUOTA_IMSS_PATRONAL_INFONAVIT_${anio}`)
     );

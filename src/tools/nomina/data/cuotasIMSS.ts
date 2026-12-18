@@ -224,6 +224,7 @@ const CONCEPTO_POR_RAMO: Readonly<Record<string, string>> = {
   'Enfermedades y Maternidad — Cuota Fija': 'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_FIJA',
   'Enfermedades y Maternidad — Cuota Adicional':
     'CUOTA_IMSS_PATRONAL_ENFERMEDADES_MATERNIDAD_ADICIONAL',
+  'Enfermedades y Maternidad — Prestaciones en Dinero': 'CUOTA_IMSS_PATRONAL_PRESTACIONES_DINERO',
   'Gastos Médicos para Pensionados': 'CUOTA_IMSS_PATRONAL_GASTOS_MEDICOS_PENSIONADOS',
   'Invalidez y Vida': 'CUOTA_IMSS_PATRONAL_INVALIDEZ_VIDA',
   'Guarderías y Prestaciones Sociales': 'CUOTA_IMSS_PATRONAL_GUARDERIAS',
