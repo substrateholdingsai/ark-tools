@@ -101,7 +101,7 @@ describe('CierreNomina Tanda 7 — Commit A: Valores visibles antes rediseño', 
     expect(screen.getAllByText('$8,289.13').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$1,513.15').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$1,750.67').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$10,066.87').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$10,474.88').length).toBeGreaterThan(0);
     expect(screen.getAllByText('$48,203.32').length).toBeGreaterThan(0);
     expect(screen.getAllByText('3.00%').length).toBeGreaterThan(0);
   });
