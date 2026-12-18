@@ -41,14 +41,14 @@ describe('Motor Matemático de Actualización y Recargos (Art. 17-A y 21 CFF)', 
     });
 
     it('divide INPC mes anterior al pago entre INPC mes anterior al vencimiento y trunca a 4 decimales', () => {
-      // Vencimiento: Mayo 2024 -> Mes anterior al adeudo: Abril 2024 (INPC: 134.400)
-      // Pago: Agosto 2024 -> Mes anterior al pago: Julio 2024 (INPC: 136.079)
-      // Cociente: 136.079 / 134.400 = 1.01249255952...
+      // Vencimiento: Mayo 2024 -> Mes anterior al adeudo: Abril 2024 (INPC: 134.336)
+      // Pago: Agosto 2024 -> Mes anterior al pago: Julio 2024 (INPC: 136.003)
+      // Cociente: 136.003 / 134.336 = 1.01240918...
       // Truncado a 4 decimales = 1.0124
       const res = obtenerFactorActualizacion('2024-05-17', '2024-08-10');
-      expect(res.inpcAntiguo).toBe(134.4);
+      expect(res.inpcAntiguo).toBe(134.336);
       expect(res.periodoInpcAntiguo).toBe('Abril 2024');
-      expect(res.inpcReciente).toBe(136.079);
+      expect(res.inpcReciente).toBe(136.003);
       expect(res.periodoInpcReciente).toBe('Julio 2024');
       expect(res.factorTruncado).toBe(1.0124);
       expect(res.factorFinal).toBe(1.0124);
@@ -56,10 +56,10 @@ describe('Motor Matemático de Actualización y Recargos (Art. 17-A y 21 CFF)', 
     });
 
     it('protege contra deflación aplicando factor 1.0000 cuando el cociente sea menor a 1 (Art. 17-A párr. 6)', () => {
-      // Si por alguna razón histórica hubiese deflación (por ejemplo mayo 2024 INPC 134.148 vs abril 2024 INPC 134.400)
-      // Vencimiento: Mayo 2024 (denom = Abril 2024 = 134.400)
-      // Pago: Junio 2024 (num = Mayo 2024 = 134.148)
-      // 134.148 / 134.400 = 0.998125
+      // Deflación real: mayo 2024 INPC 134.087 vs abril 2024 INPC 134.336
+      // Vencimiento: Mayo 2024 (denom = Abril 2024 = 134.336)
+      // Pago: Junio 2024 (num = Mayo 2024 = 134.087)
+      // 134.087 / 134.336 = 0.998146
       const res = obtenerFactorActualizacion('2024-05-17', '2024-06-10');
       expect(res.cociente).toBeLessThan(1.0);
       expect(res.factorTruncado).toBeLessThan(1.0);
@@ -116,7 +116,7 @@ describe('Motor Matemático de Actualización y Recargos (Art. 17-A y 21 CFF)', 
       const resultado = calcularRecargosYActualizacion(entrada);
 
       expect(resultado.importeHistorico).toBe(50000);
-      // Denominador: Abril 2024 (134.400), Numerador: Julio 2024 (136.079)
+      // Denominador: Abril 2024 (134.336), Numerador: Julio 2024 (136.003)
       // Factor truncado = 1.0124
       expect(resultado.factorActualizacion).toBe(1.0124);
       // Impuesto actualizado: 50000 * 1.0124 = 50620
@@ -175,9 +175,9 @@ describe('Motor Matemático de Actualización y Recargos (Art. 17-A y 21 CFF)', 
       const resultado = calcularRecargosYActualizacion(entrada);
       expect(resultado.tasaRecargosMensual).toBe(TASA_RECARGOS_MORA_PCT);
       expect(resultado.tasaRecargosTotal).toBe(2.07);
-      // Factor de actualización mayo-junio 2026: INPC abr 2026 (145.594) / INPC may 2026 (146.176) -> factor ~1.0039
-      // impuestoActualizado = 10000 * 1.0039 = 10039, recargos = 10039 * 2.07% = 207.81
-      expect(resultado.montoRecargos).toBe(207.81);
+      // Factor mayo 2026 (145.527) / abril 2026 (145.831) = 0.9979 < 1: deflación, factor 1.0000
+      // (Art. 17-A párr. 6). Recargos = 10000 * 2.07% = 207.00
+      expect(resultado.montoRecargos).toBe(207);
     });
 
     it('usa 2.07% mensual cuando el tipo es federal', () => {
@@ -206,7 +206,7 @@ describe('Motor Matemático de Actualización y Recargos (Art. 17-A y 21 CFF)', 
 
       expect(resultado.tipoRecargo).toBe('estatal_yucatan');
       expect(resultado.tasaRecargosMensual).toBe(2.07);
-      expect(resultado.montoRecargos).toBe(207.81);
+      expect(resultado.montoRecargos).toBe(207);
     });
 
     it('federal y estatal Yucatán coinciden en 2.07% tras la actualización 2026', () => {

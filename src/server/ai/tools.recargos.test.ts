@@ -71,15 +71,15 @@ describe('executeAiTool — calcular_recargos_fiscales (Monday contract)', () =>
     const res = await executeAiTool('calcular_recargos_fiscales', dorado as any, mockEnv, tenant);
     expect(res.success).toBe(true);
     const data = (res.data as any).result.details;
-    expect(data.impuestoActualizado).toBe(46134);
+    expect(data.impuestoActualizado).toBe(46147.5);
     // Nueva lógica: tasa por año (Convention A). Mora jul 2025-feb 2026 = 6 meses 1.47% + 2 meses 2.07% = 12.96%
     // Antes (flat 2.07%): 8 * 2.07 = 16.56% -> 7639.79
-    // Ahora: 46134 * 12.96% = 5978.97
-    expect(data.montoRecargos).toBe(5978.97);
-    expect(data.totalPagar).toBe(52112.97);
+    // Ahora: 46147.50 * 12.96% = 5980.72 (INPC ene-2026 143.588 / may-2025 140.012 = 1.0255)
+    expect(data.montoRecargos).toBe(5980.72);
+    expect(data.totalPagar).toBe(52128.22);
     expect(data.mesesMora).toBe(8);
     expect(data.tasaRecargosTotal).toBe(12.96);
-    expect(data.factorActualizacion).toBe(1.0252);
+    expect(data.factorActualizacion).toBe(1.0255);
     expect(data.folioDeIntegridad).toMatch(/^REC-[0-9a-f]{8}$/);
     expect(data.folioDeIntegridad).not.toContain('e3b0c442');
   });

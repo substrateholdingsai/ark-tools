@@ -88,12 +88,12 @@ describe('Recargos — Fixes 1, 3, 5 y validación (light audit)', () => {
       expect(r.mesesCobrados).toBe(8);
       expect(r.recargosCapped).toBe(false);
       expect(r.tasaRecargosTotal).toBe(12.96);
-      expect(r.montoRecargos).toBe(5978.97);
-      expect(r.totalPagar).toBe(52112.97);
-      expect(r.impuestoActualizado).toBe(46134);
+      expect(r.montoRecargos).toBe(5980.72);
+      expect(r.totalPagar).toBe(52128.22);
+      expect(r.impuestoActualizado).toBe(46147.5);
       expect(r.desgloseMeses).toHaveLength(8);
       expect(r.advertencias).toEqual([]);
-      expect(r.factorActualizacion).toBe(1.0252);
+      expect(r.factorActualizacion).toBe(1.0255);
     });
   });
 

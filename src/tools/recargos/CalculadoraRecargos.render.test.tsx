@@ -7,9 +7,9 @@ describe('CalculadoraRecargos cifras visibles', () => {
     render(<CalculadoraRecargos />);
 
     expect(screen.getAllByText('$45,000.00').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('+$567.00').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('$45,567.00').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('+$3,349.17').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('48,916.17').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('+$558.00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('$45,558.00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('+$3,348.51').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('48,906.51').length).toBeGreaterThan(0);
   });
 });
