@@ -118,7 +118,7 @@ describe('Calculadora de Finiquitos y Liquidaciones (LFT)', () => {
 
   describe('Cálculo con Prima de Antigüedad y Tope Art. 486 LFT', () => {
     it('aplica tope de 2 SMG cuando el salario diario excede el límite', () => {
-      // Salario diario $1,000 > Tope (2 × $315.04 = $630.08)
+      // Salario diario $1,000 > Tope (2 × $278.80 SMG 2025 = $557.60)
       const entrada: EntradaFiniquito = {
         tipoBaja: 'finiquito',
         fechaIngreso: '2024-01-01',
@@ -138,12 +138,12 @@ describe('Calculadora de Finiquitos y Liquidaciones (LFT)', () => {
       if (!res.ok) return;
 
       const v = res.valor;
-      expect(v.salarioTope).toBe(TOPE_PRIMA_ANTIGUEDAD);
-      expect(v.salarioTope).toBe(630.08);
+      expect(v.salarioTope).toBe(557.6);
+      expect(v.salarioTope).toBe(557.6);
 
-      // 2 años de antigüedad: aniosExactos * 12 días × $630.08
+      // 2 años de antigüedad: aniosExactos * 12 días × $557.60 (SMG 2025)
       expect(v.importePrimaAntiguedad).toBeGreaterThan(0);
-      expect(v.importePrimaAntiguedad).toBeCloseTo(v.aniosExactos * 12 * 630.08, 1);
+      expect(v.importePrimaAntiguedad).toBeCloseTo(v.aniosExactos * 12 * 557.6, 1);
     });
 
     it('utiliza el salario diario directo si es inferior al tope de 2 SMG', () => {
@@ -166,6 +166,57 @@ describe('Calculadora de Finiquitos y Liquidaciones (LFT)', () => {
       if (!res.ok) return;
 
       expect(res.valor.salarioTope).toBe(450);
+    });
+
+    it('aplica tope 2 × SMG 2026 (630.08) para baja en 2026-03-31', () => {
+      const entrada: EntradaFiniquito = {
+        tipoBaja: 'finiquito',
+        fechaIngreso: '2025-01-01',
+        fechaBaja: '2026-03-31',
+        salarioDiario: 1000,
+        sdi: 1050,
+        vacacionesPendientes: 0,
+        aguinaldoPendiente: 0,
+        primaVacacionalPct: 25,
+        incluirPrimaAntiguedad: true,
+        incluirIndem90Dias: false,
+        incluir20DiasAnio: false,
+      };
+
+      const res = calcularFiniquito(entrada);
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      const v = res.valor;
+      expect(v.salarioTope).toBe(TOPE_PRIMA_ANTIGUEDAD);
+      expect(v.salarioTope).toBe(630.08);
+      // 2 × 315.04 = 630.08 por día de tope
+      expect(v.importePrimaAntiguedad).toBeCloseTo(v.aniosExactos * 12 * 630.08, 1);
+    });
+
+    it('aplica tope 2 × SMG 2025 (557.60) para baja en 2025-06-30', () => {
+      const entrada: EntradaFiniquito = {
+        tipoBaja: 'finiquito',
+        fechaIngreso: '2024-01-01',
+        fechaBaja: '2025-06-30',
+        salarioDiario: 1000,
+        sdi: 1050,
+        vacacionesPendientes: 0,
+        aguinaldoPendiente: 0,
+        primaVacacionalPct: 25,
+        incluirPrimaAntiguedad: true,
+        incluirIndem90Dias: false,
+        incluir20DiasAnio: false,
+      };
+
+      const res = calcularFiniquito(entrada);
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      const v = res.valor;
+      expect(v.salarioTope).toBe(557.6);
+      // 2 × 278.80 = 557.60 por día de tope
+      expect(v.importePrimaAntiguedad).toBeCloseTo(v.aniosExactos * 12 * 557.6, 1);
     });
   });
 

@@ -166,7 +166,7 @@ pnpm typecheck        # tsc --noEmit (0 errores de tipos en TypeScript estricto)
 pnpm lint             # ESLint (falla con cualquier warning)
 pnpm format:check     # Prettier --check en todo el repositorio
 pnpm test             # Suite completa de pruebas en Vitest
-pnpm verify:catalogo  # Auditoría pericial DOF de los valores fiscales vigentes (39/39 oficiales)
+pnpm verify:catalogo  # Auditoría pericial DOF de los valores fiscales vigentes (41/41 oficiales)
 ```
 
 ---

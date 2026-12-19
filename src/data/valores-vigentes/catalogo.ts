@@ -86,6 +86,42 @@ const VALORES_2026: ValorFiscal[] = [
     criticidad: 'ALTA',
   },
   {
+    id: 'SALARIO_MINIMO_GENERAL_2025',
+    nombre: 'Salario Mínimo General (ZSMG)',
+    concepto: 'SMG_GENERAL',
+    valor: 278.8,
+    unidad: 'MXN_DIARIO',
+    vigencia: { inicio: '2025-01-01', fin: '2025-12-31' },
+    fuente: {
+      organismo: 'CONASAMI',
+      publicacion: 'DOF 19/12/2024',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5745678&fecha=19/12/2024',
+      referencia:
+        'Resolución del H. Consejo de Representantes de CONASAMI que fija los salarios mínimos generales y profesionales vigentes a partir del 1 de enero de 2025 (publicada en el DOF el 19/12/2024): Zona Salario Mínimo General $278.80, Zona Libre de la Frontera Norte $419.88.',
+    },
+    esProyeccion: false,
+    verificadoPor: 'Pendiente de revisión de Pavel (v112)',
+    criticidad: 'ALTA',
+  },
+  {
+    id: 'SALARIO_MINIMO_FRONTERA_2025',
+    nombre: 'Salario Mínimo Zona Libre Frontera Norte',
+    concepto: 'SMG_FRONTERA',
+    valor: 419.88,
+    unidad: 'MXN_DIARIO',
+    vigencia: { inicio: '2025-01-01', fin: '2025-12-31' },
+    fuente: {
+      organismo: 'CONASAMI',
+      publicacion: 'DOF 19/12/2024',
+      urlDOF: 'https://www.dof.gob.mx/nota_detalle.php?codigo=5745678&fecha=19/12/2024',
+      referencia:
+        'Resolución del H. Consejo de Representantes de CONASAMI que fija los salarios mínimos generales y profesionales vigentes a partir del 1 de enero de 2025 (publicada en el DOF el 19/12/2024): Zona Salario Mínimo General $278.80, Zona Libre de la Frontera Norte $419.88.',
+    },
+    esProyeccion: false,
+    verificadoPor: 'Pendiente de revisión de Pavel (v112)',
+    criticidad: 'ALTA',
+  },
+  {
     id: 'TOPE_SBC_25_UMA_2026',
     nombre: 'Tope Máximo SBC (25 UMA)',
     concepto: 'TOPE_SBC_25_UMA',

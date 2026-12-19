@@ -371,7 +371,9 @@ export function wrapCalcFiniquito(
         vigencia: 'Vigente 2026',
       },
     ],
-    catalogVersions: catalogVersions(['SALARIO_MINIMO_GENERAL_2026']),
+    catalogVersions: catalogVersions([
+      `SALARIO_MINIMO_GENERAL_${String(inputs.fechaBaja ?? '').slice(0, 4)}`,
+    ]),
     warnings: result.advertencias,
   });
 }

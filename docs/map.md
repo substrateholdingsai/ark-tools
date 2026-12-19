@@ -206,7 +206,7 @@ ark-tools/
 │   │   │   └── index.ts             ✅ Barrel export
 │   │   └── index.ts                 ✅ Barrel export
 │   ├── data/
-│   │   ├── valores-vigentes/        ✅ Catálogo centralizado valores fiscales DOF 2026 (22 entradas)
+│   │   ├── valores-vigentes/        ✅ Catálogo centralizado valores fiscales DOF 2026 (41 entradas)
 │   │   │   ├── catalogo.ts          ✅ 16 valores base + 6 tasas ISN Yucatán; TASA_RECARGOS_MORA_2026, TABLA_INPC
 │   │   │   ├── tipos.ts             ✅ Interfaces ValorFiscal, ConfigVigencia
 │   │   │   ├── vigencia.ts          ✅ Motor evaluarVigencia / evaluarLote

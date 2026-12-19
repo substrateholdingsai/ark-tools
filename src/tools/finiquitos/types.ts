@@ -78,6 +78,8 @@ export interface ResultadoFiniquito {
   // === Salario ===
   salarioMensual: number; // salarioDiario × 30.4
   salarioTope: number; // min(salarioDiario, 2×SMG) para Art. 486
+  smgDiario: number; // SMG vigente en la fecha de baja (para mostrar el año correcto en pantalla)
+  topePrimaAntiguedad: number; // 2 × SMG vigente en la fecha de baja (tope legal Art. 486)
 
   // === Conceptos ===
   aguinaldoProporcionalDias: number;

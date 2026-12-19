@@ -13,6 +13,7 @@
  */
 
 import { CATALOGO_2026 } from '../../../data/valores-vigentes/catalogo';
+import { valorVigenteEn } from '../../../data/valores-vigentes/porFecha';
 import type {
   EntradaFiniquito,
   ResultadoCalculo,
@@ -21,15 +22,20 @@ import type {
   ErrorCalculo,
 } from '../types';
 
-/** SMG de referencia para el tope del Art. 486 LFT */
+/** SMG de referencia para el tope del Art. 486 LFT (valor de 2026; se mantienen exportadas para no romper importaciones). */
 const getValor = (id: string): number => {
   const item = CATALOGO_2026.find((v) => v.id === id);
   if (!item) throw new Error(`Valor no encontrado en catálogo: ${id}`);
   return item.valor as number;
 };
 
-export const SMG_VIGENTE = getValor('SALARIO_MINIMO_GENERAL_2026');
-export const TOPE_PRIMA_ANTIGUEDAD = 2 * SMG_VIGENTE;
+export const SMG_VIGENTE = getValor('SALARIO_MINIMO_GENERAL_2026'); // 315.04 (2026)
+export const TOPE_PRIMA_ANTIGUEDAD = 2 * SMG_VIGENTE; // 630.08 (2026)
+
+/** Tope del Art. 486 LFT (2 × SMG) vigente en la fecha de baja. Se calcula en cada cálculo, no al cargar el módulo. */
+export function topePrimaAntiguedad(fechaBaja: string): number {
+  return 2 * (valorVigenteEn('SMG_GENERAL', fechaBaja) as number);
+}
 
 /** Guardrail: los importes son brutos, sin deducción de ISR (LISR Arts. 96/93 no implementados). */
 export const LEYENDA_ISR =
@@ -203,7 +209,9 @@ export function calcularFiniquito(entrada: EntradaFiniquito): ResultadoCalculo {
   const salarioDiario = entrada.salarioDiario;
   const sdi = entrada.sdi;
   const salarioMensual = redondear(salarioDiario * 30.4);
-  const salarioTope = redondear(Math.min(salarioDiario, TOPE_PRIMA_ANTIGUEDAD));
+  const smgDiario = valorVigenteEn('SMG_GENERAL', entrada.fechaBaja) as number;
+  const topePrima = topePrimaAntiguedad(entrada.fechaBaja);
+  const salarioTope = redondear(Math.min(salarioDiario, topePrima));
 
   // 3. Vacaciones (Art. 76 y 79 LFT)
   const anioEnCurso = aniosCompletos + 1;
@@ -315,6 +323,8 @@ export function calcularFiniquito(entrada: EntradaFiniquito): ResultadoCalculo {
     tablaVacaciones,
     vacacionesProporcionales: redondear(vacacionesProporcionales),
     salarioMensual,
+    smgDiario,
+    topePrimaAntiguedad: topePrima,
     salarioTope,
     aguinaldoProporcionalDias: redondear(aguinaldoProporcionalDias),
     totalAguinaldoDias: redondear(totalAguinaldoDias),

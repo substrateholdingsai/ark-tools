@@ -1,6 +1,5 @@
 import { Card, DataTile } from '@/components/ds';
 import type { ResultadoFiniquito } from '../types';
-import { SMG_VIGENTE, TOPE_PRIMA_ANTIGUEDAD } from '../lib/calcularFiniquito';
 
 interface Props {
   resultado: ResultadoFiniquito;
@@ -29,6 +28,8 @@ export function AntiguedadCard({ resultado }: Props) {
     tablaVacaciones,
     salarioMensual,
     salarioTope,
+    smgDiario,
+    topePrimaAntiguedad,
   } = resultado;
   const partes = descomponerAntiguedad(diasAntiguedad);
   const estaTopado = salarioTope < salarioMensual / 30.4;
@@ -115,10 +116,10 @@ export function AntiguedadCard({ resultado }: Props) {
       <div className="mt-4 rounded-md border border-ds-hairline bg-ds-canvas p-4 font-sans text-xs leading-normal text-muted">
         <strong className="text-ink">Nota sobre el tope (Art. 486 LFT):</strong> La prima de
         antigüedad se calcula sobre el salario diario topado a{' '}
-        <strong className="tabular-nums text-ink">${TOPE_PRIMA_ANTIGUEDAD.toFixed(2)}</strong> (2×
+        <strong className="tabular-nums text-ink">${topePrimaAntiguedad.toFixed(2)}</strong> (2×
         salario mínimo general de{' '}
-        <strong className="tabular-nums text-ink">${SMG_VIGENTE.toFixed(2)}</strong>). Si el salario
-        real es superior, el excedente no se considera para este concepto.
+        <strong className="tabular-nums text-ink">${smgDiario.toFixed(2)}</strong> en la fecha de
+        baja). Si el salario real es superior, el excedente no se considera para este concepto.
       </div>
     </Card>
   );
