@@ -29,6 +29,7 @@ import {
   type HerramientaSuite,
 } from '../../data/catalogo-herramientas';
 import { CATALOGO_2026, TABLA_INPC, VALORES_POR_ID } from '../../data/valores-vigentes/catalogo';
+import { SinValorVigenteError } from '../../data/valores-vigentes/porFecha';
 import { ACTOS_IMSS, ACTOS_SAT, GUIA_PASOS, PLAZOS_CLAVE } from '../../data/actos';
 import { CONDUCTAS_COBRANZA } from '../../data/conductas-cobranza';
 import { COMPARADORES_CONTRATO_CRM } from '../../data/comparadores-contrato-crm';
@@ -2521,8 +2522,13 @@ export async function executeToolPreview(
       },
     };
   } catch (err) {
-    const errorMessage =
-      err instanceof Error ? err.message : 'Error al ejecutar cálculo en modo preview.';
+    let errorMessage: string;
+    if (err instanceof SinValorVigenteError) {
+      errorMessage = `Falta el valor oficial de ${err.concepto} para ${err.fecha}. Ledger no calcula con valores vencidos; el cálculo vuelve a funcionar en cuanto se cargue el valor publicado.`;
+    } else {
+      errorMessage =
+        err instanceof Error ? err.message : 'Error al ejecutar cálculo en modo preview.';
+    }
     return {
       ok: false,
       statusCode: 400,

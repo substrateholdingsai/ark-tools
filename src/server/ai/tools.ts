@@ -31,6 +31,7 @@ import type { ConceptoPercepcion } from '../../tools/isn/types';
 import type { ParametrosSBC } from '../../tools/sbc/types';
 import type { ParametrosNomina } from '../../tools/nomina/types';
 import { TASA_IVA_GENERAL } from '../../data/valores-vigentes/catalogo';
+import { SinValorVigenteError } from '../../data/valores-vigentes/porFecha';
 import { listStoredRegulatoryEvents } from '../sentinela/sentinelaWebhook';
 import { buildWhatsAppDeepLink } from '../../lib/whatsappStudio';
 import { parseStrictBoolean } from '../../lib/parseBoolean';
@@ -1136,6 +1137,14 @@ export async function executeAiTool(
         };
     }
   } catch (err: unknown) {
+    if (err instanceof SinValorVigenteError) {
+      const message = `Falta el valor oficial de ${err.concepto} para ${err.fecha}. Ledger no calcula con valores vencidos; el cálculo vuelve a funcionar en cuanto se cargue el valor publicado.`;
+      return {
+        success: false,
+        error: message,
+        mcpError: makeMcpToolError('MISSING_FISCAL_VALUE', message, null),
+      };
+    }
     return {
       success: false,
       error: `Error al ejecutar la herramienta "${toolName}".`,

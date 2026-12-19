@@ -4,7 +4,8 @@ export type McpToolErrorCode =
   | 'CATALOG_EXPIRED'
   | 'UNKNOWN_TOOL'
   | 'UNAUTHORIZED'
-  | 'INTERNAL_ERROR';
+  | 'INTERNAL_ERROR'
+  | 'MISSING_FISCAL_VALUE';
 
 export interface McpToolError {
   code: McpToolErrorCode;

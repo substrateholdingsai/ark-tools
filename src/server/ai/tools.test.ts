@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { executeAiTool, AI_TOOLS_CATALOG } from './tools';
+import { SinValorVigenteError } from '../../data/valores-vigentes/porFecha';
+import * as finiquitosModule from '../../tools/finiquitos';
 import { ESTADOS } from '../../tools/isn/data/estados';
 import type { Env } from '../../index';
 
@@ -411,5 +413,37 @@ describe('Workers AI — Tools Catalog & Executor', () => {
         expect(res.success).toBe(false);
       }
     });
+  });
+
+  it('responde con aviso claro cuando falta un valor oficial del catálogo', async () => {
+    const mockEnv = {} as Env;
+    const spy = vi.spyOn(finiquitosModule, 'calcularFiniquito').mockImplementation(() => {
+      throw new SinValorVigenteError('SMG_GENERAL', '2025-06-30');
+    });
+    try {
+      const res = await executeAiTool(
+        'calcular_finiquito_lft',
+        {
+          tipoBaja: 'finiquito',
+          fechaIngreso: '2024-01-01',
+          fechaBaja: '2025-06-30',
+          salarioDiario: 500,
+          sdi: 525,
+        },
+        mockEnv,
+        'tenant_test'
+      );
+      expect(res.success).toBe(false);
+      expect(res.error).toContain('Falta el valor oficial de SMG_GENERAL para 2025-06-30');
+      expect(res.error).toContain('Ledger no calcula con valores vencidos');
+      expect(res.error).toContain(
+        'el cálculo vuelve a funcionar en cuanto se cargue el valor publicado'
+      );
+      expect(res.mcpError?.code).toBe('MISSING_FISCAL_VALUE');
+      expect(res.mcpError?.message).toContain('SMG_GENERAL');
+      expect(res.mcpError?.message).toContain('2025-06-30');
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

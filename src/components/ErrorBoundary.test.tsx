@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ErrorBoundary } from './ErrorBoundary';
+import { SinValorVigenteError } from '@/data/valores-vigentes/porFecha';
 
 function ProblemChild({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) {
@@ -78,5 +79,27 @@ describe('ErrorBoundary Component', () => {
 
     await userEvent.click(updateButton);
     expect(reloadMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra aviso propio sin traza técnica cuando falta un valor del catálogo', () => {
+    function MissingValueChild(): JSX.Element {
+      throw new SinValorVigenteError('UMA_DIARIA', '2027-02-01');
+    }
+
+    render(
+      <ErrorBoundary toolName="SBC">
+        <MissingValueChild />
+      </ErrorBoundary>
+    );
+
+    expect(screen.getByText('Valor oficial no disponible')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Falta el valor oficial de UMA_DIARIA para 2027-02-01/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/el cálculo vuelve a funcionar en cuanto se cargue el valor publicado/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Detalle técnico/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reintentar/i })).toBeInTheDocument();
   });
 });

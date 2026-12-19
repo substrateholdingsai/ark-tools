@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { ShieldAlert, RefreshCw, ArrowLeft, DownloadCloud } from 'lucide-react';
 import { isChunkLoadError } from '@/lib/lazyWithRetry';
+import { SinValorVigenteError } from '@/data/valores-vigentes/porFecha';
 
 interface Props {
   children: ReactNode;
@@ -45,7 +46,12 @@ export class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      const isChunkError = isChunkLoadError(this.state.error);
+      const error = this.state.error;
+      const isChunkError = isChunkLoadError(error);
+      const esValorFaltante =
+        error instanceof SinValorVigenteError || error?.name === 'SinValorVigenteError';
+      const concepto = esValorFaltante ? (error as SinValorVigenteError).concepto : '';
+      const fecha = esValorFaltante ? (error as SinValorVigenteError).fecha : '';
 
       return (
         <div className="my-8 flex min-h-[400px] items-center justify-center p-6">
@@ -60,23 +66,36 @@ export class ErrorBoundary extends Component<Props, State> {
 
             <div className="space-y-2">
               <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-amber-600">
-                {isChunkError ? 'Actualización de Versión — ARK' : 'Aislamiento de Error — ARK'}
+                {esValorFaltante
+                  ? 'Valor oficial no cargado — ARK'
+                  : isChunkError
+                    ? 'Actualización de Versión — ARK'
+                    : 'Aislamiento de Error — ARK'}
               </span>
               <h2 className="text-xl font-black tracking-tight text-navy">
                 {isChunkError
                   ? 'Actualización Disponible'
-                  : this.props.toolName
-                    ? `Interrupción en ${this.props.toolName}`
-                    : 'Ocurrió un error inesperado'}
+                  : esValorFaltante
+                    ? 'Valor oficial no disponible'
+                    : this.props.toolName
+                      ? `Interrupción en ${this.props.toolName}`
+                      : 'Ocurrió un error inesperado'}
               </h2>
-              <p className="text-sm leading-relaxed text-muted">
-                {isChunkError
-                  ? 'Se ha desplegado una versión actualizada de la plataforma. Pulsa el botón para sincronizar los módulos más recientes.'
-                  : 'El sistema aisló una excepción para proteger la integridad de tus datos. Puedes reintentar la acción o volver al inicio.'}
-              </p>
+              {esValorFaltante ? (
+                <p className="text-sm leading-relaxed text-muted">
+                  Falta el valor oficial de {concepto} para {fecha}. Ledger no calcula con valores
+                  vencidos; el cálculo vuelve a funcionar en cuanto se cargue el valor publicado.
+                </p>
+              ) : (
+                <p className="text-sm leading-relaxed text-muted">
+                  {isChunkError
+                    ? 'Se ha desplegado una versión actualizada de la plataforma. Pulsa el botón para sincronizar los módulos más recientes.'
+                    : 'El sistema aisló una excepción para proteger la integridad de tus datos. Puedes reintentar la acción o volver al inicio.'}
+                </p>
+              )}
             </div>
 
-            {this.state.error?.message && (
+            {!esValorFaltante && this.state.error?.message && (
               <div className="bg-canvas rounded-xl border border-line p-3 text-left">
                 <p className="mb-1 font-mono text-[10px] font-bold uppercase text-muted">
                   Detalle técnico:
